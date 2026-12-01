@@ -8,8 +8,14 @@ import { oes2027PreviewMoments, oes2027SampleAttendees, oes2027SampleContent } f
  */
 export const prototypeEnabled = import.meta.env.VITE_ENABLE_PROTOTYPE !== 'false'
 
-/** Development-only tools (time simulation) are never available in production builds. */
-export const prototypeToolsEnabled = prototypeEnabled && import.meta.env.DEV
+/**
+ * Prototype tools (time simulation): on the local dev server, and on hosted
+ * builds only when VITE_ENABLE_PROTOTYPE_TOOLS=true (set automatically for the
+ * Cloudflare Pages `development` branch). The design system preview remains
+ * local-dev-server only.
+ */
+export const prototypeToolsEnabled =
+  prototypeEnabled && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PROTOTYPE_TOOLS === 'true')
 
 export const PROTOTYPE_LABEL = 'Prototype preview · Sample conference content'
 

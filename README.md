@@ -65,9 +65,13 @@ claude plugin install supabase@claude-plugins-official --scope project
 
 Then start `claude` and run `/reload-plugins`. To connect MCP to the **development** project only, copy the command from Supabase Dashboard > Connect > MCP (client: Claude Code). Check that its URL contains `project_ref=<dev-ref>`, then run `/mcp`, choose `supabase`, and pick **Authenticate**. Never connect MCP to production or to a project with real attendee data. Full rules: `CLAUDE.md`.
 
+## Hosted development site
+Branch `development` deploys automatically to Cloudflare Pages (access-restricted). Setup, URL and workflow: `docs/DEPLOYMENT.md`.
+
 ## Documentation
 - `CLAUDE.md`: persistent development instructions
 - `docs/PROJECT_SPEC.md`: approved and planned requirements
 - `docs/ARCHITECTURE.md`: technical architecture
 - `docs/DEVELOPMENT_STATUS.md`: progress and next steps
 - `docs/DECISIONS.md`: decision log
+- `docs/DEPLOYMENT.md`: environments, branches, hosting

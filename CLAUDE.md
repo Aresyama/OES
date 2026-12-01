@@ -71,3 +71,8 @@ The official Supabase Claude Code plugin (`supabase@claude-plugins-official`) is
   - Development: `njrhqkhmeipbuqptesyx` (`oes2027-dev`). The only project Claude may connect to via MCP (project-scoped claude.ai connector: docs, database, debugging, development). Not linked to GitHub.
   - Production: `azmszfrkufuforbgnpjn`, linked to GitHub repo `aresyama/OES`; "Deploy to production" is OFF. No MCP connection. Do not modify; it will be provisioned from approved migrations near launch, with owner approval.
 - Do not create tables, apply migrations, or implement auth without an approved phase specification. Do not modify an existing Supabase project without approval.
+
+## Deployment rules
+- Hosted development: Cloudflare Pages project `oes-dev`, branch `development` only (docs/DEPLOYMENT.md). Push to `development` only with owner authorization; never push to or merge into `main` without explicit approval.
+- Never enable production deployments on `oes-dev`; production will be a separate project.
+- The development site must stay behind Cloudflare Access and must never contain Supabase production configuration or any secret.

@@ -23,7 +23,7 @@ export function PrototypeBanner({ conferenceSlug }: { conferenceSlug: string }) 
         </p>
         {prototypeToolsEnabled && moments.length > 0 && (
           <div className="flex items-center gap-2 text-label">
-            <label htmlFor={selectId}>Preview time (dev only):</label>
+            <label htmlFor={selectId}>Preview time (prototype):</label>
             <select
               id={selectId}
               value={previewId ?? ''}

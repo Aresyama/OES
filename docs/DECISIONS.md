@@ -35,3 +35,7 @@
 | 31 | 2026-12-01 | Two pre-conference announcements dated Nov 2026 | So the real-time view shows published announcements; urgent sample is timed to Day 2 (07:30 to 18:00). |
 | 32 | 2026-12-01 | Directory consent and public-email opt-in apply immediately; other profile fields apply on Save | Spec: withdrawal must be immediate. |
 | 33 | 2026-12-01 | Signed-in account button uses a user-check icon rather than initials | Keeps the accessible name consistent with visible content (WCAG 2.5.3). |
+| 34 | 2026-12-01 | Hosted development on Cloudflare Pages project `oes-dev`: only branch `development` deploys (as a preview deployment); production deployments disabled; future production uses a separate project | Keeps dev and production fully separate and lets the built-in Pages access policy protect the dev site. |
+| 35 | 2026-12-01 | Cloudflare Access (Pages access policy, email one-time PIN, account members) restricts the dev site | Spec: unlisted URLs are not private. |
+| 36 | 2026-12-01 | Security headers and noindex via `public/_headers`; robots.txt disallow; SPA fallback relies on Pages default (no 404.html) | Native Pages features, verified locally with `wrangler pages dev`. |
+| 37 | 2026-12-01 | Preview-time control enabled on hosted builds of `development` via `CF_PAGES_BRANCH` (`VITE_ENABLE_PROTOTYPE_TOOLS`); design preview stays local-only | Owner needs to review all Home states on a phone; no other branch gets the tool. |
