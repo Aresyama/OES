@@ -3,10 +3,13 @@ import { oes2027PreviewMoments, oes2027SampleAttendees, oes2027SampleContent } f
 
 /**
  * Prototype mode: fictional sample content, simulated sign-in and local
- * browser persistence. Disable with VITE_ENABLE_PROTOTYPE=false; the app then
- * shows empty content and no demo sign-in.
+ * browser persistence. Opt-in so that a production build fails safe: enabled
+ * on the local dev server (and in tests), and in builds only when
+ * VITE_ENABLE_PROTOTYPE=true (set automatically for the Cloudflare Pages
+ * `development` branch). Otherwise the app shows empty content and no demo
+ * sign-in. Simulated sign-in never grants database authorization.
  */
-export const prototypeEnabled = import.meta.env.VITE_ENABLE_PROTOTYPE !== 'false'
+export const prototypeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_PROTOTYPE === 'true'
 
 /**
  * Prototype tools (time simulation): on the local dev server, and on hosted
@@ -25,13 +28,16 @@ export interface PrototypeDataset {
   previewMoments: ReadonlyArray<{ id: string; label: string; iso: string }>
 }
 
-const datasets: Record<string, PrototypeDataset> = {
-  'mock-oes2027': {
-    content: oes2027SampleContent,
-    attendees: oes2027SampleAttendees,
-    previewMoments: oes2027PreviewMoments,
-  },
-}
+// Built only when prototype mode is on, so builds without it contain no sample data.
+const datasets: Record<string, PrototypeDataset> = prototypeEnabled
+  ? {
+      'mock-oes2027': {
+        content: oes2027SampleContent,
+        attendees: oes2027SampleAttendees,
+        previewMoments: oes2027PreviewMoments,
+      },
+    }
+  : {}
 
 export function getPrototypeDataset(conferenceId: string): PrototypeDataset | null {
   if (!prototypeEnabled) return null

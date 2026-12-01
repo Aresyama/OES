@@ -1,0 +1,1303 @@
+// Generated from the Supabase development project (njrhqkhmeipbuqptesyx) schema,
+// public schema only. Do not edit by hand; regenerate after every migration
+// (Supabase MCP generate_typescript_types, or `supabase gen types typescript`).
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      agenda_entries: {
+        Row: {
+          added_at: string
+          conference_id: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          conference_id: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          conference_id?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_entries_session_fkey"
+            columns: ["conference_id", "session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          conference_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          message: string
+          priority: string
+          published_at: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          message: string
+          priority?: string
+          published_at?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          message?: string
+          priority?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attendee_directory: {
+        Row: {
+          attendee_profile_id: string
+          biography: string | null
+          conference_id: string
+          first_name: string
+          interests: string[]
+          last_name: string
+          linkedin_url: string | null
+          organization: string | null
+          photo_url: string | null
+          professional_title: string | null
+          public_email: string | null
+          updated_at: string
+          user_id: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attendee_profile_id: string
+          biography?: string | null
+          conference_id: string
+          first_name: string
+          interests?: string[]
+          last_name: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          public_email?: string | null
+          updated_at?: string
+          user_id: string
+          website_url?: string | null
+        }
+        Update: {
+          attendee_profile_id?: string
+          biography?: string | null
+          conference_id?: string
+          first_name?: string
+          interests?: string[]
+          last_name?: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          public_email?: string | null
+          updated_at?: string
+          user_id?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendee_directory_profile_fkey"
+            columns: ["conference_id", "attendee_profile_id"]
+            isOneToOne: false
+            referencedRelation: "attendee_profiles"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      attendee_profiles: {
+        Row: {
+          biography: string | null
+          conference_id: string
+          created_at: string
+          directory_consent_at: string | null
+          directory_opt_in: boolean
+          first_name: string
+          id: string
+          interests: string[]
+          last_name: string
+          linkedin_url: string | null
+          organization: string | null
+          photo_url: string | null
+          professional_title: string | null
+          public_email: string | null
+          show_public_email: boolean
+          updated_at: string
+          user_id: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          biography?: string | null
+          conference_id: string
+          created_at?: string
+          directory_consent_at?: string | null
+          directory_opt_in?: boolean
+          first_name: string
+          id?: string
+          interests?: string[]
+          last_name: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          public_email?: string | null
+          show_public_email?: boolean
+          updated_at?: string
+          user_id: string
+          website_url?: string | null
+        }
+        Update: {
+          biography?: string | null
+          conference_id?: string
+          created_at?: string
+          directory_consent_at?: string | null
+          directory_opt_in?: boolean
+          first_name?: string
+          id?: string
+          interests?: string[]
+          last_name?: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          public_email?: string | null
+          show_public_email?: boolean
+          updated_at?: string
+          user_id?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendee_profiles_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          conference_id: string | null
+          entity_id: string | null
+          entity_type: string
+          id: string
+          occurred_at: string
+          safe_metadata: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          conference_id?: string | null
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          occurred_at?: string
+          safe_metadata?: NonNullable<Json>
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          conference_id?: string | null
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          occurred_at?: string
+          safe_metadata?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conference_admins: {
+        Row: {
+          conference_id: string
+          created_at: string
+          created_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          created_by?: string | null
+          user_id: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          created_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_admins_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conference_days: {
+        Row: {
+          conference_id: string
+          created_at: string
+          date: string
+          day_number: number
+          description: string | null
+          id: string
+          status: string
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          date: string
+          day_number: number
+          description?: string | null
+          id?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          date?: string
+          day_number?: number
+          description?: string | null
+          id?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_days_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conference_memberships: {
+        Row: {
+          conference_id: string
+          created_at: string
+          id: string
+          registrant_id: string
+          status: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          id?: string
+          registrant_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          id?: string
+          registrant_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_memberships_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conference_memberships_registrant_fkey"
+            columns: ["conference_id", "registrant_id"]
+            isOneToOne: false
+            referencedRelation: "conference_registrants"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      conference_registrants: {
+        Row: {
+          conference_id: string
+          external_registration_id: string | null
+          first_name: string | null
+          id: string
+          imported_at: string
+          last_name: string | null
+          normalized_email: string | null
+          registration_email: string
+          registration_status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          external_registration_id?: string | null
+          first_name?: string | null
+          id?: string
+          imported_at?: string
+          last_name?: string | null
+          normalized_email?: never
+          registration_email: string
+          registration_status?: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          external_registration_id?: string | null
+          first_name?: string | null
+          id?: string
+          imported_at?: string
+          last_name?: string | null
+          normalized_email?: never
+          registration_email?: string
+          registration_status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_registrants_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conferences: {
+        Row: {
+          accent_color: string | null
+          background_color: string | null
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          description: string | null
+          end_date: string | null
+          evaluation_url: string | null
+          id: string
+          location: string | null
+          logo_url: string | null
+          name: string
+          organization_id: string
+          primary_color: string | null
+          published_at: string | null
+          registration_url: string | null
+          secondary_color: string | null
+          short_name: string
+          slug: string
+          start_date: string | null
+          status: string
+          subtle_color: string | null
+          time_zone: string
+          updated_at: string
+          welcome_message: string | null
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string | null
+          background_color?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          evaluation_url?: string | null
+          id?: string
+          location?: string | null
+          logo_url?: string | null
+          name: string
+          organization_id: string
+          primary_color?: string | null
+          published_at?: string | null
+          registration_url?: string | null
+          secondary_color?: string | null
+          short_name: string
+          slug: string
+          start_date?: string | null
+          status?: string
+          subtle_color?: string | null
+          time_zone: string
+          updated_at?: string
+          welcome_message?: string | null
+          year?: number | null
+        }
+        Update: {
+          accent_color?: string | null
+          background_color?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          evaluation_url?: string | null
+          id?: string
+          location?: string | null
+          logo_url?: string | null
+          name?: string
+          organization_id?: string
+          primary_color?: string | null
+          published_at?: string | null
+          registration_url?: string | null
+          secondary_color?: string | null
+          short_name?: string
+          slug?: string
+          start_date?: string | null
+          status?: string
+          subtle_color?: string | null
+          time_zone?: string
+          updated_at?: string
+          welcome_message?: string | null
+          year?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conferences_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      information_items: {
+        Row: {
+          category: string | null
+          conference_id: string
+          content: string
+          created_at: string
+          display_order: number
+          id: string
+          is_pending: boolean
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          conference_id: string
+          content: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_pending?: boolean
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          conference_id?: string
+          content?: string
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_pending?: boolean
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "information_items_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      resources: {
+        Row: {
+          availability_status: string
+          conference_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          kind: string
+          status: string
+          storage_path: string | null
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          availability_status?: string
+          conference_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          kind?: string
+          status?: string
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          availability_status?: string
+          conference_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          kind?: string
+          status?: string
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resources_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          accessibility_notes: string | null
+          capacity: number | null
+          conference_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          name: string
+          status: string
+          updated_at: string
+          venue_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessibility_notes?: string | null
+          capacity?: number | null
+          conference_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+          venue_id: string
+        }
+        Update: {
+          accessibility_notes?: string | null
+          capacity?: number | null
+          conference_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          venue_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rooms_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rooms_venue_fkey"
+            columns: ["conference_id", "venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      session_speakers: {
+        Row: {
+          conference_id: string
+          created_at: string
+          display_order: number
+          optional_role: string | null
+          session_id: string
+          speaker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          display_order?: number
+          optional_role?: string | null
+          session_id: string
+          speaker_id: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          display_order?: number
+          optional_role?: string | null
+          session_id?: string
+          speaker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_speakers_session_fkey"
+            columns: ["conference_id", "session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "session_speakers_speaker_fkey"
+            columns: ["conference_id", "speaker_id"]
+            isOneToOne: false
+            referencedRelation: "speakers"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      session_types: {
+        Row: {
+          conference_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          name: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_types_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sessions: {
+        Row: {
+          conference_id: string
+          created_at: string
+          day_id: string
+          description: string | null
+          display_order: number
+          end_at: string
+          featured: boolean
+          id: string
+          notice: string | null
+          room_id: string | null
+          schedule_status: string
+          short_description: string | null
+          start_at: string
+          status: string
+          title: string
+          track_id: string | null
+          type_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          day_id: string
+          description?: string | null
+          display_order?: number
+          end_at: string
+          featured?: boolean
+          id?: string
+          notice?: string | null
+          room_id?: string | null
+          schedule_status?: string
+          short_description?: string | null
+          start_at: string
+          status?: string
+          title: string
+          track_id?: string | null
+          type_id: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          day_id?: string
+          description?: string | null
+          display_order?: number
+          end_at?: string
+          featured?: boolean
+          id?: string
+          notice?: string | null
+          room_id?: string | null
+          schedule_status?: string
+          short_description?: string | null
+          start_at?: string
+          status?: string
+          title?: string
+          track_id?: string | null
+          type_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessions_day_fkey"
+            columns: ["conference_id", "day_id"]
+            isOneToOne: false
+            referencedRelation: "conference_days"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "sessions_room_fkey"
+            columns: ["conference_id", "room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "sessions_track_fkey"
+            columns: ["conference_id", "track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "sessions_type_fkey"
+            columns: ["conference_id", "type_id"]
+            isOneToOne: false
+            referencedRelation: "session_types"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      speakers: {
+        Row: {
+          biography: string | null
+          conference_id: string
+          created_at: string
+          featured: boolean
+          first_name: string
+          id: string
+          last_name: string
+          linkedin_url: string | null
+          organization: string | null
+          photo_url: string | null
+          professional_title: string | null
+          status: string
+          updated_at: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          biography?: string | null
+          conference_id: string
+          created_at?: string
+          featured?: boolean
+          first_name: string
+          id?: string
+          last_name: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          status?: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          biography?: string | null
+          conference_id?: string
+          created_at?: string
+          featured?: boolean
+          first_name?: string
+          id?: string
+          last_name?: string
+          linkedin_url?: string | null
+          organization?: string | null
+          photo_url?: string | null
+          professional_title?: string | null
+          status?: string
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "speakers_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sponsors: {
+        Row: {
+          conference_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          logo_url: string | null
+          name: string
+          status: string
+          tier: string | null
+          updated_at: string
+          website_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          logo_url?: string | null
+          name: string
+          status?: string
+          tier?: string | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          logo_url?: string | null
+          name?: string
+          status?: string
+          tier?: string | null
+          updated_at?: string
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsors_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracks: {
+        Row: {
+          color: string | null
+          conference_id: string
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          name: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          conference_id: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          conference_id?: string
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracks_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_profiles: {
+        Row: {
+          created_at: string
+          first_name: string | null
+          last_name: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name?: string | null
+          last_name?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          first_name?: string | null
+          last_name?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      venues: {
+        Row: {
+          accessibility_notes: string | null
+          address: string | null
+          city: string | null
+          conference_id: string
+          country: string | null
+          created_at: string
+          description: string | null
+          display_order: number
+          id: string
+          latitude: number | null
+          longitude: number | null
+          map_url: string | null
+          name: string
+          parking_notes: string | null
+          postal_code: string | null
+          region: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessibility_notes?: string | null
+          address?: string | null
+          city?: string | null
+          conference_id: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          map_url?: string | null
+          name: string
+          parking_notes?: string | null
+          postal_code?: string | null
+          region?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accessibility_notes?: string | null
+          address?: string | null
+          city?: string | null
+          conference_id?: string
+          country?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          map_url?: string | null
+          name?: string
+          parking_notes?: string | null
+          postal_code?: string | null
+          region?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venues_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

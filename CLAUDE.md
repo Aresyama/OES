@@ -22,7 +22,7 @@ React + TypeScript (strict) + Vite, Tailwind CSS v4 (`@tailwindcss/vite`), React
 - Reuse `src/components/ui` components; prefer native elements (`dialog`, `select`). Conference routes live under `/c/:conferenceSlug`; build links with `conferencePath()`.
 - Design preview: `/dev/design` on the dev server only.
 - Data access: pages use hooks (`useConferenceData`, `useAgenda`, `useOwnProfile`, `useDirectory`, `useDemoAuth`, `useClock`) and pure selectors in `src/data/selectors.ts`; never import mock or prototype data files from components or pages. Replace `prototypeDataSource` and the demo providers when Supabase arrives.
-- Prototype content lives only in `src/prototype/` and is gated by `prototypeEnabled`; dev-only tools by `prototypeToolsEnabled`. Never mix fictional data into real conference config.
+- Prototype content lives only in `src/prototype/` and is gated by `prototypeEnabled` (opt-in: dev server, tests and `development` branch builds only); dev-only tools by `prototypeToolsEnabled`. Never mix fictional data into real conference config, and never let demo sign-in grant database access.
 - Use `useAnnounce()` for important dynamic updates; keep announcements brief.
 - Accessibility target WCAG 2.2 AA: semantic HTML, keyboard support, visible focus, contrast, reduced motion, 44px touch targets, never color alone.
 - Avoid excessive abstraction, oversized components, unnecessary comments, silent failures, speculative features.
@@ -71,6 +71,9 @@ The official Supabase Claude Code plugin (`supabase@claude-plugins-official`) is
   - Development: `njrhqkhmeipbuqptesyx` (`oes2027-dev`). The only project Claude may connect to via MCP (project-scoped claude.ai connector: docs, database, debugging, development). Not linked to GitHub.
   - Production: `azmszfrkufuforbgnpjn`, linked to GitHub repo `aresyama/OES`; "Deploy to production" is OFF. No MCP connection. Do not modify; it will be provisioned from approved migrations near launch, with owner approval.
 - Do not create tables, apply migrations, or implement auth without an approved phase specification. Do not modify an existing Supabase project without approval.
+- Database (Phase 004): schema, grants and RLS documented in `docs/DATABASE_SCHEMA.md` and `docs/SECURITY_MODEL.md`. Never edit an applied migration; add a new one, apply it to the development project, keep the local filename equal to the version Supabase recorded, regenerate `src/types/database.generated.ts`, rerun `supabase/tests/` and the advisors.
+- Every new table: RLS enabled, Supabase default grants revoked, explicit minimal grants, conference-scoped composite FKs. Helpers go in the `private` schema with `search_path = ''`.
+- The development seed is fictional, manual and development-only; never apply it elsewhere or add real people or emails.
 
 ## Deployment rules
 - Hosted development: Cloudflare Pages project `oes-dev`, branch `development` only (docs/DEPLOYMENT.md). Push to `development` only with owner authorization; never push to or merge into `main` without explicit approval.

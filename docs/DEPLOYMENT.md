@@ -22,6 +22,7 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 - Feature work: short-lived branches merged into `development` after review. Other branches do not deploy (`preview_branch_includes = ["development"]`).
 - At setup the GitHub repository was empty (no branches, workflows or `supabase/` folder). Only `development` has been pushed; `main` exists only locally until the owner approves pushing it. GitHub currently shows `development` as the default branch because it was pushed first.
 - No GitHub Actions workflows exist. The Supabase GitHub integration on the repository has "Deploy to production" turned off.
+- The repository contains `supabase/` (migrations, tests, a development seed). If the Supabase GitHub integration's **Automatic branching** were enabled, pushes would run these migrations on Supabase preview branches; it must stay off (checked by the owner in the production project's Project Settings > Integrations > GitHub; Claude has no access to that project). Seed files are never applied by production deployments.
 
 ## Cloudflare Pages project configuration (`oes-dev`)
 - Source: GitHub `Aresyama/OES` (Cloudflare GitHub app limited to this repository)
@@ -29,7 +30,7 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 - Preview deployments: **custom, include `development` only**
 - Build command: `npm run build`. Output directory: `dist`. Root directory: `/`
 - Node.js: 22 (from `.node-version`)
-- Environment variables: none required. `CF_PAGES_BRANCH=development` (set by Cloudflare) makes `vite.config.ts` enable `VITE_ENABLE_PROTOTYPE_TOOLS`, which shows the "Preview time" control. Never add Supabase keys, service-role keys or passwords.
+- Environment variables: none required. `CF_PAGES_BRANCH=development` (set by Cloudflare) makes `vite.config.ts` enable `VITE_ENABLE_PROTOTYPE` and `VITE_ENABLE_PROTOTYPE_TOOLS`, which include the prototype and its "Preview time" control. Any other build has prototype mode off. Never add Supabase keys, service-role keys or passwords.
 - Preview access (Settings > General > Preview access): **restricted**. Access application "oes-dev - Cloudflare Pages" covers `*.oes-dev.pages.dev` with policy "Allow Members - Cloudflare Pages" (Cloudflare account members, email one-time PIN). Created before the first deployment.
 - To let someone else view the site: Cloudflare Zero Trust > Access > Applications > "oes-dev - Cloudflare Pages" > Policies, then add their email to an Allow rule (Free plan: up to 50 users). Do not add "Everyone".
 

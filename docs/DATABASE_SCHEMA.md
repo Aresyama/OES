@@ -1,0 +1,90 @@
+# Database Schema
+
+Postgres 17 on Supabase. Implemented in Phase 004 by the migrations in `supabase/migrations/`, applied only to the development project `njrhqkhmeipbuqptesyx`. Authorization rules are in [SECURITY_MODEL.md](SECURITY_MODEL.md); this document covers structure.
+
+## Conventions
+- UUID primary keys (`gen_random_uuid()`), `timestamptz` timestamps, `created_at` / `updated_at` maintained by a trigger (`private.set_updated_at`).
+- `text` with `check` constraints instead of Postgres enums (statuses, priorities, kinds), so values can be added by a migration without enum rewrites.
+- Every conference-owned table carries `conference_id`. References between conference-owned rows use **composite foreign keys** `(conference_id, x_id) → (conference_id, id)`, so a row can never point at another conference's data. `conference_id` cannot change after insert (`private.prevent_conference_change`).
+- Helper functions live in the unexposed `private` schema. No functions in `public`.
+- Status vocabulary: content `draft | published | archived`; conferences `draft | published | archived`; organizations `active | archived`.
+
+## Entity overview
+
+```
+organizations 1─* conferences 1─* conference_days 1─* sessions *─* speakers (session_speakers)
+                              ├─* session_types ──────┤
+                              ├─* tracks ─────────────┤ (optional)
+                              ├─* venues 1─* rooms ───┘ (optional)
+                              ├─* announcements, resources, sponsors, information_items
+                              ├─* conference_registrants 1─0..1 conference_memberships *─1 auth.users
+                              ├─* conference_admins *─1 auth.users
+                              ├─* attendee_profiles 1─0..1 attendee_directory (projection)
+                              ├─* agenda_entries *─1 sessions
+                              └─* audit_log
+auth.users 1─0..1 user_profiles
+```
+
+## Tables
+
+| Table | Purpose | Key fields and constraints |
+|---|---|---|
+| `organizations` | Owner of conferences (platform > organization > conference) | `slug` unique; no client access |
+| `conferences` | One event | `slug` unique; IANA `time_zone` (validated); `start_date`/`end_date` paired and ordered; published requires dates; `published_at` set automatically; brand colors are hex |
+| `conference_days` | Program days | unique `(conference_id, date)` and `(conference_id, day_number)`; date within conference dates |
+| `session_types` | Keynote, panel, ... | name unique per conference (case and space insensitive) |
+| `tracks` | Thematic tracks | name unique per conference (case and space insensitive) |
+| `venues` | Buildings or sites | optional address, lat/long (range checked, paired), `map_url` |
+| `rooms` | Spaces in a venue | composite FK to venue |
+| `speakers` | Presenters | `featured`, profile links (http/https only) |
+| `sessions` | Program items | composite FKs to day and type (required), track and room (optional, set null on delete); `end_at > start_at`; start date must equal the day's date **in the conference time zone**; `status` (publication) separate from `schedule_status` (`scheduled | rescheduled | canceled`; a canceled published session stays visible) |
+| `session_speakers` | Session ↔ speaker | PK `(session_id, speaker_id)`; both composite FKs |
+| `announcements` | Organizer updates | `priority` information/update/urgent; published requires `published_at`; `expires_at` after publication |
+| `resources` | Documents and links | `kind` (external_link, document, evaluation, other), http(s) `url`, `storage_path` (never client-readable); available requires a destination |
+| `sponsors` | Sponsor listings | `tier`, logo and website URLs |
+| `information_items` | Logistics pages | `category`, `is_pending` |
+| `user_profiles` | Account-level name | PK = `auth.users.id` |
+| `conference_registrants` | Eligibility list imported from the external registration system | `normalized_email` generated as `lower(btrim(email))`; unique per conference; optional external id (unique per conference); `registration_status` eligible/revoked |
+| `conference_memberships` | Link between an account and a registrant record | unique per `(conference_id, user_id)`; a registrant can be claimed once; `active` requires `verified_at` and an eligible registrant |
+| `conference_admins` | Conference-scoped administrators | PK `(conference_id, user_id)`; `created_by` |
+| `attendee_profiles` | Per-conference attendee profile | unique per `(conference_id, user_id)`; `directory_opt_in` and `show_public_email` default false; `public_email` separate from the sign-in email; `directory_consent_at` maintained by trigger |
+| `attendee_directory` | Read-only projection of opted-in profiles | maintained only by trigger; `public_email` present only when the owner chose to show it |
+| `agenda_entries` | Personal agenda | PK `(conference_id, user_id, session_id)`; composite FK to session; overlaps allowed |
+| `audit_log` | Administrative change history | action, entity, actor, `safe_metadata` (no emails, tokens or profiles); written only by triggers |
+
+Generated TypeScript types: `src/types/database.generated.ts` (kept separate from the frontend domain models in `src/data/types.ts`; a drift test fails when migrations add or drop a table without regenerating).
+
+## Publication model
+A public row must be `published` **and** belong to a published conference. Sessions are public only when their day, type, track (if any) and room (if any, plus its venue) are visible too; speaker links only when both ends are visible. Announcements are additionally time-gated (`published_at <= now() < expires_at`). Publishing a session that references an unpublished day, type, track, room or venue is rejected. Draft and archived conferences expose nothing.
+
+## Isolation
+Composite foreign keys enforce same-conference relationships at the database level for rooms, sessions, session speakers, memberships, directory rows and agenda entries. Cross-organization access is impossible because every policy is conference-scoped and conferences belong to exactly one organization.
+
+## Registration and membership
+Registration happens externally. Organizers (or a future trusted import) load `conference_registrants`. A signed-in account becomes an eligible attendee only through an **active, verified membership** linked to an **eligible** registrant of a **published** conference. Memberships are created by trusted server-side code (Phase 005+); clients cannot create or change them. Revoking either the registrant or the membership removes eligibility immediately.
+
+## Privacy boundaries
+- Registrant emails and memberships are never readable by attendees.
+- Full `attendee_profiles` rows are readable only by their owner; other attendees see the `attendee_directory` projection, which omits account ids and includes `public_email` only with explicit consent.
+- Agendas are readable only by their owner (not by admins).
+- Sign-in emails live only in `auth.users`.
+
+## Migrations
+| File | Content |
+|---|---|
+| `20261201232132_core_organizations_conferences.sql` | `private` schema, validators, organizations, conferences |
+| `20261201232208_conference_content.sql` | days, types, tracks, venues, rooms, speakers, sessions, session speakers, announcements, resources, sponsors, information |
+| `20261201232235_users_registration_membership.sql` | user profiles, registrants, memberships, admins |
+| `20261201232236_attendee_profiles_agendas.sql` | attendee profiles, directory projection, agenda entries |
+| `20261201232406_authorization_rls.sql` | helpers, audit log, grants, RLS policies |
+| `20261201232453_integrity_triggers_indexes.sql` | validation, directory sync and audit triggers, indexes |
+| `20261201233448_grant_validation_helpers.sql` | execute grants on CHECK validators (fix found by tests) |
+
+Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
+
+## Development seed
+`supabase/seeds/development.sql` is generated from the prototype sample data by `src/prototype/devSeed.ts` (regenerate with `UPDATE_DEV_SEED=1 npx vitest run src/prototype/devSeed.test.ts`; a test fails if the file is stale). Content: the fictional OES 2027 demonstration conference (3 days, 30 sessions, 6 speakers, announcements, resources, placeholder sponsors, information) plus draft/expired fixtures, and a second organization with a published isolation conference, a draft conference and an archived conference. It contains no people, registrants, accounts or emails.
+
+- Idempotent: deterministic UUID v5 ids computed in SQL and `on conflict do update`.
+- Never automatic: `supabase/config.jsonc` has seeding disabled, and the Supabase GitHub integration ignores seed files for production deployments.
+- Apply manually, development project only: paste the file into the SQL editor of `njrhqkhmeipbuqptesyx` (or Supabase MCP `execute_sql`).

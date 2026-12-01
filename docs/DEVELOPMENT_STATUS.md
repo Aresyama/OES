@@ -1,13 +1,22 @@
 # Development Status
 
-**Current phase:** 003, Interactive Attendee Prototype: complete (2026-12-01). Awaiting the Phase 004 specification.
+**Current phase:** 004, Database Architecture and Security Foundation: implemented and verified on the development Supabase project (2026-12-01). Push to `development` pending the owner's confirmation that Supabase automatic branching is off. Awaiting the Phase 005 specification.
+
+## Phase 004 (2026-12-01)
+- 7 migrations applied to `njrhqkhmeipbuqptesyx` only: 22 tables, composite conference FKs, validation/audit/directory triggers, private helpers, explicit grants, 66 RLS policies. Production project untouched.
+- Fictional development seed applied (OES 2027 demo conference plus an isolation organization with published, draft and archived conferences).
+- pgTAP authorization tests: 6 suites, 154 assertions, all passing on the development project (each run rolled back). They found one real defect (CHECK validators not executable by client roles), fixed by a new migration.
+- Security advisor: no warnings (1 intentional INFO). Performance advisor: unused-index INFO only (empty database).
+- Generated types in `src/types/database.generated.ts`; Supabase client typed. The frontend still uses the prototype data source.
+- Prototype mode is now opt-in for builds; plain builds contain no sample data.
+- Docs: DATABASE_SCHEMA.md, SECURITY_MODEL.md, COMPLETION_REPORT_PHASE_004.md.
 
 ## Task 003A: hosted development environment (2026-12-01): complete
 - Live at https://development.oes-dev.pages.dev behind Cloudflare Access (email one-time PIN, account members). Every push to `development` rebuilds it automatically; `main` and other branches never build; production deployments are off.
 - Hosting files: `public/_headers` (security headers, noindex), `public/robots.txt`, `.node-version`. Preview-time control enabled only on `development` builds.
 - No Supabase connection; production Supabase untouched. Details: docs/DEPLOYMENT.md.
 
-## Completed
+## Completed (Phases 001 to 003)
 - Phase 001 foundation; Task 001A Supabase plugin and rules; Phase 002 design system and shell (baseline commit `299e3e5`).
 - Phase 003 (fictional data, local state only):
   - Typed mock data layer and data-source boundary; fictional 3-day sample schedule (30 sessions), 7 tracks, 3 venues/8 rooms, 6 speakers, 4 announcements, 4 resources, 3 placeholder sponsors, 6 information items, 14 attendee profiles (2 not opted in).
@@ -20,7 +29,7 @@
   - Editable demo profile, default-off directory consent with immediate withdrawal, separate public email opt-in, preview, reset.
   - Persistent prototype banner; bottom navigation large-text Menu mode.
 
-## Verification (2026-12-01)
+## Verification (Phase 003, 2026-12-01)
 - `npm run check`: typecheck pass, lint pass (0 warnings), 144/144 tests pass, build pass.
 - Production build contains the prototype banner but not the time simulator or design preview.
 - Chrome (Playwright) at 320, 390, 768, 1024, 1440px, guest and demo states, 17 routes: 85 page checks, no horizontal scrolling, bottom nav never covers content, no console errors, axe-core 0 violations (including contrast).
@@ -29,7 +38,7 @@
 - No manual screen reader testing yet.
 
 ## Known limitations
-- Sample data is bundled in the production JavaScript while prototype mode is enabled (default). Set `VITE_ENABLE_PROTOTYPE=false` to disable it at build time.
+- Prototype mode is opt-in for builds (dev server and `development` branch only); builds without it contain no sample data.
 - localStorage persistence is per browser, unencrypted and resettable; it is not production storage.
 - With real time (before Sept 2027) only the two pre-conference announcements are published; use the dev time simulator to preview other states.
 - Directory filtering and access are simulated in the client; real enforcement requires Supabase RLS.
@@ -38,13 +47,14 @@
 - Calendar exports are static snapshots (stated in the UI).
 
 ## Required configuration
-None for local use. Optional: `VITE_ENABLE_PROTOTYPE=false`.
+None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a local build.
 
-## Owner decisions needed (for Phase 004 and launch)
+## Owner decisions needed (for Phase 005 and launch)
 - Attendee eligibility source (registration export or integration) and sign-in method details.
-- Whether schedule content is public before sign-in (currently yes).
+- Whether schedule content is public before sign-in (currently yes, also in RLS).
+- How the first conference admins are provisioned and enroll in MFA.
 - Official dates, venues, logo, registration URL, contacts, evaluation link.
 - Hosting/domain and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 004: Supabase schema, RLS and generated types in the development project for conference content, then a Supabase `ConferenceDataSource`; followed by Supabase Auth with eligibility, agenda and profile tables.
+Phase 005: Supabase Auth (email code), trusted membership verification, and a Supabase `ConferenceDataSource` with explicit row-to-domain mapping (see ARCHITECTURE.md, integration boundary).

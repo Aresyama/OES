@@ -19,6 +19,8 @@ src/
   prototype/
     prototypeConfig.ts         Prototype flag, dataset registry, demo identity, default demo profile
     oes2027Sample.ts           FICTIONAL sample content, attendees, preview moments
+    devSeed.ts                 Generates supabase/seeds/development.sql from the sample content
+  types/database.generated.ts  Generated Supabase types (do not edit)
   state/
     AppProviders.tsx           Root layout: live-region announcer + simulated auth
     ConferenceProviders.tsx    Clock, content loading, own profile, agenda, sign-in/account dialogs
@@ -84,18 +86,28 @@ Two sessions conflict when `startA < endB && startB < endA`. Adjacent sessions (
 `lib/ics.ts` builds RFC 5545 files: UTC `DTSTART/DTEND`, `DTSTAMP`, UID `{sessionId}@{slug}.conferenceapp`, escaped text, 75-octet line folding, CRLF. Single session or whole agenda, downloaded as a Blob. The interface states that exports reflect the schedule at download time.
 
 ## Prototype isolation
-`prototypeEnabled` (`VITE_ENABLE_PROTOTYPE !== 'false'`) gates sample data, demo sign-in and the banner; when false the data source returns empty content and sign-in is unavailable. `prototypeToolsEnabled` additionally requires `import.meta.env.DEV`, so the time simulator is absent from production builds.
+`prototypeEnabled` (`import.meta.env.DEV || VITE_ENABLE_PROTOTYPE === 'true'`) gates sample data, demo sign-in and the banner. It is opt-in (Phase 004): on for `npm run dev` and tests, and for Cloudflare Pages builds of `development` (`vite.config.ts` sets the flag from `CF_PAGES_BRANCH`); every other build has it off, shows empty content and offers no sign-in. `vite.config.ts` defaults both flags to `'false'` so they are build-time constants, and `package.json` `sideEffects` lets the bundler drop the sample data entirely from builds without prototype mode. `prototypeToolsEnabled` (time simulator) additionally requires the dev server or `VITE_ENABLE_PROTOTYPE_TOOLS=true`. The demo identity is client-only and carries no database authorization.
 
 ## Responsive shell
 - Bottom navigation switches to a single "Menu: {current}" button opening a dialog with all five destinations when the viewport is narrower than 19em (relative to the user's default text size, e.g. 150 to 200% text on phones). Labels are never truncated and text is never reduced.
 - `overflow-wrap: anywhere` on body, wrapping badges and tabs prevent horizontal scrolling at enlarged text.
 - Desktop: left sidebar (>= md) with account summary.
 
-## Future Supabase integration boundary
-Replace `prototypeDataSource` with a Supabase implementation of `ConferenceDataSource` (same method signatures), replace `DemoAuthProvider` with Supabase Auth plus attendee eligibility, and replace agenda/profile storage with RLS-protected tables. Pages and components consume hooks only and should not need rewriting.
+## Database (Phase 004)
+Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md). The database exists in the development project only; the frontend does not query it yet.
+
+- `src/types/database.generated.ts`: generated row/insert/update types (snake_case, DB shape). `src/lib/supabase.ts` returns a `SupabaseClient<Database>`.
+- Frontend domain models in `src/data/types.ts` (camelCase, string ids such as `mock-oes2027`) stay unchanged. Database rows must never be passed to components directly.
+
+## Supabase integration boundary (next phases)
+- Add a `supabaseDataSource` implementing `ConferenceDataSource` with explicit mapping functions (`sessions` row → `Session`, `start_at` → ISO string, `type_id` → session type, `attendee_directory` row → `AttendeeProfile`, and so on) in `src/data/`, unit-tested against the generated types.
+- Resolve conferences by slug (`conferences.slug`), not by the mock config ids.
+- Replace `DemoAuthProvider` with Supabase Auth (email code), membership verification by trusted server-side code, and agenda/profile storage in `agenda_entries` / `attendee_profiles`. The directory reads `attendee_directory`.
+- Select the data source at startup: prototype mode → `prototypeDataSource`; otherwise Supabase, and fail safely with a clear error when its public configuration is missing (never fall back to sample data).
+- Pages and components consume hooks only and should not need rewriting.
 
 ## Testing
 Vitest (jsdom) + Testing Library + axe-core; real-browser verification with Playwright + axe (manual, not a project dependency). `npm run check` = typecheck, lint, tests, build.
 
 ## Development tooling
-Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx`; production `azmszfrkufuforbgnpjn` (no MCP, auto-deploy off). Neither is used by the app yet.
+Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx` holds the Phase 004 schema and the fictional development seed; production `azmszfrkufuforbgnpjn` is untouched (no MCP, auto-deploy off). The app does not connect to either yet. Database tests: `supabase/tests/` (see SECURITY_MODEL.md); `scripts/bundle-db-tests.mjs` bundles a suite for the SQL editor when no local stack is available.

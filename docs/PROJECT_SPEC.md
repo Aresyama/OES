@@ -33,6 +33,13 @@ All content is fictional and labeled "Prototype preview · Sample conference con
 - Demo profile editing, directory consent default off with immediate withdrawal, separate public email opt-in, preview, reset demo data.
 - Rules and mechanics: see docs/ARCHITECTURE.md.
 
+## Approved and implemented (Phase 004: database architecture and security foundation)
+Development project only; frontend still uses the prototype. Details: docs/DATABASE_SCHEMA.md, docs/SECURITY_MODEL.md.
+- Organizations > conferences > content (days, session types, tracks, venues, rooms, speakers, sessions, session speakers, announcements, resources, sponsors, information), with composite foreign keys preventing cross-conference references and time-zone-aware session/day validation.
+- Registrants (external eligibility list), memberships (account ↔ registrant, trusted creation only), conference-scoped admins requiring MFA (aal2), user profiles, attendee profiles, a consent-based directory projection, personal agendas and an administrative audit log.
+- RLS on every table with explicit grants; pgTAP authorization tests; idempotent fictional development seed; generated TypeScript types.
+- Prototype mode is now opt-in for builds (on for the dev server and the hosted `development` branch only).
+
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.
 - Passwordless email-code authentication via Supabase Auth.

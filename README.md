@@ -2,7 +2,7 @@
 
 Mobile-first Progressive Web App that serves as a conference companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info). Built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. "ConferenceApp" is a temporary internal name.
 
-Current phase: **003 complete**: interactive attendee prototype using **fictional sample content** and simulated sign-in (no backend). See `docs/DEVELOPMENT_STATUS.md`.
+Current phase: **004 complete**: Supabase database schema, Row Level Security and authorization tests in the **development** Supabase project. The app itself is still the Phase 003 prototype with **fictional sample content** and simulated sign-in; it does not query the database yet. See `docs/DEVELOPMENT_STATUS.md`.
 
 > The prototype is not authorized for public launch. Sample dates, sessions, speakers, venues and attendees are fictional.
 
@@ -32,7 +32,7 @@ Copy `.env.example` to `.env.local` (gitignored) only when connecting a Supabase
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (or legacy anon) key |
-| `VITE_ENABLE_PROTOTYPE` | Set to `false` to remove sample data, demo sign-in and the prototype banner |
+| `VITE_ENABLE_PROTOTYPE` | `true` to include sample data, demo sign-in and the prototype banner in a build. Always on for `npm run dev`; set automatically for Cloudflare `development` builds; off for every other build |
 
 Only public client values belong here. Never put a service-role or secret key in any `VITE_` variable; those are bundled into the browser.
 
@@ -53,7 +53,7 @@ Only public client values belong here. Never put a service-role or secret key in
 npm run build
 npm run preview    # http://localhost:4173
 ```
-Deploy `dist/` to a static host. Single-page routing requires a fallback to `index.html` (configured at deployment time; not yet set up).
+A plain build has prototype mode off (no sample data, no demo sign-in). To preview the prototype build locally: `VITE_ENABLE_PROTOTYPE=true npm run build`. Deploy `dist/` to a static host. Single-page routing requires a fallback to `index.html` (configured at deployment time; not yet set up).
 
 ## Supabase tooling (Claude Code)
 The official Supabase plugin is enabled for this project. On a new machine:
@@ -65,6 +65,13 @@ claude plugin install supabase@claude-plugins-official --scope project
 
 Then start `claude` and run `/reload-plugins`. To connect MCP to the **development** project only, copy the command from Supabase Dashboard > Connect > MCP (client: Claude Code). Check that its URL contains `project_ref=<dev-ref>`, then run `/mcp`, choose `supabase`, and pick **Authenticate**. Never connect MCP to production or to a project with real attendee data. Full rules: `CLAUDE.md`.
 
+## Database (development project only)
+- Migrations: `supabase/migrations/` (never edit an applied one; add a new file).
+- Development seed (fictional, manual, development project only): `supabase/seeds/development.sql`.
+- Authorization tests (pgTAP): `supabase/tests/`. Without Docker, run `node scripts/bundle-db-tests.mjs supabase/tests/<file>.sql` and paste the output into the development project's SQL editor; it always rolls back.
+- Generated types: `src/types/database.generated.ts`.
+- Details: `docs/DATABASE_SCHEMA.md`, `docs/SECURITY_MODEL.md`.
+
 ## Hosted development site
 Branch `development` deploys automatically to Cloudflare Pages (access-restricted). Setup, URL and workflow: `docs/DEPLOYMENT.md`.
 
@@ -75,3 +82,5 @@ Branch `development` deploys automatically to Cloudflare Pages (access-restricte
 - `docs/DEVELOPMENT_STATUS.md`: progress and next steps
 - `docs/DECISIONS.md`: decision log
 - `docs/DEPLOYMENT.md`: environments, branches, hosting
+- `docs/DATABASE_SCHEMA.md`: tables, relationships, migrations, seed
+- `docs/SECURITY_MODEL.md`: roles, RLS, helper functions, database tests
