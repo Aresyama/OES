@@ -2,10 +2,10 @@
 
 **Current phase:** 003, Interactive Attendee Prototype: complete (2026-12-01). Awaiting the Phase 004 specification.
 
-## Task 003A: hosted development environment (2026-12-01)
-- Done: `development` branch with Cloudflare Pages hosting files (`_headers`, `robots.txt`, `.node-version`), branch-gated preview-time tool, docs/DEPLOYMENT.md. Verified with `wrangler pages dev`: direct and refreshed nested routes, headers, CSP (no violations), calendar download, persistence.
-- Pending owner steps: approve GitHub repo access for Claude; install the Cloudflare GitHub app; enable the Pages access policy. See docs/DEPLOYMENT.md.
-- Not deployed yet. Supabase untouched.
+## Task 003A: hosted development environment (2026-12-01): complete
+- Live at https://development.oes-dev.pages.dev behind Cloudflare Access (email one-time PIN, account members). Every push to `development` rebuilds it automatically; `main` and other branches never build; production deployments are off.
+- Hosting files: `public/_headers` (security headers, noindex), `public/robots.txt`, `.node-version`. Preview-time control enabled only on `development` builds.
+- No Supabase connection; production Supabase untouched. Details: docs/DEPLOYMENT.md.
 
 ## Completed
 - Phase 001 foundation; Task 001A Supabase plugin and rules; Phase 002 design system and shell (baseline commit `299e3e5`).
