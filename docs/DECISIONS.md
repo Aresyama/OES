@@ -22,3 +22,16 @@
 | 18 | 2026-12-01 | Spec page copy centralized in `src/content/pageCopy.ts` | Keeps event wording out of reusable components; moving it into per-conference data is an owner decision. |
 | 19 | 2026-12-01 | Account placeholder opens a dialog stating sign-in is unavailable; More entries are non-interactive with "Coming soon" | Spec: no dead-end interactions that appear functional. |
 | 20 | 2026-12-01 | Separate `tsconfig.test.json` (Node types for tests only) | Keeps Node globals out of application code. |
+| 21 | 2026-12-01 | Baseline commit on local branch `main` (repository had no commits; no remote configured) | Phase 003 version-control baseline; matches GitHub default branch naming. Not pushed. |
+| 22 | 2026-12-01 | Public content loaded as one bundle per conference through `ConferenceDataSource`; pages use hooks and pure selectors | Simple boundary that a Supabase implementation can replace; ~250 attendees and ~30 sessions fit easily in one request. |
+| 23 | 2026-12-01 | Directory data separate from public content; data source returns `requires-verified-attendee` for guests and only opted-in profiles | Mirrors the planned RLS model; non-participants never reach the UI. |
+| 24 | 2026-12-01 | Prototype data and demo auth isolated in `src/prototype/`, gated by `VITE_ENABLE_PROTOTYPE`; time simulator additionally gated by `import.meta.env.DEV` | Spec: prototype must be excludable from production. |
+| 25 | 2026-12-01 | localStorage via a `useSyncExternalStore` store; keys namespaced `conferenceapp:prototype:v1:{type}:{conferenceId}:{userId}` | Synchronized controls across pages, per-user and per-conference isolation, no new dependency. |
+| 26 | 2026-12-01 | Schedule filters and selected day kept in URL query parameters | Preserved on back navigation and shareable. |
+| 27 | 2026-12-01 | ICS times written in UTC (`Z`) instead of TZID with VTIMEZONE | Unambiguous and universally supported; calendar apps convert to local time. |
+| 28 | 2026-12-01 | Conflict = strict interval overlap; adjacency is not a conflict | Spec rule. |
+| 29 | 2026-12-01 | Bottom navigation switches to a Menu button + dialog below 19em viewport width (em media query tracks the user's text size) | Fixes label truncation at 200% text without shrinking text or touch targets. |
+| 30 | 2026-12-01 | Global `overflow-wrap: anywhere`, wrapping badges and tabs | Eliminates horizontal scrolling at enlarged text. |
+| 31 | 2026-12-01 | Two pre-conference announcements dated Nov 2026 | So the real-time view shows published announcements; urgent sample is timed to Day 2 (07:30 to 18:00). |
+| 32 | 2026-12-01 | Directory consent and public-email opt-in apply immediately; other profile fields apply on Save | Spec: withdrawal must be immediate. |
+| 33 | 2026-12-01 | Signed-in account button uses a user-check icon rather than initials | Keeps the accessible name consistent with visible content (WCAG 2.5.3). |

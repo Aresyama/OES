@@ -1,19 +1,18 @@
-import { CircleUserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import type { NavItem } from '../../config/navigation'
 import { conferencePath } from '../../conference/paths'
 import type { ConferenceConfig } from '../../conference/types'
 import { cn } from '../../lib/cn'
+import { AccountSidebarButton } from './AccountButton'
 import { ConferenceMark } from './ConferenceMark'
 
 interface DesktopNavigationProps {
   items: readonly NavItem[]
   conference: ConferenceConfig
-  onAccountClick: () => void
 }
 
 /** Persistent left navigation for tablet and desktop (md and above). */
-export function DesktopNavigation({ items, conference, onAccountClick }: DesktopNavigationProps) {
+export function DesktopNavigation({ items, conference }: DesktopNavigationProps) {
   return (
     <aside className="sticky top-0 hidden h-dvh w-[var(--sidebar-width)] shrink-0 flex-col border-r border-border bg-surface md:flex">
       <Link
@@ -56,14 +55,7 @@ export function DesktopNavigation({ items, conference, onAccountClick }: Desktop
       </nav>
 
       <div className="border-t border-border p-3">
-        <button
-          type="button"
-          onClick={onAccountClick}
-          className="flex min-h-11 w-full items-center gap-3 rounded-button px-3 text-[0.9375rem] font-medium text-text-secondary hover:bg-hover hover:text-text"
-        >
-          <CircleUserRound aria-hidden="true" size={20} />
-          Account
-        </button>
+        <AccountSidebarButton />
       </div>
     </aside>
   )

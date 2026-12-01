@@ -3,7 +3,9 @@ import { cn } from '../../lib/cn'
 
 export interface TabItem {
   id: string
-  label: string
+  label: ReactNode
+  /** Accessible name when label is not plain text. */
+  ariaLabel?: string
   content: ReactNode
   disabled?: boolean
 }
@@ -12,13 +14,21 @@ interface TabsProps {
   label: string
   items: readonly TabItem[]
   defaultSelectedId?: string
+  /** Controlled mode: current tab and change handler. */
+  selectedId?: string
+  onSelect?: (id: string) => void
 }
 
 /** WAI-ARIA tabs with automatic activation and arrow/Home/End keys. */
-export function Tabs({ label, items, defaultSelectedId }: TabsProps) {
+export function Tabs({ label, items, defaultSelectedId, selectedId: controlledId, onSelect }: TabsProps) {
   const baseId = useId()
   const enabled = items.filter((item) => !item.disabled)
-  const [selectedId, setSelectedId] = useState(defaultSelectedId ?? enabled[0]?.id)
+  const [internalId, setInternalId] = useState(defaultSelectedId ?? enabled[0]?.id)
+  const selectedId = controlledId ?? internalId
+  const setSelectedId = (id: string) => {
+    if (controlledId === undefined) setInternalId(id)
+    onSelect?.(id)
+  }
   const tabRefs = useRef(new Map<string, HTMLButtonElement>())
 
   function select(id: string) {
@@ -48,7 +58,7 @@ export function Tabs({ label, items, defaultSelectedId }: TabsProps) {
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex gap-1 overflow-x-auto border-b border-border"
+        className="flex flex-wrap gap-x-1 border-b border-border"
       >
         {items.map((item) => {
           const isSelected = item.id === selectedId
@@ -64,6 +74,7 @@ export function Tabs({ label, items, defaultSelectedId }: TabsProps) {
               id={`${baseId}-tab-${item.id}`}
               aria-selected={isSelected}
               aria-controls={`${baseId}-panel-${item.id}`}
+              aria-label={item.ariaLabel}
               tabIndex={isSelected ? 0 : -1}
               disabled={item.disabled}
               onClick={() => setSelectedId(item.id)}

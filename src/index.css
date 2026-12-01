@@ -102,6 +102,8 @@
     font-size: 1rem;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    /* Let long words wrap at large text sizes instead of causing horizontal scrolling. */
+    overflow-wrap: anywhere;
   }
 
   :focus-visible {

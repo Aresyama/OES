@@ -24,7 +24,7 @@ export function Badge({ tone = 'neutral', icon, children, className }: BadgeProp
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap',
+        'inline-flex max-w-full items-center gap-1 rounded-pill border px-2.5 py-0.5 text-small font-semibold [overflow-wrap:anywhere]',
         tones[tone],
         className,
       )}

@@ -2,11 +2,23 @@ import { render } from '@testing-library/react'
 import axe from 'axe-core'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { routes } from '../app/routes'
+import { DEMO_USER } from '../prototype/prototypeConfig'
+import { clockPreviewKey, demoSessionKey } from '../state/agendaStorage'
+import { setStoredValue } from '../state/localStore'
 
 export function renderRoute(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const result = render(<RouterProvider router={router} />)
   return { router, ...result }
+}
+
+export function signInDemo() {
+  setStoredValue(demoSessionKey, { userId: DEMO_USER.id })
+}
+
+/** Development-only time simulation (preview moment id from the sample dataset). */
+export function previewTime(momentId: string) {
+  setStoredValue(clockPreviewKey, momentId)
 }
 
 /**

@@ -2,7 +2,9 @@
 
 Mobile-first Progressive Web App that serves as a conference companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info). Built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. "ConferenceApp" is a temporary internal name.
 
-Current phase: **002 complete** (design system and app shell with placeholder pages). See `docs/DEVELOPMENT_STATUS.md`.
+Current phase: **003 complete**: interactive attendee prototype using **fictional sample content** and simulated sign-in (no backend). See `docs/DEVELOPMENT_STATUS.md`.
+
+> The prototype is not authorized for public launch. Sample dates, sessions, speakers, venues and attendees are fictional.
 
 ## Technology
 React, TypeScript, Vite, Tailwind CSS v4, Inter (self-hosted), React Router, Lucide React, Supabase (planned backend), Vitest + React Testing Library + axe-core, oxlint. Static hosting on Cloudflare Pages or similar.
@@ -17,6 +19,9 @@ npm run dev        # http://localhost:5173
 
 - App: http://localhost:5173 (redirects to the demo conference `/c/oes2027`)
 - Design system preview (dev server only): http://localhost:5173/dev/design
+- Demo sign-in: Account button, then "Demo sign-in" (fictional attendee Sam Carter; no personal data requested)
+- Preview time (dev server only): select in the yellow prototype banner to view before / during / after states
+- Reset demo data: My Profile, then "Reset demo data" (agenda and profile live in this browser's localStorage)
 
 The app runs without any Supabase credentials.
 
@@ -27,6 +32,7 @@ Copy `.env.example` to `.env.local` (gitignored) only when connecting a Supabase
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (or legacy anon) key |
+| `VITE_ENABLE_PROTOTYPE` | Set to `false` to remove sample data, demo sign-in and the prototype banner |
 
 Only public client values belong here. Never put a service-role or secret key in any `VITE_` variable; those are bundled into the browser.
 

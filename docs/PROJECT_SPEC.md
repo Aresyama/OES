@@ -22,6 +22,17 @@ First deployment: Outdoor Economy Summit 2027, Arcata, CA; 3 days; up to 250 att
 - Reusable components and a development-only design preview.
 - Placeholder pages using spec copy; WCAG 2.2 AA target.
 
+## Approved and implemented (Phase 003: interactive prototype, fictional data)
+All content is fictional and labeled "Prototype preview · Sample conference content". Illustrative dates Oct 5 to 7, 2027; official details remain unannounced.
+- Home: before (welcome, announcements, agenda invitation, featured speakers, info), during (current day, urgent announcements, next agenda session, happening now, upcoming), after (thanks, evaluation placeholder, resources, schedule and agenda access).
+- Schedule: day tabs, search (title, description, speaker, location), track and type filters, clear filters, start-time grouping, concurrent sessions, separate details link and agenda button.
+- Session details with notices and ICS export. Speakers, venues (illustrative), announcements (newest first, priority labels), conference information placeholders, sponsor and resource placeholders, Help.
+- Simulated account (guest / demo attendee Sam Carter). Guests can browse; saving prompts demo sign-in and completes the save.
+- Personal agenda: add/remove, day grouping, conflicts (overlap only; adjacency allowed), persistence per conference and user, ICS export.
+- Attendee directory for signed-in attendees: opt-in profiles only, search, interest filter, details.
+- Demo profile editing, directory consent default off with immediate withdrawal, separate public email opt-in, preview, reset demo data.
+- Rules and mechanics: see docs/ARCHITECTURE.md.
+
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.
 - Passwordless email-code authentication via Supabase Auth.

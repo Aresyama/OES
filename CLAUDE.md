@@ -21,6 +21,9 @@ React + TypeScript (strict) + Vite, Tailwind CSS v4 (`@tailwindcss/vite`), React
 - Styling via semantic tokens in `src/styles/tokens.css`, exposed to Tailwind in `src/index.css` (`@theme inline`). Use token classes (`bg-brand`, `text-text-secondary`, `rounded-card`) and typography role utilities (`text-page-title`, `text-body`, `text-meta`...), not raw colors or ad hoc sizes. Brand accent is decorative only.
 - Reuse `src/components/ui` components; prefer native elements (`dialog`, `select`). Conference routes live under `/c/:conferenceSlug`; build links with `conferencePath()`.
 - Design preview: `/dev/design` on the dev server only.
+- Data access: pages use hooks (`useConferenceData`, `useAgenda`, `useOwnProfile`, `useDirectory`, `useDemoAuth`, `useClock`) and pure selectors in `src/data/selectors.ts`; never import mock or prototype data files from components or pages. Replace `prototypeDataSource` and the demo providers when Supabase arrives.
+- Prototype content lives only in `src/prototype/` and is gated by `prototypeEnabled`; dev-only tools by `prototypeToolsEnabled`. Never mix fictional data into real conference config.
+- Use `useAnnounce()` for important dynamic updates; keep announcements brief.
 - Accessibility target WCAG 2.2 AA: semantic HTML, keyboard support, visible focus, contrast, reduced motion, 44px touch targets, never color alone.
 - Avoid excessive abstraction, oversized components, unnecessary comments, silent failures, speculative features.
 - Never claim success without running verification: `npm run check` (typecheck, lint, tests, build).

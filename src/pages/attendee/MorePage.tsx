@@ -1,74 +1,64 @@
-import {
-  CircleHelp,
-  FolderOpen,
-  Handshake,
-  Info,
-  Map as MapIcon,
-  Megaphone,
-  Mic,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
+import { CircleHelp, FolderOpen, Handshake, Info, Map as MapIcon, Megaphone, Mic, UserRound } from 'lucide-react'
+import { ListLinkRow } from '../../components/conference/ListLinkRow'
 import { Badge } from '../../components/ui/Badge'
 import { Card } from '../../components/ui/Card'
 import { PageHeader, SectionHeader } from '../../components/ui/Headers'
 import { useConference } from '../../conference/context'
+import { conferencePath, type ConferenceSection } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { useDemoAuth } from '../../state/contexts'
 
-interface MoreEntry {
-  label: string
-  icon: LucideIcon
-}
-
-const groups: ReadonlyArray<{ id: string; title: string; entries: readonly MoreEntry[] }> = [
-  {
-    id: 'conference',
-    title: 'Conference',
-    entries: [
-      { label: 'Speakers', icon: Mic },
-      { label: 'Venues and maps', icon: MapIcon },
-      { label: 'Announcements', icon: Megaphone },
-      { label: 'Conference information', icon: Info },
-      { label: 'Sponsors and partners', icon: Handshake },
-      { label: 'Resources', icon: FolderOpen },
-    ],
-  },
-  {
-    id: 'account',
-    title: 'Account and support',
-    entries: [
-      { label: 'My profile', icon: UserRound },
-      { label: 'Help', icon: CircleHelp },
-    ],
-  },
+const conferenceEntries: ReadonlyArray<{ label: string; section: ConferenceSection; icon: typeof Mic }> = [
+  { label: 'Speakers', section: 'speakers', icon: Mic },
+  { label: 'Venues and maps', section: 'venues', icon: MapIcon },
+  { label: 'Announcements', section: 'announcements', icon: Megaphone },
+  { label: 'Conference information', section: 'info', icon: Info },
+  { label: 'Sponsors and partners', section: 'sponsors', icon: Handshake },
+  { label: 'Resources', section: 'resources', icon: FolderOpen },
 ]
 
 export function MorePage() {
   const conference = useConference()
+  const { user, enabled } = useDemoAuth()
   const copy = pageCopy.more
   useDocumentTitle(copy.title, conference.shortName)
+  const slug = conference.slug
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={copy.title} description={copy.description} />
-      <p className="text-secondary">{copy.notice}</p>
-      {groups.map((group) => (
-        <section key={group.id} aria-labelledby={`more-${group.id}`} className="flex flex-col gap-3">
-          <SectionHeader id={`more-${group.id}`} title={group.title} />
-          <Card padding="none">
-            <ul className="divide-y divide-border">
-              {group.entries.map(({ label, icon: Icon }) => (
-                <li key={label} className="flex min-h-14 items-center gap-3 px-4 py-2">
-                  <Icon aria-hidden="true" size={20} className="shrink-0 text-text-secondary" />
-                  <span className="min-w-0 flex-1 text-body text-text-secondary">{label}</span>
-                  <Badge tone="neutral">Coming soon</Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
-      ))}
+      <section aria-labelledby="more-conference" className="flex flex-col gap-3">
+        <SectionHeader id="more-conference" title="Conference" />
+        <Card padding="none">
+          <ul className="divide-y divide-border">
+            {conferenceEntries.map((e) => (
+              <li key={e.section}>
+                <ListLinkRow to={conferencePath(slug, e.section)} label={e.label} icon={e.icon} />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </section>
+      <section aria-labelledby="more-account" className="flex flex-col gap-3">
+        <SectionHeader id="more-account" title="Account and support" />
+        <Card padding="none">
+          <ul className="divide-y divide-border">
+            <li>
+              <ListLinkRow
+                to={conferencePath(slug, 'profile')}
+                label="My profile"
+                icon={UserRound}
+                description={user ? `${user.displayName} (demo account)` : enabled ? 'Demo sign-in required' : 'Sign-in not available yet'}
+                trailing={!user ? <Badge tone="neutral">Guest</Badge> : undefined}
+              />
+            </li>
+            <li>
+              <ListLinkRow to={conferencePath(slug, 'help')} label="Help" icon={CircleHelp} description="About this prototype" />
+            </li>
+          </ul>
+        </Card>
+      </section>
     </div>
   )
 }

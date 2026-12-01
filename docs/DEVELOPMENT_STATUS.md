@@ -1,44 +1,45 @@
 # Development Status
 
-**Current phase:** 002, Design System and Application Shell: complete (2026-12-01). Awaiting next implementation specification.
+**Current phase:** 003, Interactive Attendee Prototype: complete (2026-12-01). Awaiting the Phase 004 specification.
 
 ## Completed
-- Phase 001: project foundation (Vite, React 19, strict TS, Tailwind 4, React Router, Lucide, Supabase client, Vitest, oxlint, PWA manifest, docs).
-- Task 001A: Supabase plugin (project scope) and Supabase development rules in `CLAUDE.md`. Dev project `njrhqkhmeipbuqptesyx` connected via project-scoped connector; production project `azmszfrkufuforbgnpjn` untouched, GitHub auto-deploy off.
-- Phase 002:
-  - Typed conference configuration with local mock data for `oes2027`; unknown official values are null and shown as "to be announced".
-  - Semantic design tokens with checked contrast; runtime per-conference brand overrides.
-  - Inter (self-hosted) and typography roles; 4px spacing; radii and surfaces per spec.
-  - 18 reusable UI components plus shell components (AppShell, ConferenceHeader, BottomNavigation, DesktopNavigation).
-  - Conference routes `/c/:conferenceSlug/...`, root redirect to demo, Phase 1 path redirects, unknown-slug and unknown-page states.
-  - Placeholder pages with spec copy; More entries marked "Coming soon" and non-interactive; Account opens a "sign-in not available" dialog.
-  - Development-only design preview at `/dev/design` (dev server only).
+- Phase 001 foundation; Task 001A Supabase plugin and rules; Phase 002 design system and shell (baseline commit `299e3e5`).
+- Phase 003 (fictional data, local state only):
+  - Typed mock data layer and data-source boundary; fictional 3-day sample schedule (30 sessions), 7 tracks, 3 venues/8 rooms, 6 speakers, 4 announcements, 4 resources, 3 placeholder sponsors, 6 information items, 14 attendee profiles (2 not opted in).
+  - Home with before/during/after states and a dev-only time simulator.
+  - Schedule: day tabs, search, track and type filters, clear filters, concurrent grouping, URL-preserved state.
+  - Session details, speakers, venues, announcements, conference information, sponsors, resources, help, functional More menu.
+  - Simulated demo account (Sam Carter), guest restrictions, sign-in prompt that completes the pending action.
+  - Personal agenda with persistence, day grouping, conflict detection and warnings, ICS export (session and agenda).
+  - Attendee directory (verified-attendee gate, opt-in only, search, interest filter, detail views).
+  - Editable demo profile, default-off directory consent with immediate withdrawal, separate public email opt-in, preview, reset.
+  - Persistent prototype banner; bottom navigation large-text Menu mode.
 
 ## Verification (2026-12-01)
-- `npm run typecheck`, `npm run lint`: pass (0 warnings)
-- `npm test`: 69/69 pass (routing, navigation, placeholders, branding, components, axe-core in jsdom)
-- `npm run build`: pass; preview code absent from `dist/`; `/dev/design` in production shows "Page not found"
-- Chrome (Playwright) at 320, 390, 768, 1024, 1440px across 7 pages (35 checks): no horizontal scroll, bottom navigation never covers content, no console errors, axe-core (including color contrast) 0 violations
-- Keyboard: logical tab order (skip link, header, content, nav); dialog traps focus, closes on Escape, returns focus
-- 200% browser text size: no horizontal scroll; layout reflows
-- Reduced motion honored
-- Automated checks do not establish full WCAG 2.2 AA conformance; manual screen reader testing has not been performed.
+- `npm run check`: typecheck pass, lint pass (0 warnings), 144/144 tests pass, build pass.
+- Production build contains the prototype banner but not the time simulator or design preview.
+- Chrome (Playwright) at 320, 390, 768, 1024, 1440px, guest and demo states, 17 routes: 85 page checks, no horizontal scrolling, bottom nav never covers content, no console errors, axe-core 0 violations (including contrast).
+- 150% and 200% browser text size at 320 and 390px across 13 routes: no horizontal scrolling; bottom nav switches to Menu mode with full labels; axe clean with menu open.
+- Keyboard: guest add, sign-in dialog, demo sign-in completes the add and announces it; reduced motion honored.
+- No manual screen reader testing yet.
 
 ## Known limitations
-- At 200% text size on narrow phones, longer bottom-nav labels truncate with an ellipsis (accessible names remain complete).
-- Page copy for the demo uses "summit" wording and lives in `src/content/pageCopy.ts`, not per-conference data.
-- Monogram placeholder until an official logo exists; PWA manifest still uses neutral ConferenceApp identity.
-- Root route always redirects to the demo conference (development behavior).
-- No manual screen reader (VoiceOver/NVDA) pass yet.
+- Sample data is bundled in the production JavaScript while prototype mode is enabled (default). Set `VITE_ENABLE_PROTOTYPE=false` to disable it at build time.
+- localStorage persistence is per browser, unencrypted and resettable; it is not production storage.
+- With real time (before Sept 2027) only the two pre-conference announcements are published; use the dev time simulator to preview other states.
+- Directory filtering and access are simulated in the client; real enforcement requires Supabase RLS.
+- Time simulator affects only the current browser and dev builds.
+- At 200% text the prototype banner and header take significant height on phones.
+- Calendar exports are static snapshots (stated in the UI).
 
 ## Required configuration
-None to run locally.
+None for local use. Optional: `VITE_ENABLE_PROTOTYPE=false`.
 
-## Owner decisions needed
-- Official dates, logo, registration URL, organizer contact, welcome message.
-- Whether page copy (e.g. "summit") becomes per-conference content data.
-- Production root behavior (conference picker vs. single-conference redirect) and per-conference PWA manifest.
-- Production domain/host and university review path; attendee eligibility source; public visibility of schedule.
+## Owner decisions needed (for Phase 004 and launch)
+- Attendee eligibility source (registration export or integration) and sign-in method details.
+- Whether schedule content is public before sign-in (currently yes).
+- Official dates, venues, logo, registration URL, contacts, evaluation link.
+- Hosting/domain and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 003 specification: conference data model and RLS (organizations, conferences, days, sessions, speakers, venues, announcements) in the development Supabase project, replacing mock configuration.
+Phase 004: Supabase schema, RLS and generated types in the development project for conference content, then a Supabase `ConferenceDataSource`; followed by Supabase Auth with eligibility, agenda and profile tables.
