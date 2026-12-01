@@ -119,12 +119,11 @@ They support foreign keys, schedule retrieval and authorization checks listed in
 - Demo sign-in is client-only and carries no JWT, so it cannot grant database authorization.
 
 ## 14. Development deployment status
-- Committed locally to `development` with the message "Implement Supabase database architecture and authorization foundation".
-- **Not yet pushed.** Pushing must wait for one owner check (see section 17); everything else checked clean:
+- Commit `40f30bb` "Implement Supabase database architecture and authorization foundation" pushed to `development` (not `main`) after these checks:
+  - Owner confirmed in the production project's GitHub integration: Automatic branching OFF (not available on the current plan), Deploy to production OFF, working directory `.`. So pushing `supabase/` creates no Supabase branches or deployments.
   - Cloudflare Pages `oes-dev` (via API): production deployments disabled, previews only for `development`, no environment variables.
   - Repository: no GitHub Actions workflows, no secrets, no real attendee data, no email addresses in the seed.
-  - Supabase "Deploy to production" is OFF, per the owner. It only affects the production branch (`main`), which is never pushed.
-- Once pushed, Cloudflare rebuilds the development site with prototype mode on, so its behavior stays the same.
+- Cloudflare built the commit as a `development` preview deployment (success). The live site https://development.oes-dev.pages.dev, checked in the owner's signed-in browser, still shows the prototype with sample content.
 - `main` was not pushed or merged.
 
 ## 15. Deviations from this specification
@@ -143,12 +142,7 @@ They support foreign keys, schedule retrieval and authorization checks listed in
 - Institutional privacy, accessibility and security review is still required.
 
 ## 17. Required owner actions
-1. **Before the push:** in the **production** project `azmszfrkufuforbgnpjn`, open Project Settings > Integrations > GitHub and confirm:
-   - **Automatic branching** is OFF. If it is on, every pushed branch runs the migrations on a Supabase preview branch, a separate and possibly billed database.
-   - **Deploy to production** is still OFF.
-   - The production branch is `main`, not `development`.
-
-   Claude has no access to that project by design.
+1. Done: GitHub integration settings confirmed (see section 14). Keep Automatic branching and Deploy to production off until a production rollout is approved.
 2. Optional: in the development project, confirm Project Settings > Data API exposed schemas do not include `private`.
 3. Decide how the first conference administrators are provisioned and how they enroll in MFA (needed for Phase 005).
 4. Confirm the attendee eligibility source (registration export format) for Phase 005.

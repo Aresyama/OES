@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 004, Database Architecture and Security Foundation: implemented and verified on the development Supabase project (2026-12-01). Push to `development` pending the owner's confirmation that Supabase automatic branching is off. Awaiting the Phase 005 specification.
+**Current phase:** 004, Database Architecture and Security Foundation: implemented and verified on the development Supabase project (2026-12-01). Pushed to `development` (commit `40f30bb`) after the owner confirmed Supabase automatic branching and deploy-to-production are off; the hosted prototype still works. Awaiting the Phase 005 specification.
 
 ## Phase 004 (2026-12-01)
 - 7 migrations applied to `njrhqkhmeipbuqptesyx` only: 22 tables, composite conference FKs, validation/audit/directory triggers, private helpers, explicit grants, 66 RLS policies. Production project untouched.
