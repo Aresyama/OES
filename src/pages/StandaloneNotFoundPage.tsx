@@ -37,3 +37,13 @@ export function ConferenceNotFoundPage() {
 export function RootNotFoundPage() {
   return <StandaloneNotFoundPage title="Page not found" description="The page you requested does not exist." />
 }
+
+/** The conference was public earlier but a successful response shows it no longer is. */
+export function ConferenceUnavailable() {
+  return (
+    <StandaloneNotFoundPage
+      title="Conference unavailable"
+      description="This conference is not currently available. Check the link or try again later."
+    />
+  )
+}

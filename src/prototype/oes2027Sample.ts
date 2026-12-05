@@ -8,8 +8,8 @@ import type {
   ConferenceContent,
   Session,
   SessionSpeaker,
-  SessionTypeId,
 } from '../data/types'
+import { prototypeSessionTypes, type PrototypeSessionTypeId } from '../data/sessionTypes'
 import { toZonedIso } from '../lib/time'
 
 const C = 'mock-oes2027'
@@ -49,7 +49,22 @@ const venues = [
     name: 'Networking Reception Venue',
     description: 'A demonstration location representing an evening networking event.',
   },
-].map((v, i) => ({ ...v, conferenceId: C, isIllustrative: true, order: i + 1 }))
+].map((v, i) => ({
+  ...v,
+  conferenceId: C,
+  address: null,
+  city: null,
+  region: null,
+  postalCode: null,
+  country: null,
+  latitude: null,
+  longitude: null,
+  mapUrl: null,
+  accessibilityNotes: null,
+  parkingNotes: null,
+  isIllustrative: true,
+  order: i + 1,
+}))
 
 const rooms = [
   { id: 'rm-main', venueId: 'ven-center', name: 'Main Hall' },
@@ -60,7 +75,7 @@ const rooms = [
   { id: 'rm-field', venueId: 'ven-outdoor', name: 'Field Meeting Area' },
   { id: 'rm-workshop', venueId: 'ven-outdoor', name: 'Outdoor Workshop Area' },
   { id: 'rm-reception', venueId: 'ven-reception', name: 'Reception Area' },
-].map((r, i) => ({ ...r, order: i + 1 }))
+].map((r, i) => ({ ...r, description: null, accessibilityNotes: null, order: i + 1 }))
 
 const speakers = [
   {
@@ -105,7 +120,7 @@ const speakers = [
     organization: 'Outdoor Careers Network',
     bio: 'Avery develops workforce initiatives that connect education, professional training and employment opportunities within the outdoor recreation sector.',
   },
-].map((s) => ({ ...s, conferenceId: C, photoUrl: null }))
+].map((s) => ({ ...s, conferenceId: C, photoUrl: null, websiteUrl: null, linkedinUrl: null, featured: false }))
 
 type SessionSeed = [
   id: string,
@@ -113,7 +128,7 @@ type SessionSeed = [
   start: string,
   end: string,
   title: string,
-  type: SessionTypeId,
+  type: PrototypeSessionTypeId,
   track: string,
   room: string,
   speakers: string[],
@@ -197,6 +212,8 @@ const sessions: Session[] = seeds.map(([id, dayId, start, end, title, typeId, tr
     startsAt: toZonedIso(date, start, TZ),
     endsAt: toZonedIso(date, end, TZ),
     notice: notice ?? null,
+    scheduleStatus: 'scheduled' as const,
+    featured: typeId === 'keynote',
   }
 })
 
@@ -291,6 +308,7 @@ export const oes2027SampleContent: ConferenceContent = {
   welcomeMessage:
     'Welcome to the Outdoor Economy Summit. Explore three days of conversations, collaboration and hands-on learning focused on strengthening outdoor recreation economies, supporting thriving communities and connecting people to the outdoors.',
   days,
+  sessionTypes: prototypeSessionTypes.map((t) => ({ ...t })),
   tracks,
   venues,
   rooms,

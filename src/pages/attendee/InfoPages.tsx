@@ -1,9 +1,12 @@
 import { prototypeEnabled } from '../../prototype/prototypeConfig'
 import { sampleDataNotice } from '../../config/appMode'
 import { appConfig } from '../../config/appConfig'
-import { Building2, Handshake, Info, Megaphone } from 'lucide-react'
+import { Accessibility, Building2, Car, Handshake, Info, MapPin, Megaphone, Navigation } from 'lucide-react'
+import { ExternalLink } from '../../components/ui/ExternalLink'
+import { directionsUrl, formatAddress, safeHttpUrl } from '../../lib/url'
 import { Link, useParams } from 'react-router'
 import { AnnouncementCard } from '../../components/conference/AnnouncementCard'
+import { RefreshControl } from '../../components/conference/ContentFreshness'
 import { ResourceCard, SponsorCard } from '../../components/conference/DirectoryCards'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
@@ -35,6 +38,7 @@ export function AnnouncementsPage() {
     <div className="flex flex-col gap-6">
       {back}
       <PageHeader title="Announcements" description="Newest first." />
+      <RefreshControl />
       {items.length === 0 ? (
         <EmptyState icon={<Megaphone size={24} />} title="No announcements yet" description="Conference updates will appear here." />
       ) : (
@@ -63,7 +67,7 @@ export function AnnouncementDetailPage() {
     return (
       <EntityNotFound
         title="Announcement not found"
-        description="This announcement does not exist or has not been published."
+        description="This announcement does not exist, has not been published or is no longer current."
         backTo={back}
         backLabel="Back to announcements"
       />
@@ -118,6 +122,7 @@ export function VenuesPage() {
                     </Link>
                   </h2>
                   {v.description && <p className="text-secondary">{v.description}</p>}
+                  {formatAddress(v) && <p className="text-meta">{formatAddress(v)}</p>}
                   {rooms.length > 0 && <p className="text-meta">Rooms: {rooms.map((r) => r.name).join(', ')}</p>}
                 </Card>
               </li>
@@ -140,6 +145,10 @@ export function VenueDetailPage() {
     return <EntityNotFound title="Venue not found" description="This venue does not exist." backTo={back} backLabel="Back to venues" />
   }
   const rooms = index.content.rooms.filter((r) => r.venueId === venue.id).sort((a, b) => a.order - b.order)
+  const address = formatAddress(venue)
+  const mapUrl = safeHttpUrl(venue.mapUrl)
+  const directions = directionsUrl(venue)
+  const hasLocationDetails = Boolean(address || mapUrl || directions || venue.accessibilityNotes || venue.parkingNotes)
 
   return (
     <div className="flex flex-col gap-6">
@@ -151,24 +160,82 @@ export function VenueDetailPage() {
           accessibility details, will be provided later.
         </Alert>
       )}
-      <section aria-labelledby="venue-rooms" className="flex flex-col gap-3">
-        <SectionHeader id="venue-rooms" title="Rooms and areas" />
-        <Card padding="none">
-          <ul className="divide-y divide-border">
-            {rooms.map((r) => {
-              const count = index.content.sessions.filter((s) => s.roomId === r.id).length
-              return (
-                <li key={r.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3">
-                  <span className="text-body">{r.name}</span>
-                  <span className="text-meta">
-                    {count} {count === 1 ? 'session' : 'sessions'}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
+      {hasLocationDetails && (
+        <Card as="section" aria-labelledby="venue-location" className="flex flex-col gap-3">
+          <h2 id="venue-location" className="text-section-heading">
+            Location details
+          </h2>
+          <dl className="flex flex-col gap-3">
+            {address && (
+              <div className="flex gap-3">
+                <dt className="mt-0.5 text-brand-secondary">
+                  <MapPin aria-hidden="true" size={20} />
+                  <span className="sr-only">Address</span>
+                </dt>
+                <dd className="text-body">{address}</dd>
+              </div>
+            )}
+            {venue.accessibilityNotes && (
+              <div className="flex gap-3">
+                <dt className="mt-0.5 text-brand-secondary">
+                  <Accessibility aria-hidden="true" size={20} />
+                  <span className="sr-only">Accessibility</span>
+                </dt>
+                <dd className="whitespace-pre-line text-body">{venue.accessibilityNotes}</dd>
+              </div>
+            )}
+            {venue.parkingNotes && (
+              <div className="flex gap-3">
+                <dt className="mt-0.5 text-brand-secondary">
+                  <Car aria-hidden="true" size={20} />
+                  <span className="sr-only">Parking</span>
+                </dt>
+                <dd className="whitespace-pre-line text-body">{venue.parkingNotes}</dd>
+              </div>
+            )}
+          </dl>
+          {(mapUrl || directions) && (
+            <div className="flex flex-wrap gap-x-6">
+              <ExternalLink href={mapUrl}>View map</ExternalLink>
+              <ExternalLink href={directions}>
+                <Navigation aria-hidden="true" size={16} /> Get directions
+              </ExternalLink>
+            </div>
+          )}
         </Card>
-      </section>
+      )}
+      {rooms.length > 0 && (
+        <section aria-labelledby="venue-rooms" className="flex flex-col gap-3">
+          <SectionHeader id="venue-rooms" title="Rooms and areas" />
+          <Card padding="none">
+            <ul className="divide-y divide-border">
+              {rooms.map((r) => {
+                const count = index.content.sessions.filter((s) => s.roomId === r.id).length
+                return (
+                  <li key={r.id} className="flex min-h-14 flex-col justify-center gap-1 px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-body">{r.name}</span>
+                      <span className="text-meta">
+                        {count} {count === 1 ? 'session' : 'sessions'}
+                      </span>
+                    </div>
+                    {r.description && <p className="text-secondary">{r.description}</p>}
+                    {r.accessibilityNotes && (
+                      <p className="flex items-start gap-1.5 text-meta">
+                        <Accessibility aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
+                        <span>
+                          <span className="sr-only">Accessibility: </span>
+                          {r.accessibilityNotes}
+                        </span>
+                      </p>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+        </section>
+      )}
     </div>
   )
 }

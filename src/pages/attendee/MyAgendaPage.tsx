@@ -2,6 +2,7 @@ import { Bookmark, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { AgendaToggle } from '../../components/conference/AgendaToggle'
 import { CalendarExport } from '../../components/conference/CalendarExport'
+import { ScheduleStatusBadge } from '../../components/conference/ScheduleStatusBadge'
 import { SignInRequired } from '../../components/conference/SignInRequired'
 import { Alert } from '../../components/ui/Alert'
 import { ButtonLink } from '../../components/ui/Button'
@@ -10,8 +11,7 @@ import { EmptyState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
 import { conferencePath, entityPath } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
-import { sessionLocationLabel } from '../../data/selectors'
-import { sessionTypeLabel } from '../../data/sessionTypes'
+import { sessionLocationLabel, sessionTypeLabel } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatTimeRange } from '../../lib/time'
 import { useAgenda, useConferenceData, useDemoAuth } from '../../state/contexts'
@@ -83,8 +83,9 @@ export function MyAgendaPage() {
               const location = sessionLocationLabel(index, session)
               return (
                 <li key={session.id} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4 shadow-card">
-                  <p className="text-meta">
-                    {formatTimeRange(session.startsAt, session.endsAt, tz)} · {sessionTypeLabel(session.typeId)}
+                  <p className="flex flex-wrap items-center gap-2 text-meta">
+                    <ScheduleStatusBadge status={session.scheduleStatus} />
+                    {formatTimeRange(session.startsAt, session.endsAt, tz)} · {sessionTypeLabel(index, session.typeId)}
                   </p>
                   <h3 className="text-card-heading">
                     <Link to={entityPath.session(slug, session.id)} className="hover:text-brand hover:underline">

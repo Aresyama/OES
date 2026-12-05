@@ -4,22 +4,21 @@
  * Timestamps are ISO 8601 with an explicit UTC offset.
  */
 
-export type SessionTypeId =
-  | 'keynote'
-  | 'panel'
-  | 'presentation'
-  | 'workshop'
-  | 'networking'
-  | 'meal'
-  | 'field-experience'
-  | 'registration'
-  | 'break'
-  | 'closing'
+/**
+ * Session types are configured per conference. In live mode the id is the
+ * database identifier and the label is the configured name; the prototype
+ * uses its own fixed ids (see src/data/sessionTypes.ts).
+ */
+export type SessionTypeId = string
 
 export interface SessionType {
   id: SessionTypeId
   label: string
+  order: number
 }
+
+/** Database schedule_status. Canceled sessions stay visible with a label. */
+export type ScheduleStatus = 'scheduled' | 'rescheduled' | 'canceled'
 
 export interface ConferenceDay {
   id: string
@@ -43,6 +42,17 @@ export interface Venue {
   conferenceId: string
   name: string
   description: string | null
+  /** Street address lines and locality, when published. Never invented for fixtures. */
+  address: string | null
+  city: string | null
+  region: string | null
+  postalCode: string | null
+  country: string | null
+  latitude: number | null
+  longitude: number | null
+  mapUrl: string | null
+  accessibilityNotes: string | null
+  parkingNotes: string | null
   /** True when the venue is a placeholder, not confirmed information. */
   isIllustrative: boolean
   order: number
@@ -52,6 +62,8 @@ export interface Room {
   id: string
   venueId: string
   name: string
+  description: string | null
+  accessibilityNotes: string | null
   order: number
 }
 
@@ -63,6 +75,9 @@ export interface Speaker {
   organization: string | null
   bio: string | null
   photoUrl: string | null
+  websiteUrl: string | null
+  linkedinUrl: string | null
+  featured: boolean
 }
 
 export interface Session {
@@ -76,8 +91,10 @@ export interface Session {
   roomId: string | null
   startsAt: string
   endsAt: string
-  /** Optional notice shown on the session details page. */
+  /** Special instructions or notices shown prominently on the session details page. */
   notice: string | null
+  scheduleStatus: ScheduleStatus
+  featured: boolean
 }
 
 export interface SessionSpeaker {
@@ -165,6 +182,7 @@ export interface ConferenceContent {
   isSample: boolean
   welcomeMessage: string | null
   days: ConferenceDay[]
+  sessionTypes: SessionType[]
   tracks: Track[]
   venues: Venue[]
   rooms: Room[]

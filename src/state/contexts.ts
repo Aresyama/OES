@@ -65,3 +65,13 @@ export interface SignInPromptValue {
 }
 export const SignInPromptContext = createContext<SignInPromptValue | null>(null)
 export const useSignInPrompt = () => useRequired(SignInPromptContext, 'SignInPrompt')
+
+export interface ContentStatusValue {
+  lastUpdated: Date | null
+  /** The last refresh failed; older content is shown. */
+  stale: boolean
+  refreshing: boolean
+  refresh: () => void
+}
+export const ContentStatusContext = createContext<ContentStatusValue | null>(null)
+export const useContentStatus = () => useRequired(ContentStatusContext, 'ContentStatus')

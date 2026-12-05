@@ -1,6 +1,8 @@
-import { ExternalLink, FileText, Link2 } from 'lucide-react'
+import { FileText, Link2 } from 'lucide-react'
 import type { Resource, Sponsor } from '../../data/types'
 import { initialsFor } from '../../lib/initials'
+import { safeHttpUrl } from '../../lib/url'
+import { ExternalLink } from '../ui/ExternalLink'
 import { Badge } from '../ui/Badge'
 import { Card } from '../ui/Card'
 
@@ -25,12 +27,9 @@ export function SponsorCard({ sponsor, headingLevel = 3 }: { sponsor: Sponsor; h
           {sponsor.isPlaceholder && <Badge tone="warning">Example placeholder</Badge>}
         </div>
         {sponsor.description && <p className="text-secondary">{sponsor.description}</p>}
-        {sponsor.websiteUrl && (
-          <a href={sponsor.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand underline underline-offset-4">
-            Visit website <ExternalLink aria-hidden="true" size={14} />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        )}
+        <ExternalLink href={sponsor.websiteUrl} className="self-start">
+          Visit website
+        </ExternalLink>
       </div>
     </Card>
   )
@@ -39,7 +38,8 @@ export function SponsorCard({ sponsor, headingLevel = 3 }: { sponsor: Sponsor; h
 export function ResourceCard({ resource, headingLevel = 3 }: { resource: Resource; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3'
   const Icon = resource.kind === 'file' ? FileText : Link2
-  const available = resource.status === 'available' && resource.url
+  const url = safeHttpUrl(resource.url)
+  const available = resource.status === 'available' && url
   return (
     <Card as="li" className="flex items-start gap-3">
       <Icon aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-brand-secondary" />
@@ -48,7 +48,7 @@ export function ResourceCard({ resource, headingLevel = 3 }: { resource: Resourc
         {resource.description && <p className="text-secondary">{resource.description}</p>}
         {available ? (
           <a
-            href={resource.url!}
+            href={url}
             {...(resource.kind === 'file' ? { download: '' } : { target: '_blank', rel: 'noopener noreferrer' })}
             className="self-start font-semibold text-brand underline underline-offset-4"
           >

@@ -121,7 +121,6 @@ Development values (owner-reported, 2026-12-05): 25 emails/hour, 30 verification
 
 ## Known limitations
 - Personal agenda, directory and profile are not connected in live mode (Phases 007 and 008); live mode says so instead of showing simulated data.
-- Public content is integrated minimally (Phase 006 completes the schedule). Database session types map to the prototype's type labels by name; unknown types show their own name.
 - Bundle size grew with supabase-js (about 200 KB gzipped total); code splitting is a later performance task.
 - The inert demo-account name string remains in live bundles (no functionality).
 - No CAPTCHA yet; no administrator recovery; no self-service email change.

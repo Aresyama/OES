@@ -1,6 +1,6 @@
 import { CalendarPlus } from 'lucide-react'
 import { useConference } from '../../conference/context'
-import { sessionLocationLabel } from '../../data/selectors'
+import { isCanceled, sessionLocationLabel } from '../../data/selectors'
 import type { Session } from '../../data/types'
 import { buildCalendar, downloadCalendar, eventUid } from '../../lib/ics'
 import { useAnnounce, useConferenceData } from '../../state/contexts'
@@ -21,10 +21,13 @@ export function CalendarExport({ sessions, filename, label, calendarName }: Cale
   const index = useConferenceData()
   const announce = useAnnounce()
 
+  // Canceled sessions are never exported; rescheduled ones use their current time and location.
+  const exportable = sessions.filter((s) => !isCanceled(s))
+
   function exportCalendar() {
     const sampleNote = index.content.isSample ? '\n\nSample conference content (prototype).' : ''
     const ics = buildCalendar(
-      sessions.map((session) => ({
+      exportable.map((session) => ({
         uid: eventUid(conference.slug, session.id),
         title: session.title,
         startsAt: session.startsAt,
@@ -45,7 +48,7 @@ export function CalendarExport({ sessions, filename, label, calendarName }: Cale
           variant="secondary"
           icon={<CalendarPlus aria-hidden="true" size={18} />}
           onClick={exportCalendar}
-          disabled={sessions.length === 0}
+          disabled={exportable.length === 0}
         >
           {label}
         </Button>

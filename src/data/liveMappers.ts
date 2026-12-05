@@ -1,6 +1,5 @@
 import type { ConferenceBranding, ConferenceConfig, HexColor } from '../conference/types'
 import type { Tables } from '../types/database.generated'
-import { sessionTypes } from './sessionTypes'
 import type {
   Announcement,
   AnnouncementPriority,
@@ -8,9 +7,10 @@ import type {
   ConferenceInformationItem,
   Resource,
   Room,
+  ScheduleStatus,
   Session,
   SessionSpeaker,
-  SessionTypeId,
+  SessionType,
   Speaker,
   Sponsor,
   Track,
@@ -60,17 +60,17 @@ export function toConferenceConfig(row: Tables<'conferences'>, isSample: boolean
   }
 }
 
-const typeIdsByLabel = new Map(sessionTypes.map((t) => [t.label.toLowerCase(), t.id]))
+/** Session types are conference-configured: stable database id, configured label. */
+export const toSessionType = (r: Pick<Tables<'session_types'>, 'id' | 'name' | 'display_order'>): SessionType => ({
+  id: r.id,
+  label: r.name,
+  order: r.display_order,
+})
 
-/**
- * Session types are conference-specific in the database. Known names map to
- * the prototype's type ids (and labels); unknown names keep a slug id, which
- * the label lookup displays as-is. Full type handling is Phase 006.
- */
-export function toSessionTypeId(name: string): SessionTypeId {
-  return (typeIdsByLabel.get(name.trim().toLowerCase()) ??
-    name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')) as SessionTypeId
-}
+const scheduleStatuses: readonly ScheduleStatus[] = ['scheduled', 'rescheduled', 'canceled']
+
+export const toScheduleStatus = (value: string): ScheduleStatus =>
+  scheduleStatuses.includes(value as ScheduleStatus) ? (value as ScheduleStatus) : 'scheduled'
 
 export const toDay = (r: Tables<'conference_days'>): ConferenceDay => ({
   id: r.id,
@@ -87,11 +87,28 @@ export const toVenue = (r: Tables<'venues'>, isSample: boolean): Venue => ({
   conferenceId: r.conference_id,
   name: r.name,
   description: r.description,
+  address: r.address,
+  city: r.city,
+  region: r.region,
+  postalCode: r.postal_code,
+  country: r.country,
+  latitude: r.latitude,
+  longitude: r.longitude,
+  mapUrl: r.map_url,
+  accessibilityNotes: r.accessibility_notes,
+  parkingNotes: r.parking_notes,
   isIllustrative: isSample,
   order: r.display_order,
 })
 
-export const toRoom = (r: Tables<'rooms'>): Room => ({ id: r.id, venueId: r.venue_id, name: r.name, order: r.display_order })
+export const toRoom = (r: Tables<'rooms'>): Room => ({
+  id: r.id,
+  venueId: r.venue_id,
+  name: r.name,
+  description: r.description,
+  accessibilityNotes: r.accessibility_notes,
+  order: r.display_order,
+})
 
 export const toSpeaker = (r: Tables<'speakers'>): Speaker => ({
   id: r.id,
@@ -101,21 +118,26 @@ export const toSpeaker = (r: Tables<'speakers'>): Speaker => ({
   organization: r.organization,
   bio: r.biography,
   photoUrl: r.photo_url,
+  websiteUrl: r.website_url,
+  linkedinUrl: r.linkedin_url,
+  featured: r.featured,
 })
 
-export function toSession(r: Tables<'sessions'>, typeNames: ReadonlyMap<string, string>): Session {
+export function toSession(r: Tables<'sessions'>): Session {
   return {
     id: r.id,
     conferenceId: r.conference_id,
     dayId: r.day_id,
     title: r.title,
     description: r.description ?? r.short_description,
-    typeId: toSessionTypeId(typeNames.get(r.type_id) ?? 'Session'),
+    typeId: r.type_id,
     trackId: r.track_id,
     roomId: r.room_id,
     startsAt: r.start_at,
     endsAt: r.end_at,
     notice: r.notice,
+    scheduleStatus: toScheduleStatus(r.schedule_status),
+    featured: r.featured,
   }
 }
 
@@ -133,7 +155,7 @@ export const toAnnouncement = (r: Tables<'announcements'>): Announcement => ({
   title: r.title,
   body: r.message,
   priority: priorities.includes(r.priority as AnnouncementPriority) ? (r.priority as AnnouncementPriority) : 'information',
-  // Row Level Security returns only published announcements, which always have a publication time.
+  // Only published announcements are requested, and those always have a publication time.
   publishedAt: r.published_at ?? r.created_at,
   expiresAt: r.expires_at,
 })

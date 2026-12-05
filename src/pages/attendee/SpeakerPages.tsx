@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { SessionCard } from '../../components/conference/SessionCard'
 import { Avatar } from '../../components/ui/Avatar'
+import { ExternalLink } from '../../components/ui/ExternalLink'
 import { Card } from '../../components/ui/Card'
 import { PageHeader, SectionHeader } from '../../components/ui/Headers'
 import { SearchInput } from '../../components/ui/SearchInput'
@@ -94,7 +95,13 @@ export function SpeakerDetailPage() {
             {speaker.organization && <p className="text-secondary">{speaker.organization}</p>}
           </div>
         </div>
-        {speaker.bio && <p className="text-body">{speaker.bio}</p>}
+        {speaker.bio && <p className="whitespace-pre-line text-body">{speaker.bio}</p>}
+        {(speaker.websiteUrl || speaker.linkedinUrl) && (
+          <div className="flex flex-wrap gap-x-6">
+            <ExternalLink href={speaker.websiteUrl}>Website</ExternalLink>
+            <ExternalLink href={speaker.linkedinUrl}>LinkedIn</ExternalLink>
+          </div>
+        )}
         {index.content.isSample && <p className="text-meta">Fictional sample speaker.</p>}
       </Card>
       {sessions.length > 0 && (

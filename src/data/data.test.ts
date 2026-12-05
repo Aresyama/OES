@@ -28,6 +28,8 @@ const fake = (id: string, start: string, end: string): Session => ({
   startsAt: start,
   endsAt: end,
   notice: null,
+  scheduleStatus: 'scheduled',
+  featured: false,
 })
 
 describe('sample data integrity', () => {

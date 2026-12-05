@@ -1,12 +1,13 @@
 import { intervalsOverlap, zonedDate, zonedTimeToInstant, addDays } from '../lib/time'
-import { sessionTypeLabel } from './sessionTypes'
 import type {
   Announcement,
   AttendeeProfile,
   ConferenceContent,
   ConferenceDay,
   Room,
+  ScheduleStatus,
   Session,
+  SessionType,
   SessionTypeId,
   Speaker,
   Track,
@@ -19,6 +20,7 @@ export interface ContentIndex {
   roomsById: Map<string, Room>
   venuesById: Map<string, Venue>
   tracksById: Map<string, Track>
+  sessionTypesById: Map<string, SessionType>
   speakersById: Map<string, Speaker>
   daysById: Map<string, ConferenceDay>
   speakersBySession: Map<string, Speaker[]>
@@ -55,6 +57,7 @@ export function indexContent(content: ConferenceContent): ContentIndex {
     roomsById: byId(content.rooms),
     venuesById: byId(content.venues),
     tracksById: byId(content.tracks),
+    sessionTypesById: byId(content.sessionTypes),
     speakersById,
     daysById: byId(content.days),
     speakersBySession,
@@ -119,10 +122,13 @@ export function groupByStartTime(sessions: readonly Session[]): StartTimeGroup[]
   return groups
 }
 
-/** Map of session id to the other sessions in the set it overlaps. Adjacent sessions do not conflict. */
+/**
+ * Map of session id to the other sessions in the set it overlaps. Adjacent
+ * sessions do not conflict, and canceled sessions conflict with nothing.
+ */
 export function findConflicts(sessions: readonly Session[]): Map<string, Session[]> {
   const conflicts = new Map<string, Session[]>()
-  const sorted = [...sessions].sort(compareSessions)
+  const sorted = sessions.filter((s) => !isCanceled(s)).sort(compareSessions)
   for (let i = 0; i < sorted.length; i++) {
     for (let j = i + 1; j < sorted.length; j++) {
       const a = sorted[i]
@@ -137,10 +143,10 @@ export function findConflicts(sessions: readonly Session[]): Map<string, Session
   return conflicts
 }
 
-/** Sessions in `candidates` that overlap `session` (excluding itself). */
+/** Sessions in `candidates` that overlap `session` (excluding itself and canceled sessions). */
 export function overlappingSessions(session: Session, candidates: readonly Session[]): Session[] {
   return candidates
-    .filter((c) => c.id !== session.id && intervalsOverlap(session.startsAt, session.endsAt, c.startsAt, c.endsAt))
+    .filter((c) => c.id !== session.id && !isCanceled(c) && intervalsOverlap(session.startsAt, session.endsAt, c.startsAt, c.endsAt))
     .sort(compareSessions)
 }
 
@@ -163,28 +169,43 @@ export function conferenceTimeState(days: readonly ConferenceDay[], timeZone: st
   return { phase: 'during', currentDay: sorted.find((d) => d.date === today) ?? null }
 }
 
+export const isCanceled = (session: Pick<Session, 'scheduleStatus'>): boolean => session.scheduleStatus === 'canceled'
+
+/** Sessions in progress at `now`. Canceled sessions are never recommended. */
 export function sessionsHappeningNow(sessions: readonly Session[], now: Date): Session[] {
   const t = now.getTime()
-  return sessions.filter((s) => Date.parse(s.startsAt) <= t && t < Date.parse(s.endsAt)).sort(compareSessions)
+  return sessions
+    .filter((s) => !isCanceled(s) && Date.parse(s.startsAt) <= t && t < Date.parse(s.endsAt))
+    .sort(compareSessions)
 }
 
+/** Sessions starting after `now`. Canceled sessions are never recommended. */
 export function upcomingSessions(sessions: readonly Session[], now: Date): Session[] {
-  return sessions.filter((s) => Date.parse(s.startsAt) > now.getTime()).sort(compareSessions)
+  return sessions.filter((s) => !isCanceled(s) && Date.parse(s.startsAt) > now.getTime()).sort(compareSessions)
+}
+
+export const scheduleStatusLabel: Record<ScheduleStatus, string | null> = {
+  scheduled: null,
+  rescheduled: 'Rescheduled',
+  canceled: 'Canceled',
 }
 
 const priorityRank: Record<Announcement['priority'], number> = { urgent: 0, update: 1, information: 2 }
 
-/** Published announcements, newest first. */
+/**
+ * Announcements that are currently visible: published by `now` and not yet
+ * expired. Evaluated against the clock on every render, so an announcement
+ * stops appearing when it expires even if refreshing fails. Newest first.
+ */
 export function publishedAnnouncements(announcements: readonly Announcement[], now: Date): Announcement[] {
+  const t = now.getTime()
   return announcements
-    .filter((a) => Date.parse(a.publishedAt) <= now.getTime())
+    .filter((a) => Date.parse(a.publishedAt) <= t && (!a.expiresAt || Date.parse(a.expiresAt) > t))
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || priorityRank[a.priority] - priorityRank[b.priority])
 }
 
 export function activeUrgentAnnouncements(announcements: readonly Announcement[], now: Date): Announcement[] {
-  return publishedAnnouncements(announcements, now).filter(
-    (a) => a.priority === 'urgent' && (!a.expiresAt || Date.parse(a.expiresAt) > now.getTime()),
-  )
+  return publishedAnnouncements(announcements, now).filter((a) => a.priority === 'urgent')
 }
 
 export const announcementPriorityLabel: Record<Announcement['priority'], string> = {
@@ -215,7 +236,26 @@ export function searchProfiles(profiles: readonly AttendeeProfile[], query: stri
   )
 }
 
-export function sessionTypeOptions(sessions: readonly Session[]): Array<{ value: SessionTypeId; label: string }> {
-  const ids = [...new Set(sessions.map((s) => s.typeId))]
-  return ids.map((id) => ({ value: id, label: sessionTypeLabel(id) })).sort((a, b) => a.label.localeCompare(b.label))
+export function sessionTypeLabel(index: ContentIndex, typeId: SessionTypeId): string {
+  return index.sessionTypesById.get(typeId)?.label ?? 'Session'
+}
+
+/** Configured session types that have sessions, in their configured order. */
+export function sessionTypeOptions(index: ContentIndex): Array<{ value: SessionTypeId; label: string }> {
+  const used = new Set(index.content.sessions.map((s) => s.typeId))
+  return index.content.sessionTypes
+    .filter((t) => used.has(t.id))
+    .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label))
+    .map((t) => ({ value: t.id, label: t.label }))
+}
+
+/** Speakers flagged as featured, plus speakers of featured sessions that are not canceled. */
+export function featuredSpeakers(index: ContentIndex): Speaker[] {
+  const featured = new Map<string, Speaker>()
+  for (const speaker of index.content.speakers) if (speaker.featured) featured.set(speaker.id, speaker)
+  for (const session of [...index.content.sessions].sort(compareSessions)) {
+    if (!session.featured || isCanceled(session)) continue
+    for (const speaker of index.speakersBySession.get(session.id) ?? []) featured.set(speaker.id, speaker)
+  }
+  return [...featured.values()]
 }

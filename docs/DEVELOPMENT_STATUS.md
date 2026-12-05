@@ -1,6 +1,12 @@
 # Development Status
 
-**Current phase:** 005, MeetCairn identity, passwordless authentication, membership verification and administrator MFA: complete and verified end to end on the hosted development site (2026-12-05). Awaiting the Phase 006 specification.
+**Current phase:** 006, live conference schedule and public content: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner review on the hosted site and the Phase 007 specification.
+
+## Phase 006 (2026-12-05)
+- Live data source shows published content only (also for administrators), with configurable session types and tracks, schedule status (scheduled, rescheduled, canceled), venue location details and safe external links.
+- Public content refresh: 60 s polling while visible, return-to-tab, reconnect and manual refresh; stale-content banner with last update time and retry; late responses from another conference or user ignored.
+- Canceled sessions stay listed with labels and are excluded from recommendations, overlap warnings and calendar export.
+- No database changes. `npm run check`: 15 files, 232 tests. Browser checks (Playwright + axe, mobile 390px and desktop 1280px, synthetic rows): no violations, no horizontal scrolling. Details: COMPLETION_REPORT_PHASE_006.md.
 
 ## Phase 005 (2026-12-04)
 - Migrations `20261205012621_membership_verification` and `20261205013141_rpc_invoker_wrappers` (development project only): identity-bound eligibility, `verify_conference_membership`, `withdraw_directory_consent`.
@@ -59,11 +65,11 @@ None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a l
 
 ## Owner decisions needed (for launch)
 - DSE export details for the future import (which registration link is final, meaning of registration statuses).
-- Email capacity for the event (Resend free plan is 100 emails/day) and Supabase rate limits for shared venue Wi-Fi (see AUTHENTICATION.md).
-- CAPTCHA provider for production sign-in.
+- Email capacity: owner plans to upgrade Resend for the event month; Supabase per-IP sign-in limits for shared venue Wi-Fi still need raising for the event (see AUTHENTICATION.md).
+- CAPTCHA for production sign-in: owner prefers no additional vendor; Cloudflare Turnstile (existing Cloudflare account) recommended for the production-hardening phase.
 - Whether schedule content is public before sign-in (currently yes, also in RLS).
 - Official dates, venues, logo, registration URL, contacts, evaluation link.
 - Production hosting under app.meetcairn.app and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 006: complete live schedule integration (see ARCHITECTURE.md, integration boundary), after Phase 005 owner testing is complete.
+Phase 007: live personal agenda (`agenda_entries` behind `AgendaContext`), after owner review of Phase 006.

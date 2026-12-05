@@ -30,6 +30,7 @@ Being an admin does not make someone an attendee, and grants no access to attend
 
 ## RLS behavior (summary)
 - **Content tables** (days, types, tracks, venues, rooms, speakers, sessions, session speakers, announcements, resources, sponsors, information): select when the row is published, the conference is published, and related rows are visible to the caller (sessions check day, type, track, room; rooms check venue; speaker links check both ends; announcements are time-gated). Admins of the conference (aal2) can select, insert, update and delete everything in it.
+- **Attendee interface (Phase 006):** the live data source requests published rows only and restricts relationships to published records, so administrators see the same public content as visitors in the attendee interface (defense in depth on top of RLS, not a replacement). Resource `storage_path` is never requested.
 - **Conferences:** published conferences are public; admins see and edit their own, but only presentation fields and status (column grants exclude `organization_id`, `slug`, `published_at`). Creation is a trusted operation.
 - **Organizations:** no client privileges at all (the advisor's "RLS enabled, no policy" note is intentional).
 - **Registrants:** admins of the conference only. Attendees cannot read or enumerate them.

@@ -1,13 +1,15 @@
 import { BookmarkCheck, MapPin, TriangleAlert, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import { entityPath } from '../../conference/paths'
-import { sessionLocationLabel } from '../../data/selectors'
-import { sessionTypeLabel } from '../../data/sessionTypes'
+import { isCanceled, sessionLocationLabel, sessionTypeLabel } from '../../data/selectors'
 import type { Session } from '../../data/types'
 import { formatTimeRange } from '../../lib/time'
 import { useAgenda, useConferenceData } from '../../state/contexts'
 import { Badge } from '../ui/Badge'
+import { personalFeaturesConnected } from '../../config/features'
+import { cn } from '../../lib/cn'
 import { AgendaToggle } from './AgendaToggle'
+import { ScheduleStatusBadge } from './ScheduleStatusBadge'
 
 interface SessionCardProps {
   session: Session
@@ -39,12 +41,21 @@ export function SessionCard({
   const speakers = index.speakersBySession.get(session.id) ?? []
   const saved = isSaved(session.id)
   const overlapping = saved ? (conflicts.get(session.id) ?? []) : []
+  const canceled = isCanceled(session)
+  // Canceled sessions cannot be newly saved; a saved one can still be removed.
+  const toggleVisible = personalFeaturesConnected && showAgendaToggle && (!canceled || saved)
 
   return (
-    <article className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
+    <article
+      className={cn(
+        'flex flex-col gap-3 rounded-card border p-4',
+        canceled ? 'border-border bg-disabled-bg' : 'border-border bg-surface shadow-card',
+      )}
+    >
       <div className="flex flex-wrap items-center gap-2">
+        <ScheduleStatusBadge status={session.scheduleStatus} />
         <p className="text-meta">{formatTimeRange(session.startsAt, session.endsAt, timeZone)}</p>
-        <Badge tone="brand">{sessionTypeLabel(session.typeId)}</Badge>
+        <Badge tone="brand">{sessionTypeLabel(index, session.typeId)}</Badge>
         {track && <Badge tone="neutral">{track.name}</Badge>}
       </div>
       <Heading className="text-card-heading">
@@ -78,7 +89,7 @@ export function SessionCard({
           )}
         </dl>
       )}
-      {(saved || showAgendaToggle) && (
+      {(saved || toggleVisible) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="flex flex-col gap-1">
             {saved && (
@@ -93,7 +104,7 @@ export function SessionCard({
               </span>
             )}
           </div>
-          {showAgendaToggle && <AgendaToggle session={session} />}
+          {toggleVisible && <AgendaToggle session={session} />}
         </div>
       )}
     </article>

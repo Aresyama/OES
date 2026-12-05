@@ -16,7 +16,9 @@ import { pageCopy } from '../../content/pageCopy'
 import {
   activeUrgentAnnouncements,
   conferenceTimeState,
+  featuredSpeakers,
   groupByStartTime,
+  isCanceled,
   publishedAnnouncements,
   sessionsHappeningNow,
   upcomingSessions,
@@ -116,7 +118,7 @@ export function HomePage() {
     const daySessions = currentDay ? index.content.sessions.filter((s) => s.dayId === currentDay.id) : []
     const now_ = sessionsHappeningNow(daySessions, now)
     const nextGroups = groupByStartTime(upcomingSessions(daySessions, now)).slice(0, 2)
-    const nextAgenda = agenda.sessions.find((s) => Date.parse(s.endsAt) > now.getTime())
+    const nextAgenda = agenda.sessions.find((s) => !isCanceled(s) && Date.parse(s.endsAt) > now.getTime())
 
     return (
       <div className="flex flex-col gap-8">
@@ -245,9 +247,11 @@ export function HomePage() {
               <li>
                 <ListLinkRow to={conferencePath(slug, 'schedule')} label="Conference schedule" icon={CalendarDays} />
               </li>
-              <li>
-                <ListLinkRow to={conferencePath(slug, 'myAgenda')} label="My Agenda" icon={Bookmark} />
-              </li>
+              {personalFeaturesConnected && (
+                <li>
+                  <ListLinkRow to={conferencePath(slug, 'myAgenda')} label="My Agenda" icon={Bookmark} />
+                </li>
+              )}
             </ul>
           </Card>
         </Section>
@@ -256,14 +260,7 @@ export function HomePage() {
   }
 
   // Before the conference, or no published schedule yet.
-  const keynoteSpeakers = [
-    ...new Map(
-      content.sessions
-        .filter((s) => s.typeId === 'keynote')
-        .flatMap((s) => index.speakersBySession.get(s.id) ?? [])
-        .map((sp) => [sp.id, sp]),
-    ).values(),
-  ]
+  const keynoteSpeakers = featuredSpeakers(index)
 
   return (
     <div className="flex flex-col gap-8">

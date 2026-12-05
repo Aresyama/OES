@@ -34,12 +34,37 @@ export function createFakeClient(options: FakeOptions = {}) {
   const emit = (event: string) => listeners.forEach((l) => l(event, session))
 
   const builder = (table: string) => {
+    // Filters behave like PostgREST for the columns the rows carry, so tests can
+    // include rows that an administrator's policies would return (drafts).
+    const filters: Array<(row: Record<string, unknown>) => boolean> = []
+    const has = (row: Record<string, unknown>, col: string) => col in row
     const result = () =>
       options.tableErrors?.[table]
         ? { data: null, error: { message: 'failed' } }
-        : { data: tables[table] ?? [], error: null }
+        : { data: ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row))), error: null }
     const b: Record<string, unknown> = {}
-    for (const m of ['select', 'eq', 'order', 'upsert']) b[m] = vi.fn(() => b)
+    for (const m of ['select', 'order', 'upsert']) b[m] = vi.fn(() => b)
+    b.eq = vi.fn((col: string, value: unknown) => {
+      filters.push((row) => !has(row, col) || row[col] === value)
+      return b
+    })
+    b.lte = vi.fn((col: string, value: string) => {
+      filters.push((row) => !has(row, col) || (row[col] !== null && Date.parse(String(row[col])) <= Date.parse(value)))
+      return b
+    })
+    b.or = vi.fn((expression: string) => {
+      const clauses = expression.split(',').map((c) => c.split('.'))
+      filters.push((row) =>
+        clauses.some(([col, op, ...rest]) => {
+          if (!has(row, col)) return true
+          const value = rest.join('.').replace(/^"|"$/g, '')
+          if (op === 'is' && value === 'null') return row[col] === null
+          if (op === 'gt') return row[col] !== null && Date.parse(String(row[col])) > Date.parse(value)
+          throw new Error(`Unsupported fake filter ${op}`)
+        }),
+      )
+      return b
+    })
     b.maybeSingle = vi.fn(async () => {
       const r = result()
       return r.error ? r : { data: (r.data as unknown[])[0] ?? null, error: null }

@@ -61,3 +61,10 @@
 | 57 | 2026-12-04 | Interrupted MFA setup recovered by removing only unverified TOTP factors before enrolling again | Spec 21: recovery without ever removing verified factors. |
 | 58 | 2026-12-04 | One HTML template for both Magic link and Confirm signup; version-controlled in `supabase/templates/` | OTP sign-in uses Magic link for returning users and Confirm signup for new users. |
 | 59 | 2026-12-04 | Dashboard Auth settings applied by the owner (MCP cannot change Auth config) | Owner choice; documented in AUTHENTICATION.md. |
+| 60 | 2026-12-05 | Attendee interface requests published rows explicitly and restricts relationships client-side, in addition to RLS | Spec 4: administrators' policies return drafts; previews come later. |
+| 61 | 2026-12-05 | Session types use database ids and configured labels; the prototype keeps its own type list in `sessionTypes.ts` | Spec 5: any type name without code changes; prototype preserved. |
+| 62 | 2026-12-05 | Any failed table request fails the whole content load; refreshes keep the previous snapshot | Spec 14: no partial snapshot presented as complete. |
+| 63 | 2026-12-05 | Public content refresh by polling (60 s, visible tabs only), visibility return, `online` and a manual control; no Realtime or offline storage | Spec 11. |
+| 64 | 2026-12-05 | Canceled sessions stay listed, are never recommended, exported or counted as overlaps; saved canceled sessions can still be removed (prototype) | Spec 7 and 13; prepares Phase 007. |
+| 65 | 2026-12-05 | Featured speakers derived from `speakers.featured` plus speakers of featured, non-canceled sessions | Replaces the prototype "keynote" name check so any conference's labels work. |
+| 66 | 2026-12-05 | Directions links built only from published coordinates or street address; map links only from a validated `map_url` | Spec 9: no invented locations. |

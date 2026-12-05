@@ -12,7 +12,10 @@ import { appMode, sampleDataNotice } from '../config/appMode'
 import { prototypeDataSource, type ConferenceDataSource } from '../data/dataSource'
 import { createSupabaseDataSource } from '../data/supabaseDataSource'
 import { getSupabaseClient } from '../lib/supabase'
-import { compareSessions, findConflicts, indexContent, type ContentIndex } from '../data/selectors'
+import { compareSessions, findConflicts, type ContentIndex } from '../data/selectors'
+import { useLiveAuth } from '../auth/LiveAuthContext'
+import { ConferenceUnavailable } from '../pages/StandaloneNotFoundPage'
+import { useContentSnapshot } from './useContentSnapshot'
 import type { AttendeeProfile, Session } from '../data/types'
 import {
   defaultDemoProfile,
@@ -32,6 +35,7 @@ import {
   AgendaContext,
   ClockContext,
   ConferenceDataContext,
+  ContentStatusContext,
   ProfileContext,
   SignInPromptContext,
   useAnnounce,
@@ -82,34 +86,40 @@ function activeDataSource(): ConferenceDataSource {
 }
 
 function ConferenceDataProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
-  const [state, setState] = useState<{ id: string; index: ContentIndex } | { id: string; error: true } | null>(null)
-  const [attempt, setAttempt] = useState(0)
+  const userId = useLiveAuth()?.user?.id ?? null
+  const snapshot = useContentSnapshot({
+    source: activeDataSource,
+    conferenceId,
+    contextKey: userId ?? 'anonymous',
+    autoRefresh: appMode === 'live',
+  })
+  const { lastUpdated, stale, refreshing, refresh } = snapshot
+  const status = useMemo(() => ({ lastUpdated, stale, refreshing, refresh }), [lastUpdated, stale, refreshing, refresh])
 
-  useEffect(() => {
-    let active = true
-    Promise.resolve()
-      .then(() => activeDataSource().loadContent(conferenceId))
-      .then((content) => active && setState({ id: conferenceId, index: indexContent(content) }))
-      .catch(() => active && setState({ id: conferenceId, error: true }))
-    return () => {
-      active = false
-    }
-  }, [conferenceId, attempt])
-
-  if (!state || state.id !== conferenceId) return <LoadingState label="Loading conference" />
-  if ('error' in state) {
+  if (snapshot.status === 'unavailable') return <ConferenceUnavailable />
+  if (snapshot.status === 'error') {
     return (
-      <ErrorState
-        title="The conference could not be loaded"
-        description="Check your connection and try again."
-        onRetry={() => {
-          setState(null)
-          setAttempt((n) => n + 1)
-        }}
-      />
+      <main className="mx-auto max-w-xl px-6 py-12">
+        <ErrorState
+          title="The conference could not be loaded"
+          description="Check your connection and try again."
+          onRetry={refresh}
+        />
+      </main>
     )
   }
-  return <ConferenceDataContext.Provider value={state.index}>{children}</ConferenceDataContext.Provider>
+  if (!snapshot.index) {
+    return (
+      <main className="mx-auto max-w-xl px-6 py-12">
+        <LoadingState label="Loading conference" />
+      </main>
+    )
+  }
+  return (
+    <ContentStatusContext.Provider value={status}>
+      <ConferenceDataContext.Provider value={snapshot.index}>{children}</ConferenceDataContext.Provider>
+    </ContentStatusContext.Provider>
+  )
 }
 
 function ProfileProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {

@@ -1,5 +1,6 @@
 import { CalendarDays, SearchX } from 'lucide-react'
 import { useLocation, useSearchParams } from 'react-router'
+import { RefreshControl } from '../../components/conference/ContentFreshness'
 import { SessionCard } from '../../components/conference/SessionCard'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/Headers'
@@ -16,7 +17,6 @@ import {
   sessionsForDay,
   sessionTypeOptions,
 } from '../../data/selectors'
-import type { SessionTypeId } from '../../data/types'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatCalendarDate, formatTime } from '../../lib/time'
 import { useClock, useConferenceData } from '../../state/contexts'
@@ -33,10 +33,11 @@ export function SchedulePage() {
   const tz = conference.timeZone
   const days = index.days
 
-  if (days.length === 0) {
+  if (days.length === 0 || index.content.sessions.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title={copy.title} description={copy.description} />
+        <RefreshControl />
         <EmptyState icon={<CalendarDays size={24} />} title={copy.emptyTitle} description={copy.emptyDescription} />
       </div>
     )
@@ -47,9 +48,8 @@ export function SchedulePage() {
   const query = params.get('q') ?? ''
   const trackId = index.tracksById.has(params.get('track') ?? '') ? params.get('track') : null
   const typeParam = params.get('type')
-  const allSessions = index.content.sessions
-  const typeOptions = sessionTypeOptions(allSessions)
-  const typeId = typeOptions.some((o) => o.value === typeParam) ? (typeParam as SessionTypeId) : null
+  const typeOptions = sessionTypeOptions(index)
+  const typeId = typeOptions.some((o) => o.value === typeParam) ? typeParam : null
   const hasFilters = Boolean(query || trackId || typeId)
 
   function update(changes: Record<string, string | null>) {
@@ -80,7 +80,7 @@ export function SchedulePage() {
         </div>
         <p role="status" className="text-meta">
           {results.length === daySessions.length
-            ? `${results.length} sessions`
+            ? `${results.length} ${results.length === 1 ? 'session' : 'sessions'}`
             : `${results.length} of ${daySessions.length} sessions match your filters`}
         </p>
 
@@ -134,6 +134,7 @@ export function SchedulePage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={copy.title} description={copy.description} />
+      <RefreshControl />
 
       <div role="search" aria-label="Filter sessions" className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-2">
         <div className="md:col-span-2">

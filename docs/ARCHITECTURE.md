@@ -12,7 +12,8 @@ src/
   content/pageCopy.ts          Event-neutral interface copy
   data/
     types.ts                   Entity types (database-shaped, id references, ISO 8601 + offset)
-    sessionTypes.ts            Session type ids and labels
+    sessionTypes.ts            Prototype-only session types (live types come from the database)
+    publicContent.ts           Restricts a content bundle to the published relationship graph
     dataSource.ts              ConferenceDataSource interface + prototype implementation
     selectors.ts               Pure functions: indexing, filtering, grouping, conflicts, time state
     dayFormat.ts               Day labels
@@ -102,13 +103,21 @@ Two sessions conflict when `startA < endB && startB < endA`. Adjacent sessions (
 - Desktop: left sidebar (>= md) with account summary.
 
 ## Database (Phase 004)
-Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md). The database exists in the development project only; the frontend does not query it yet.
+Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md). The database exists in the development project only; live builds read it through `createSupabaseDataSource`.
 
 - `src/types/database.generated.ts`: generated row/insert/update types (snake_case, DB shape). `src/lib/supabase.ts` returns a `SupabaseClient<Database>`.
-- Frontend domain models in `src/data/types.ts` (camelCase) stay unchanged; prototype ids look like `mock-oes2027`, live ids are database UUIDs. Database rows must never be passed to components directly.
+- Frontend domain models in `src/data/types.ts` (camelCase) are the only shapes components see; prototype ids look like `mock-oes2027`, live ids are database UUIDs. Database rows must never be passed to components directly.
+
+## Live public content (Phase 006)
+- **Published only, for everyone.** Administrators' RLS policies also return drafts, so `createSupabaseDataSource` filters `status = 'published'` on every content table and on the conference (`loadLiveConference` too), limits announcements to their publication window (`published_at <= now`, not expired), and `restrictToPublishedGraph()` drops rooms in unpublished venues, sessions whose day, type, track or room is not published, and speaker links to hidden sessions or speakers. The attendee interface therefore shows exactly what an anonymous visitor sees. Administrative previews are a later phase.
+- **All or nothing.** Any failed table request rejects the whole load (`LiveDataError`); a conference that a successful response shows is no longer published raises `ConferenceUnavailableError`. Live mode never falls back to prototype data.
+- **Session types and tracks** are conference-configured: `Session.typeId` is the database id, labels come from `ConferenceContent.sessionTypes` (`sessionTypeLabel(index, id)`), filter options are the configured types that have sessions, in `display_order`. URL filters use database ids. The prototype keeps its own fixed type ids in `sessionTypes.ts`. Featured speakers come from `speakers.featured` and featured, non-canceled sessions.
+- **Schedule status** (`Session.scheduleStatus`): canceled sessions stay listed with a "Canceled" badge (icon and text) and a detail-page notice, and are excluded from Happening now, Coming up next, next-agenda, overlap warnings and calendar export; rescheduled sessions show their current database time and place with a "Rescheduled" badge. No previous times are invented.
+- **Refresh** (`src/state/useContentSnapshot.ts`, used by `ConferenceDataProvider`): loads on mount; in live mode refreshes every 60 s while the tab is visible, on return to a visible tab when the last success is 60 s old or more, and on the `online` event; attendees can refresh on Schedule and Announcements (`RefreshControl`). One request at a time; a generation counter discards responses from a previous conference or signed-in user. Background refreshes swap the snapshot in place (URL filters, selected day and scroll survive). A failed refresh keeps the last valid snapshot and shows `StaleContentBanner` ("Unable to refresh conference information. Some details may have changed.", last update time in the conference time zone, Retry). An initial failure shows an error with retry, never empty content. No offline storage or Realtime.
+- **Announcements** are filtered against the clock on every render as well, so an expired announcement stops appearing even if refreshing fails.
+- **Venues** show published address, accessibility and parking notes, a map link (validated http(s) `map_url`) and a directions link built only from published coordinates or street address. `ExternalLink` and `safeHttpUrl` (`src/lib/url.ts`) open validated external addresses with `noopener noreferrer`.
 
 ## Integration boundary (next phases)
-- Phase 006: complete the schedule (conference-specific session types and labels, schedule status display, track and room details) on top of `createSupabaseDataSource`.
 - Phase 007: agenda in `agenda_entries` behind `AgendaContext` (replace `LiveAccountProvider`'s empty agenda).
 - Phase 008: `attendee_profiles` and `attendee_directory` behind `ProfileContext` and `listDirectory`; turn `personalFeaturesConnected` on per feature.
 - Pages and components consume hooks only and should not need rewriting.
@@ -117,4 +126,4 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 Vitest (jsdom) + Testing Library + axe-core; real-browser verification with Playwright + axe (manual, not a project dependency). `npm run check` = typecheck, lint, tests, build.
 
 ## Development tooling
-Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx` holds the Phase 004 schema and the fictional development seed; production `azmszfrkufuforbgnpjn` is untouched (no MCP, auto-deploy off). The app does not connect to either yet. Database tests: `supabase/tests/` (see SECURITY_MODEL.md); `scripts/bundle-db-tests.mjs` bundles a suite for the SQL editor when no local stack is available.
+Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx` holds the Phase 004 schema and the fictional development seed; production `azmszfrkufuforbgnpjn` is untouched (no MCP, auto-deploy off). Live builds connect only to the development project. Database tests: `supabase/tests/` (see SECURITY_MODEL.md); `scripts/bundle-db-tests.mjs` bundles a suite for the SQL editor when no local stack is available.

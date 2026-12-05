@@ -35,7 +35,10 @@ export const liveTables: Record<string, unknown[]> = {
   conference_days: [
     { id: 'day-1', conference_id: 'conf-1', date: '2027-10-05', day_number: 1, title: 'Connect and Explore', description: null, status: 'published', created_at: ts, updated_at: ts },
   ],
-  session_types: [{ id: 'type-1', name: 'Keynote' }, { id: 'type-2', name: 'Sunrise Paddle' }],
+  session_types: [
+    { id: 'type-1', conference_id: 'conf-1', name: 'Keynote', display_order: 1, status: 'published' },
+    { id: 'type-2', conference_id: 'conf-1', name: 'Sunrise Paddle', display_order: 2, status: 'published' },
+  ],
   tracks: [{ id: 'track-1', conference_id: 'conf-1', name: 'Economic Development', description: null, color: null, display_order: 1, status: 'published', created_at: ts, updated_at: ts }],
   venues: [{ id: 'venue-1', conference_id: 'conf-1', name: 'Summit Conference Center', description: 'Illustrative', display_order: 1, status: 'published', address: null, city: null, region: null, postal_code: null, country: null, latitude: null, longitude: null, map_url: null, accessibility_notes: null, parking_notes: null, created_at: ts, updated_at: ts }],
   rooms: [{ id: 'room-1', conference_id: 'conf-1', venue_id: 'venue-1', name: 'Main Hall', description: null, accessibility_notes: null, capacity: null, display_order: 1, status: 'published', created_at: ts, updated_at: ts }],

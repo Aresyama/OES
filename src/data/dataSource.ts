@@ -27,6 +27,7 @@ export function emptyContent(conferenceId: string): ConferenceContent {
     isSample: false,
     welcomeMessage: null,
     days: [],
+    sessionTypes: [],
     tracks: [],
     venues: [],
     rooms: [],

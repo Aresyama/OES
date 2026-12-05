@@ -5,8 +5,7 @@
  *
  * Regenerate: UPDATE_DEV_SEED=1 npx vitest run src/prototype/devSeed.test.ts
  */
-import { sessionTypes } from '../data/sessionTypes'
-import type { SessionTypeId } from '../data/types'
+import { prototypeSessionTypes as sessionTypes } from '../data/sessionTypes'
 import { oes2027SampleContent } from './oes2027Sample'
 
 const NAMESPACE = '6f1c2b0e-8a1d-4c55-9e1a-2f6b7c3d9e01'
@@ -76,7 +75,7 @@ export async function buildDevelopmentSeed(): Promise<string> {
   const draftConf = await id('conf:draft-sample-2028')
   const archivedConf = await id('conf:archived-sample-2025')
 
-  const typeIds = new Map<SessionTypeId, Key>()
+  const typeIds = new Map<string, Key>()
   for (const t of sessionTypes) typeIds.set(t.id, await id(`oes2027:type:${t.id}`))
   const ref = async (prefix: string, key: string) => id(`oes2027:${prefix}:${key}`)
   const keynoteSpeakers = new Set(
