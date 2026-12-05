@@ -1,6 +1,14 @@
 # Development Status
 
-**Current phase:** 007, live personal agenda: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner acceptance tests (two devices) and the Phase 008 specification.
+**Current phase:** 008, live attendee directory and profiles: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner two-account acceptance tests and the Phase 009 specification.
+
+## Phase 008 (2026-12-05)
+- Live My Profile backed by `attendee_profiles` (create, edit with explicit Save changes sending only changed fields, delete), separate directory and contact-email consent controls, publish confirmation with visible-field preview, restricted owner cleanup after revocation.
+- Live attendee directory from the `attendee_directory` projection (approved columns only), search, interest filter, detail routes revalidated on open, in-memory only, 60 s refresh while open, eligibility re-confirmed on every load, results cleared on lost or uncertain access and hidden 5 minutes after the last successful load if refreshes keep failing.
+- Optional onboarding invitation after membership verification when no profile exists. Interest suggestions in `src/content/profileInterests.ts`.
+- Migration `20261205203052_email_consent_requires_directory` (development only): email sharing turns off whenever directory participation is off or the contact email is cleared, so rejoining never restores it.
+- Database tests: new suite 09 (37 assertions) written and run; suites 01 to 04 rerun and passing after the migration; suites 05 to 08 and the final run of 09 pending (tool confirmation prompt). Advisors: no new findings.
+- `npm run check`: 20 files, 304 tests. Browser checks (Playwright + axe, mobile and desktop, synthetic rows): 0 violations, no horizontal scrolling, no console errors. Details: COMPLETION_REPORT_PHASE_008.md.
 
 ## Phase 007 (2026-12-05)
 - Live My Agenda backed by `agenda_entries`: add/remove with optimistic updates and rollback, pending states, cross-device refresh, owner cleanup after revocation, unavailable-entry handling, conflicts, export, Home next session.

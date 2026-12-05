@@ -5,6 +5,7 @@ import {
   toAnnouncement,
   toConferenceConfig,
   toDay,
+  toDirectoryProfile,
   toInformationItem,
   toResource,
   toRoom,
@@ -46,6 +47,15 @@ export class ConferenceUnavailableError extends Error {
 const PUBLISHED = 'published'
 
 /**
+ * The approved directory columns. Account ids, photo URLs and timestamps are
+ * never requested (account ids are also not readable by clients).
+ */
+export const DIRECTORY_COLUMNS =
+  'attendee_profile_id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email'
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
  * Resolves a published conference by slug. Returns null when it does not
  * exist, is not published or is not visible to the caller. Administrators can
  * read draft conferences through Row Level Security, so the status filter is
@@ -73,7 +83,7 @@ export async function loadLiveConference(
  * publication window, and relationships are restricted to published records.
  * Any failed request rejects the whole load, so a partial snapshot is never
  * presented as complete, and nothing is ever replaced with local sample
- * content. The directory is connected in Phase 008.
+ * content. Directory reads use only the consented attendee_directory projection.
  */
 export function createSupabaseDataSource(
   client: TypedSupabaseClient,
@@ -141,9 +151,35 @@ export function createSupabaseDataSource(
         information: rows('information_items', info).map(toInformationItem),
       })
     },
-    async listDirectory() {
-      // Directory integration is Phase 008; live mode never shows simulated attendees.
-      return { status: 'requires-verified-attendee' }
+    async listDirectory(conferenceId, viewer) {
+      if (viewer.kind !== 'attendee') return { status: 'requires-verified-attendee' }
+      // Eligibility is re-confirmed with every load: Row Level Security returns
+      // no rows (not an error) to a viewer whose access was revoked, which must
+      // not be presented as an empty directory.
+      const [membership, listing] = await Promise.all([
+        client.rpc('verify_conference_membership', { p_conference_id: conferenceId }),
+        client.from('attendee_directory').select(DIRECTORY_COLUMNS).eq('conference_id', conferenceId),
+      ])
+      if (membership.error) throw new LiveDataError('conference_memberships')
+      if (membership.data !== 'verified') return { status: 'requires-verified-attendee' }
+      return { status: 'ok', profiles: rows('attendee_directory', listing).map(toDirectoryProfile) }
+    },
+    async getDirectoryProfile(conferenceId, profileId, viewer) {
+      if (viewer.kind !== 'attendee') return { status: 'requires-verified-attendee' }
+      if (!UUID.test(profileId)) return { status: 'ok', profile: null }
+      const [membership, listing] = await Promise.all([
+        client.rpc('verify_conference_membership', { p_conference_id: conferenceId }),
+        client
+          .from('attendee_directory')
+          .select(DIRECTORY_COLUMNS)
+          .eq('conference_id', conferenceId)
+          .eq('attendee_profile_id', profileId)
+          .maybeSingle(),
+      ])
+      if (membership.error) throw new LiveDataError('conference_memberships')
+      if (membership.data !== 'verified') return { status: 'requires-verified-attendee' }
+      if (listing.error) throw new LiveDataError('attendee_directory')
+      return { status: 'ok', profile: listing.data ? toDirectoryProfile(listing.data) : null }
     },
   }
 }

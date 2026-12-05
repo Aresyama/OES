@@ -9,7 +9,9 @@ import type { ConferenceConfig } from '../conference/types'
 import { ConferenceAccessProvider } from '../access/ConferenceAccess'
 import { LiveAccountProvider } from '../auth/LiveAccountDialogs'
 import { appMode, sampleDataNotice } from '../config/appMode'
-import { prototypeDataSource, type ConferenceDataSource } from '../data/dataSource'
+import { prototypeDataSource, type ConferenceDataSource, type DirectoryViewer } from '../data/dataSource'
+import { DirectoryProvider } from '../directory/DirectoryProvider'
+import { LiveProfileProvider } from '../profile/LiveProfileProvider'
 import { createSupabaseDataSource } from '../data/supabaseDataSource'
 import { getSupabaseClient } from '../lib/supabase'
 import { compareSessions, findConflicts, type ContentIndex } from '../data/selectors'
@@ -38,9 +40,12 @@ import {
   ConferenceDataContext,
   ContentStatusContext,
   ProfileContext,
+  type ProfileValue,
+  type ProfileWriteResult,
   SignInPromptContext,
   useAnnounce,
   useDemoAuth,
+  useOwnProfile,
 } from './contexts'
 import { useStoredValue } from './localStore'
 import type { PersonalAgendaEntry } from '../data/types'
@@ -123,19 +128,66 @@ function ConferenceDataProvider({ conferenceId, children }: { conferenceId: stri
   )
 }
 
-function ProfileProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
+type StoredDemoProfile = AttendeeProfile | { deleted: true }
+
+/** Prototype: the demo account's fictional profile, stored only in this browser. */
+function DemoProfileProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
   const { user } = useDemoAuth()
-  const [stored, setStored] = useStoredValue<AttendeeProfile>(user ? profileKey(conferenceId, user.id) : null)
-  const value = useMemo(
-    () => ({
-      profile: user ? (stored ?? defaultDemoProfile(conferenceId)) : null,
-      save: (profile: AttendeeProfile) => setStored(profile),
-      reset: () => setStored(null),
-    }),
-    [user, stored, setStored, conferenceId],
-  )
+  const [stored, setStored] = useStoredValue<StoredDemoProfile>(user ? profileKey(conferenceId, user.id) : null)
+  const [version, setVersion] = useState(0)
+  const profile = !user || (stored && 'deleted' in stored) ? null : ((stored as AttendeeProfile | null) ?? defaultDemoProfile(conferenceId))
+
+  const value = useMemo<ProfileValue>(() => {
+    const write = (next: StoredDemoProfile | null): Promise<ProfileWriteResult> => {
+      if (!user) return Promise.resolve({ ok: false, reason: 'stale' })
+      setStored(next)
+      setVersion((v) => v + 1)
+      return Promise.resolve({ ok: true })
+    }
+    const base = profile ?? { ...defaultDemoProfile(conferenceId), directoryOptIn: false, showPublicEmail: false }
+    return {
+      status: user ? 'ready' : 'guest',
+      profile,
+      identity: user ? `${conferenceId}:${user.id}` : '',
+      pending: false,
+      stale: false,
+      refresh: () => {},
+      saveDetails: (changes) => write({ ...base, ...changes }),
+      setDirectoryConsent: (enabled) =>
+        profile ? write({ ...profile, directoryOptIn: enabled, showPublicEmail: enabled && profile.showPublicEmail }) : write(null),
+      setEmailConsent: (enabled) =>
+        profile ? write({ ...profile, showPublicEmail: enabled && profile.directoryOptIn && Boolean(profile.publicEmail) }) : write(null),
+      deleteProfile: () => write({ deleted: true }),
+      version,
+      storage: 'device',
+      reset: () => write(null),
+    }
+  }, [user, profile, conferenceId, setStored, version])
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>
 }
+
+function DemoDirectoryProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
+  const { user } = useDemoAuth()
+  const { profile, version } = useOwnProfile()
+  const viewer = useMemo<DirectoryViewer>(
+    () => (user ? { kind: 'attendee', userId: user.id, ownProfile: profile } : { kind: 'guest' }),
+    [user, profile],
+  )
+  return (
+    <DirectoryProvider
+      source={() => prototypeDataSource}
+      conferenceId={conferenceId}
+      viewer={viewer}
+      eligibility={user ? 'eligible' : 'checking'}
+      ownVersion={version}
+      onDenied={noop}
+    >
+      {children}
+    </DirectoryProvider>
+  )
+}
+
+const noop = () => {}
 
 interface PromptState {
   title: string
@@ -351,24 +403,29 @@ function WithIndex({ conference, children }: { conference: ConferenceConfig; chi
 }
 
 /**
- * Conference-scoped providers: clock, content, own profile, agenda and sign-in
- * prompts. Live mode replaces the demo account and local agenda with real
- * sign-in and conference access; personal data stays unconnected until later phases.
+ * Conference-scoped providers: clock, content, own profile, directory, agenda
+ * and sign-in prompts. Live mode replaces the demo account, demo profile and
+ * local agenda with real sign-in, conference access and Supabase data; the
+ * prototype's browser storage is never used for live data.
  */
 export function ConferenceProviders({ conference, children }: { conference: ConferenceConfig; children: ReactNode }) {
   const account =
     appMode === 'live' ? (
       <ConferenceAccessProvider conferenceId={conference.id}>
-        <LiveAccountProvider conference={conference}>{children}</LiveAccountProvider>
+        <LiveProfileProvider conferenceId={conference.id} source={activeDataSource}>
+          <LiveAccountProvider conference={conference}>{children}</LiveAccountProvider>
+        </LiveProfileProvider>
       </ConferenceAccessProvider>
     ) : (
-      <WithIndex conference={conference}>{children}</WithIndex>
+      <DemoProfileProvider conferenceId={conference.id}>
+        <DemoDirectoryProvider conferenceId={conference.id}>
+          <WithIndex conference={conference}>{children}</WithIndex>
+        </DemoDirectoryProvider>
+      </DemoProfileProvider>
     )
   return (
     <ClockProvider conferenceId={conference.id}>
-      <ConferenceDataProvider conferenceId={conference.id}>
-        <ProfileProvider conferenceId={conference.id}>{account}</ProfileProvider>
-      </ConferenceDataProvider>
+      <ConferenceDataProvider conferenceId={conference.id}>{account}</ConferenceDataProvider>
     </ClockProvider>
   )
 }

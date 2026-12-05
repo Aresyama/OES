@@ -18,6 +18,7 @@ function controlledSource() {
         }),
     ),
     listDirectory: vi.fn(),
+    getDirectoryProfile: vi.fn(),
   }
   const getter = () => source
   return {

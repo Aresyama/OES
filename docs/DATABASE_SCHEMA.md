@@ -63,6 +63,8 @@ Composite foreign keys enforce same-conference relationships at the database lev
 ## Registration and membership
 Registration happens externally. Organizers (or a future trusted import) load `conference_registrants`. A signed-in account becomes an eligible attendee only through an **active, verified membership** linked to an **eligible** registrant of a **published** conference, while its confirmed Auth email still matches the registration. Memberships are created only by `public.verify_conference_membership` (Phase 005); clients cannot create or change them. Revoking either the registrant or the membership removes eligibility immediately.
 
+Phase 008: `show_public_email` is forced false by the consent trigger unless `directory_opt_in` is true and `public_email` is set.
+
 RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` and `withdraw_directory_consent(p_conference_id) returns void`, both `authenticated` only.
 
 ## Privacy boundaries
@@ -84,6 +86,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 | `20261205012621_membership_verification.sql` | identity-bound eligibility (`private.user_is_eligible`), membership verification and consent withdrawal (Phase 005) |
 | `20261205013141_rpc_invoker_wrappers.sql` | privileged RPC bodies moved to `private`; public `SECURITY INVOKER` wrappers |
 | `20261205183304_agenda_excludes_canceled_sessions.sql` | agenda insert policy also requires `schedule_status <> 'canceled'` (existing entries kept) |
+| `20261205203052_email_consent_requires_directory.sql` | consent trigger turns email sharing off without directory participation or a contact email |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

@@ -28,7 +28,7 @@ src/
     contexts.ts                Context objects and hooks
     localStore.ts              useSyncExternalStore store over localStorage
     agendaStorage.ts           Storage keys and agenda helpers
-    useDirectory.ts            Directory query hook (viewer-scoped)
+    (directory state: src/directory/DirectoryProvider.tsx; own profile: src/profile/)
   lib/                         time (Intl time-zone math), ics, storage, cn, initials, supabase
   components/ui/               Design-system components (Phase 002) + Checkbox, TextArea
   components/conference/       SessionCard, AgendaToggle, CalendarExport, AnnouncementCard,
@@ -50,7 +50,7 @@ src/
 | `/c/:slug/sessions/:sessionId` | Session details |
 | `/c/:slug/my-agenda` | Personal agenda |
 | `/c/:slug/attendees`, `/attendees/:attendeeId` | Directory (signed-in only) |
-| `/c/:slug/profile` | Demo profile and directory consent |
+| `/c/:slug/profile` | Own profile, directory and email consent, preview, removal |
 | `/c/:slug/more` | More menu |
 | `/c/:slug/speakers`, `/speakers/:speakerId` | Speakers |
 | `/c/:slug/venues`, `/venues/:venueId` | Venues and maps |
@@ -124,10 +124,10 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 - **Refresh:** on sign-in or conference change, on return to the tab after 60 s, on `online`, on the My Agenda Refresh button, and alongside each successful public-content refresh when the agenda is 55 s old (no separate polling). A load that began before a write finished is discarded and repeated; responses for a previous user or conference are ignored; on sign-out the agenda disappears immediately.
 - **Pending save before sign-in:** the save request is held in memory by `LiveAccountProvider` and runs only when access becomes `eligible`; it re-checks that the session is still published and not canceled (or explains why it was not added) and is dropped if the dialog is dismissed or access is refused.
 - **Availability:** canceled sessions stay in the agenda with a label and a Remove control but are excluded from conflicts, recommendations and export; saved entries whose session is no longer public appear as a generic "No longer available" item with Remove, never with draft details.
-- **Feature gates** (`src/config/features.ts`): `agendaConnected` (both modes) and `directoryAndProfileConnected` (prototype only until Phase 008).
+- **Feature gates** (`src/config/features.ts`): `agendaConnected`, `directoryConnected`, `profilesConnected` (all on in both modes since Phase 008).
 
 ## Integration boundary (next phases)
-- Phase 008: `attendee_profiles` and `attendee_directory` behind `ProfileContext` and `listDirectory`; turn `personalFeaturesConnected` on per feature.
+- Phase 008: `ProfileContext` (status, profile, `saveDetails`, `setDirectoryConsent`, `setEmailConsent`, `deleteProfile`) is provided by `LiveProfileProvider`/`useLiveProfile` (Supabase) or the demo provider (browser storage, fictional). `DirectoryContext` comes from `DirectoryProvider` over `ConferenceDataSource.listDirectory`/`getDirectoryProfile` in both modes. In live mode they mount inside `ConferenceAccessProvider` and above `LiveAccountProvider`; all state is keyed by conference and user and held in memory only.
 - Pages and components consume hooks only and should not need rewriting.
 
 ## Testing

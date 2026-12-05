@@ -74,3 +74,12 @@
 | 70 | 2026-12-05 | Signed-in users without eligibility get a "restricted" agenda (review and remove only) | Spec 5: owner cleanup without new entries. |
 | 71 | 2026-12-05 | Pending pre-sign-in save held in memory and completed only after verification, re-checking availability | Spec 5. |
 | 72 | 2026-12-05 | Feature gates split: `agendaConnected` (both modes), `directoryAndProfileConnected` (prototype until Phase 008) | Spec 14. |
+| 73 | 2026-12-05 | Email sharing forced off by the consent trigger whenever directory participation is off or the contact email is empty | Phase 008 spec 10: rejoining must not restore email sharing; enforced in the database, not only the UI. |
+| 74 | 2026-12-05 | Profile edits wait for the server (no optimistic state) and send only fields changed since the form was opened; consent is never part of a save | Spec 8: success only after confirmation; stale forms cannot overwrite other fields or restore consent. |
+| 75 | 2026-12-05 | Directory withdrawal always uses `withdraw_directory_consent` (also clears email sharing); publishing and email sharing use ordinary owner updates | One withdrawal path that also works after revocation. |
+| 76 | 2026-12-05 | Directory loads call `verify_conference_membership` alongside the projection query | RLS returns no rows (not an error) to revoked viewers; an empty result must never hide a revocation. |
+| 77 | 2026-12-05 | Directory results kept in memory only; after a failed refresh they stay visible (marked stale) for at most 5 minutes | Spec 16: private data must not remain available indefinitely; brief network loss stays usable. |
+| 78 | 2026-12-05 | Onboarding invitation lives in the existing post-verification dialog and is shown only after sign-in; "Not now" is not stored | Spec 5: no new screens, no repeated interruptions, no personal data in browser storage. |
+| 79 | 2026-12-05 | Interest suggestions keyed by conference slug in `src/content/profileInterests.ts`; up to 10 interests of 40 characters, case-insensitively unique | Spec 7: no event values in reusable components; within the database limit of 20. |
+| 80 | 2026-12-05 | Names required for any saved profile (database rule), not only for publishing | Existing `attendee_profiles` constraint; avoids a schema change. |
+| 81 | 2026-12-05 | Feature gates `directoryConnected` and `profilesConnected`, both on in both modes | Spec 17. |

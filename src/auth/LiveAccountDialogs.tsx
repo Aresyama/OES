@@ -10,7 +10,8 @@ import { LoadingState } from '../components/ui/States'
 import { conferencePath } from '../conference/paths'
 import type { ConferenceConfig } from '../conference/types'
 import { LiveAgendaProvider } from '../agenda/LiveAgendaProvider'
-import { SignInPromptContext, useAnnounce } from '../state/contexts'
+import { pageCopy } from '../content/pageCopy'
+import { SignInPromptContext, useAnnounce, useOwnProfile } from '../state/contexts'
 import { useRequiredLiveAuth } from './LiveAuthContext'
 import { useSignInFlow } from './SignInFlow'
 
@@ -49,6 +50,7 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
   const access = useConferenceAccess()
   const announce = useAnnounce()
   const navigate = useNavigate()
+  const ownProfile = useOwnProfile()
   const [mode, setMode] = useState<Mode>('closed')
   const [actionNote, setActionNote] = useState<string | null>(null)
   const pendingAction = useRef<PendingAction | null>(null)
@@ -115,6 +117,39 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
   } else if (mode === 'result') {
     if (state === 'checking' || state === 'guest') {
       dialog = { title: 'Signing in', body: <LoadingState label={accessCopy.checking} /> }
+    } else if (state === 'eligible' && ownProfile.status === 'checking') {
+      dialog = { title: 'Signing in', body: <LoadingState label={accessCopy.checking} /> }
+    } else if (state === 'eligible' && ownProfile.status === 'ready' && !ownProfile.profile) {
+      // Optional, dismissible invitation for attendees without a profile; shown only after sign-in.
+      const go = (section: 'schedule' | 'profile') => {
+        close()
+        navigate(conferencePath(conference.slug, section))
+      }
+      dialog = {
+        title: pageCopy.onboarding.title,
+        description: (
+          <>
+            <p>{accessCopy.verifiedText}</p>
+            <p className="mt-2">{pageCopy.onboarding.text}</p>
+          </>
+        ),
+        body: (
+          <div className="flex flex-col gap-3">
+            {actionNote && <Alert tone="info">{actionNote}</Alert>}
+            <div className="flex flex-col gap-2">
+              <Button onClick={() => go('profile')}>{pageCopy.onboarding.profile}</Button>
+              <Button variant="secondary" onClick={() => go('schedule')}>
+                {pageCopy.onboarding.schedule}
+              </Button>
+            </div>
+          </div>
+        ),
+        footer: (
+          <Button variant="secondary" onClick={close}>
+            {pageCopy.onboarding.later}
+          </Button>
+        ),
+      }
     } else if (state === 'eligible') {
       dialog = {
         title: accessCopy.verifiedTitle,

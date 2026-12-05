@@ -66,14 +66,16 @@ describe('live mode', () => {
     expect(screen.getAllByRole('button', { name: /Add to My Agenda/ }).length).toBeGreaterThan(0)
   })
 
-  it('shows the directory and profile as not available yet instead of simulated data', async () => {
-    useFake()
+  it('asks guests to sign in for the directory and profile and never shows simulated attendees', async () => {
+    useFake({ session: null })
     const first = renderRoute('/c/oes2027/attendees')
-    expect(await screen.findByText('Not available yet')).toBeInTheDocument()
-    expect(screen.getByText('The attendee directory will be available in a future update of this site.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Directory available to verified attendees' })).toBeInTheDocument()
+    expect(screen.queryByText(/demo sign-in/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Riley Bennett')).not.toBeInTheDocument()
     first.unmount()
     renderRoute('/c/oes2027/profile')
-    expect(await screen.findByText('Attendee profiles will be available in a future update of this site.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Sign in to manage your profile.' })).toBeInTheDocument()
+    expect(screen.queryByText(/Sam Carter/)).not.toBeInTheDocument()
   })
 
   it('shows not found for an unknown or unpublished conference', async () => {
@@ -102,7 +104,7 @@ describe('live mode', () => {
     const user = userEvent.setup()
     renderRoute('/c/oes2027')
     await signInThroughDialog(user)
-    expect(await screen.findByRole('heading', { name: "You're signed in." })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Make the most of your conference.' })).toBeInTheDocument()
     expect(screen.getByText('Your conference registration has been verified.')).toBeInTheDocument()
     expect(fake.raw.rpc).toHaveBeenCalledWith('verify_conference_membership', { p_conference_id: 'conf-1' })
     expect(await axeViolations()).toEqual([])

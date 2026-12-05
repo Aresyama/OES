@@ -2,7 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { ConferenceLayout } from '../components/layout/ConferenceLayout'
 import { appConfig } from '../config/appConfig'
 import { appMode } from '../config/appMode'
-import { directoryAndProfileConnected } from '../config/features'
+import { directoryConnected, profilesConnected } from '../config/features'
 import { conferencePath, type ConferenceSection } from '../conference/paths'
 import { AdminPage } from '../pages/admin/AdminPage'
 import { AdminPlaceholderPage } from '../pages/admin/AdminPlaceholderPage'
@@ -57,13 +57,13 @@ export const routes: RouteObject[] = [
           { path: 'schedule', element: <SchedulePage /> },
           { path: 'sessions/:sessionId', element: <SessionDetailPage /> },
           { path: 'my-agenda', element: <MyAgendaPage /> },
-          { path: 'attendees', element: directoryAndProfileConnected ? <AttendeesPage /> : <FeatureUnavailablePage feature="attendees" /> },
+          { path: 'attendees', element: directoryConnected ? <AttendeesPage /> : <FeatureUnavailablePage feature="attendees" /> },
           {
             path: 'attendees/:attendeeId',
-            element: directoryAndProfileConnected ? <AttendeeDetailPage /> : <FeatureUnavailablePage feature="attendees" />,
+            element: directoryConnected ? <AttendeeDetailPage /> : <FeatureUnavailablePage feature="attendees" />,
           },
           { path: 'more', element: <MorePage /> },
-          { path: 'profile', element: directoryAndProfileConnected ? <ProfilePage /> : <FeatureUnavailablePage feature="profile" /> },
+          { path: 'profile', element: profilesConnected ? <ProfilePage /> : <FeatureUnavailablePage feature="profile" /> },
           { path: 'speakers', element: <SpeakersPage /> },
           { path: 'speakers/:speakerId', element: <SpeakerDetailPage /> },
           { path: 'venues', element: <VenuesPage /> },

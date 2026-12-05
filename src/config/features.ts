@@ -1,11 +1,9 @@
-import { prototypeEnabled } from '../prototype/prototypeConfig'
-
 /**
- * Feature availability by mode. The personal agenda is connected in both
- * modes: prototype mode keeps the simulated demo agenda in this browser, live
- * mode stores it in Supabase (`agenda_entries`, Phase 007). The attendee
- * directory and profiles are connected in Phase 008; until then live mode
- * shows "Not available yet" and never mixes real accounts with simulated data.
+ * Feature availability. All are connected in both modes: prototype mode uses
+ * fictional data in this browser, live mode uses Supabase with Row Level
+ * Security (agenda: Phase 007; directory and profiles: Phase 008). Setting a
+ * gate to false shows "Not available yet" instead of the feature.
  */
 export const agendaConnected = true
-export const directoryAndProfileConnected = prototypeEnabled
+export const directoryConnected = true
+export const profilesConnected = true

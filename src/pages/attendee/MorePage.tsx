@@ -7,8 +7,8 @@ import { useConference } from '../../conference/context'
 import { conferencePath, type ConferenceSection } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { directoryAndProfileConnected } from '../../config/features'
-import { useDemoAuth } from '../../state/contexts'
+import { profilesConnected } from '../../config/features'
+import { useDemoAuth, useOwnProfile } from '../../state/contexts'
 
 const conferenceEntries: ReadonlyArray<{ label: string; section: ConferenceSection; icon: typeof Mic }> = [
   { label: 'Speakers', section: 'speakers', icon: Mic },
@@ -22,6 +22,8 @@ const conferenceEntries: ReadonlyArray<{ label: string; section: ConferenceSecti
 export function MorePage() {
   const conference = useConference()
   const { user, enabled } = useDemoAuth()
+  const own = useOwnProfile()
+  const prototype = own.storage === 'device'
   const copy = pageCopy.more
   useDocumentTitle(copy.title, conference.shortName)
   const slug = conference.slug
@@ -51,19 +53,23 @@ export function MorePage() {
                 label="My profile"
                 icon={UserRound}
                 description={
-                  !directoryAndProfileConnected
+                  !profilesConnected
                     ? 'Not available yet'
-                    : user
-                      ? `${user.displayName} (demo account)`
-                      : enabled
-                        ? 'Demo sign-in required'
-                        : 'Sign-in not available yet'
+                    : !prototype
+                      ? own.status === 'guest'
+                        ? 'Sign in to manage your profile'
+                        : 'Professional profile and directory settings'
+                      : user
+                        ? `${user.displayName} (demo account)`
+                        : enabled
+                          ? 'Demo sign-in required'
+                          : 'Sign-in not available yet'
                 }
-                trailing={directoryAndProfileConnected && !user ? <Badge tone="neutral">Guest</Badge> : undefined}
+                trailing={profilesConnected && own.status === 'guest' ? <Badge tone="neutral">Guest</Badge> : undefined}
               />
             </li>
             <li>
-              <ListLinkRow to={conferencePath(slug, 'help')} label="Help" icon={CircleHelp} description={directoryAndProfileConnected ? 'About this prototype' : 'Signing in and getting help'} />
+              <ListLinkRow to={conferencePath(slug, 'help')} label="Help" icon={CircleHelp} description={prototype ? 'About this prototype' : 'Signing in and getting help'} />
             </li>
           </ul>
         </Card>

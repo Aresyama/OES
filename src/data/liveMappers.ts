@@ -2,6 +2,7 @@ import type { ConferenceBranding, ConferenceConfig, HexColor } from '../conferen
 import type { Tables } from '../types/database.generated'
 import type {
   Announcement,
+  AttendeeProfile,
   AnnouncementPriority,
   ConferenceDay,
   ConferenceInformationItem,
@@ -193,4 +194,72 @@ export const toInformationItem = (r: Tables<'information_items'>): ConferenceInf
   body: r.content,
   isPending: r.is_pending,
   order: r.display_order,
+})
+
+export type DirectoryRow = Pick<
+  Tables<'attendee_directory'>,
+  | 'attendee_profile_id'
+  | 'conference_id'
+  | 'first_name'
+  | 'last_name'
+  | 'organization'
+  | 'professional_title'
+  | 'biography'
+  | 'interests'
+  | 'website_url'
+  | 'linkedin_url'
+  | 'public_email'
+>
+
+/** A consented directory listing. A present public_email means the attendee chose to share it. */
+export const toDirectoryProfile = (r: DirectoryRow): AttendeeProfile => ({
+  id: r.attendee_profile_id,
+  conferenceId: r.conference_id,
+  firstName: r.first_name,
+  lastName: r.last_name,
+  organization: r.organization,
+  title: r.professional_title,
+  bio: r.biography,
+  interests: r.interests ?? [],
+  websiteUrl: r.website_url,
+  linkedinUrl: r.linkedin_url,
+  publicEmail: r.public_email,
+  showPublicEmail: r.public_email !== null,
+  directoryOptIn: true,
+})
+
+export const OWN_PROFILE_COLUMNS =
+  'id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email, show_public_email, directory_opt_in'
+
+export type OwnProfileRow = Pick<
+  Tables<'attendee_profiles'>,
+  | 'id'
+  | 'conference_id'
+  | 'first_name'
+  | 'last_name'
+  | 'organization'
+  | 'professional_title'
+  | 'biography'
+  | 'interests'
+  | 'website_url'
+  | 'linkedin_url'
+  | 'public_email'
+  | 'show_public_email'
+  | 'directory_opt_in'
+>
+
+export const toOwnProfile = (r: OwnProfileRow): AttendeeProfile => ({
+  id: r.id,
+  conferenceId: r.conference_id,
+  firstName: r.first_name,
+  lastName: r.last_name,
+  organization: r.organization,
+  title: r.professional_title,
+  bio: r.biography,
+  interests: r.interests ?? [],
+  websiteUrl: r.website_url,
+  linkedinUrl: r.linkedin_url,
+  publicEmail: r.public_email,
+  showPublicEmail: r.show_public_email,
+  directoryOptIn: r.directory_opt_in,
 })

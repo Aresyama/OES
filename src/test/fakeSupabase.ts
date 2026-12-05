@@ -20,14 +20,68 @@ export interface FakeOptions {
    */
   /** Optional control over select timing: return a promise to delay or replace a table's result. */
   read?: (table: string, result: () => { data: unknown[] | null; error: unknown }) => Promise<unknown> | undefined
-  write?: (request: WriteRequest) => Promise<{ error: { code: string; message: string } | null }> | undefined
+  write?: (request: WriteRequest) => Promise<{ data?: unknown; error: { code: string; message: string } | null }> | undefined
+  /** Handles an RPC call; return undefined for the default behavior. */
+  rpc?: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> | undefined
 }
 
 export interface WriteRequest {
   table: string
-  op: 'insert' | 'delete'
+  op: 'insert' | 'update' | 'delete'
   row?: Record<string, unknown>
   filters: Record<string, unknown>
+}
+
+let profileCounter = 0
+/** A fresh profile id in UUID format, like the database default. */
+export function fakeUuid(n = ++profileCounter): string {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+}
+
+const DIRECTORY_FIELDS = [
+  'conference_id',
+  'user_id',
+  'first_name',
+  'last_name',
+  'organization',
+  'professional_title',
+  'biography',
+  'interests',
+  'website_url',
+  'linkedin_url',
+] as const
+
+/**
+ * Mirrors the database triggers for attendee_profiles: defaults, email
+ * sharing only with directory participation and an email, and the consented
+ * attendee_directory projection.
+ */
+function applyProfileRules(tables: Record<string, unknown[]>, profile: Record<string, unknown>) {
+  if (!profile.directory_opt_in || !profile.public_email) profile.show_public_email = false
+  const directory = ((tables.attendee_directory ??= []) as Array<Record<string, unknown>>).filter(
+    (r) => r.attendee_profile_id !== profile.id,
+  )
+  if (profile.directory_opt_in) {
+    const listing: Record<string, unknown> = { attendee_profile_id: profile.id, photo_url: null, updated_at: new Date().toISOString() }
+    for (const f of DIRECTORY_FIELDS) listing[f] = profile[f] ?? null
+    listing.interests = profile.interests ?? []
+    listing.public_email = profile.show_public_email ? profile.public_email : null
+    directory.push(listing)
+  }
+  tables.attendee_directory = directory
+}
+
+const profileDefaults = {
+  organization: null,
+  professional_title: null,
+  biography: null,
+  interests: [],
+  photo_url: null,
+  website_url: null,
+  linkedin_url: null,
+  public_email: null,
+  show_public_email: false,
+  directory_opt_in: false,
 }
 
 export interface FakeSession {
@@ -51,18 +105,40 @@ export function createFakeClient(options: FakeOptions = {}) {
   )
   const emit = (event: string) => listeners.forEach((l) => l(event, session))
 
-  const applyWrite = (request: WriteRequest): { data: null; error: { code: string; message: string } | null } => {
+  const matches = (row: Record<string, unknown>, filters: Record<string, unknown>) =>
+    Object.entries(filters).every(([k, v]) => row[k] === v)
+
+  const applyWrite = (request: WriteRequest): { data: unknown[] | null; error: { code: string; message: string } | null } => {
     const rows = (tables[request.table] ??= []) as Array<Record<string, unknown>>
+    const profiles = request.table === 'attendee_profiles'
     if (request.op === 'insert' && request.row) {
       const row = request.row
-      if (rows.some((r) => Object.keys(row).every((k) => r[k] === row[k]))) {
-        return { data: null, error: { code: '23505', message: 'duplicate key' } }
-      }
-      rows.push({ ...row, added_at: new Date().toISOString() })
-    } else {
-      tables[request.table] = rows.filter((r) => !Object.entries(request.filters).every(([k, v]) => r[k] === v))
+      const duplicate = profiles
+        ? rows.some((r) => r.conference_id === row.conference_id && r.user_id === row.user_id)
+        : rows.some((r) => Object.keys(row).every((k) => r[k] === row[k]))
+      if (duplicate) return { data: null, error: { code: '23505', message: 'duplicate key' } }
+      const stored = profiles ? { ...profileDefaults, id: fakeUuid(), ...row } : { ...row, added_at: new Date().toISOString() }
+      rows.push(stored)
+      if (profiles) applyProfileRules(tables, stored)
+      return { data: [{ ...stored }], error: null }
     }
-    return { data: null, error: null }
+    if (request.op === 'update') {
+      const changed = rows.filter((r) => matches(r, request.filters))
+      for (const r of changed) {
+        Object.assign(r, request.row)
+        if (profiles) applyProfileRules(tables, r)
+      }
+      return { data: changed.map((r) => ({ ...r })), error: null }
+    }
+    const removed = rows.filter((r) => matches(r, request.filters))
+    tables[request.table] = rows.filter((r) => !matches(r, request.filters))
+    if (profiles) {
+      const ids = new Set(removed.map((r) => r.id))
+      tables.attendee_directory = ((tables.attendee_directory ?? []) as Array<Record<string, unknown>>).filter(
+        (r) => !ids.has(r.attendee_profile_id),
+      )
+    }
+    return { data: removed, error: null }
   }
 
   const builder = (table: string) => {
@@ -76,7 +152,12 @@ export function createFakeClient(options: FakeOptions = {}) {
         : { data: ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row))), error: null }
     const b: Record<string, unknown> = {}
     let write: WriteRequest | null = null
+    let single: 'one' | 'maybe' | null = null
     for (const m of ['select', 'order', 'upsert']) b[m] = vi.fn(() => b)
+    b.update = vi.fn((row: Record<string, unknown>) => {
+      write = { table, op: 'update', row, filters: {} }
+      return b
+    })
     b.insert = vi.fn((row: Record<string, unknown>) => {
       write = { table, op: 'insert', row, filters: {} }
       return b
@@ -107,18 +188,26 @@ export function createFakeClient(options: FakeOptions = {}) {
       )
       return b
     })
-    b.maybeSingle = vi.fn(async () => {
-      const r = result()
-      return r.error ? r : { data: (r.data as unknown[])[0] ?? null, error: null }
+    const runWrite = (request: WriteRequest) => options.write?.(request) ?? Promise.resolve(applyWrite(request))
+    const pick = (r: { data?: unknown; error: unknown }, mode: 'one' | 'maybe') => {
+      if (r.error) return { data: null, error: r.error }
+      const first = Array.isArray(r.data) ? (r.data[0] ?? null) : (r.data ?? null)
+      return mode === 'one' && !first ? { data: null, error: { code: 'PGRST116', message: 'no rows' } } : { data: first, error: null }
+    }
+    b.maybeSingle = vi.fn(() => {
+      single = 'maybe'
+      return b
+    })
+    b.single = vi.fn(() => {
+      single = 'one'
+      return b
     })
     // Like supabase-js, nothing "executes" until the builder is awaited or then() is called.
     b.then = vi.fn((resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) => {
-      if (write) {
-        const request = write
-        const custom = options.write?.(request)
-        return (custom ?? Promise.resolve(applyWrite(request))).then(resolve, reject)
-      }
-      return (options.read?.(table, result) ?? Promise.resolve(result())).then(resolve, reject)
+      const mode = single
+      const shape = (r: unknown) => (mode ? pick(r as { data?: unknown; error: unknown }, mode) : r)
+      if (write) return runWrite(write).then(shape).then(resolve, reject)
+      return (options.read?.(table, result) ?? Promise.resolve(result())).then(shape).then(resolve, reject)
     })
     return b
   }
@@ -160,7 +249,21 @@ export function createFakeClient(options: FakeOptions = {}) {
 
   const client = {
     auth,
-    rpc: vi.fn(async () => ({ data: options.rpcResult ?? 'verified', error: null })),
+    rpc: vi.fn(async (name: string, args: Record<string, unknown> = {}) => {
+      const custom = options.rpc?.(name, args)
+      if (custom) return custom
+      if (name === 'withdraw_directory_consent') {
+        for (const r of (tables.attendee_profiles ?? []) as Array<Record<string, unknown>>) {
+          if (r.conference_id === args.p_conference_id && r.user_id === session?.user.id) {
+            r.directory_opt_in = false
+            r.show_public_email = false
+            applyProfileRules(tables, r)
+          }
+        }
+        return { data: null, error: null }
+      }
+      return { data: options.rpcResult ?? 'verified', error: null }
+    }),
     from: vi.fn((table: string) => builder(table)),
   }
 

@@ -15,10 +15,19 @@ export type DirectoryResult =
   | { status: 'ok'; profiles: AttendeeProfile[] }
   | { status: 'requires-verified-attendee' }
 
+export type DirectoryProfileResult =
+  | { status: 'ok'; profile: AttendeeProfile | null }
+  | { status: 'requires-verified-attendee' }
+
 export interface ConferenceDataSource {
   loadContent(conferenceId: string): Promise<ConferenceContent>
-  /** Opted-in directory profiles visible to the viewer (RLS equivalent). */
+  /**
+   * Opted-in directory profiles visible to the viewer. Rejects when the
+   * request fails, so a failure is never mistaken for an empty directory.
+   */
   listDirectory(conferenceId: string, viewer: DirectoryViewer): Promise<DirectoryResult>
+  /** One listing by its opaque directory id; null when it is not visible (never says why). */
+  getDirectoryProfile(conferenceId: string, profileId: string, viewer: DirectoryViewer): Promise<DirectoryProfileResult>
 }
 
 export function emptyContent(conferenceId: string): ConferenceContent {
@@ -57,5 +66,10 @@ export const prototypeDataSource: ConferenceDataSource = {
     if (viewer.kind !== 'attendee') return { status: 'requires-verified-attendee' }
     const dataset = getPrototypeDataset(conferenceId)
     return { status: 'ok', profiles: visibleDirectoryProfiles(dataset?.attendees ?? [], viewer.ownProfile) }
+  },
+  async getDirectoryProfile(conferenceId, profileId, viewer) {
+    const result = await this.listDirectory(conferenceId, viewer)
+    if (result.status !== 'ok') return result
+    return { status: 'ok', profile: result.profiles.find((p) => p.id === profileId) ?? null }
   },
 }

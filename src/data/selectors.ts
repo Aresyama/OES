@@ -221,19 +221,33 @@ export function attendeeDisplayName(profile: Pick<AttendeeProfile, 'firstName' |
 export function sortProfilesAlphabetically(profiles: readonly AttendeeProfile[]): AttendeeProfile[] {
   return [...profiles].sort(
     (a, b) =>
-      a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName) || a.id.localeCompare(b.id),
+      a.lastName.localeCompare(b.lastName, undefined, { sensitivity: 'base' }) ||
+      a.firstName.localeCompare(b.firstName, undefined, { sensitivity: 'base' }) ||
+      a.id.localeCompare(b.id),
   )
 }
 
+/** Search over names, organizations, titles and interests; the interest filter ignores case. */
 export function searchProfiles(profiles: readonly AttendeeProfile[], query: string, interest: string | null): AttendeeProfile[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const wanted = interest?.toLocaleLowerCase()
   return sortProfilesAlphabetically(
     profiles.filter((p) => {
-      if (interest && !p.interests.includes(interest)) return false
+      if (wanted && !p.interests.some((i) => i.toLocaleLowerCase() === wanted)) return false
       const haystack = [attendeeDisplayName(p), p.organization ?? '', p.title ?? '', ...p.interests].join(' ').toLowerCase()
       return terms.every((term) => haystack.includes(term))
     }),
   )
+}
+
+/** Interests used in the directory, case-insensitively unique, alphabetical. */
+export function directoryInterests(profiles: readonly AttendeeProfile[]): string[] {
+  const byKey = new Map<string, string>()
+  for (const interest of profiles.flatMap((p) => p.interests)) {
+    const key = interest.toLocaleLowerCase()
+    if (!byKey.has(key)) byKey.set(key, interest)
+  }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b))
 }
 
 export function sessionTypeLabel(index: ContentIndex, typeId: SessionTypeId): string {

@@ -1,5 +1,5 @@
-import { ShieldCheck, Users } from 'lucide-react'
-import { useState } from 'react'
+import { RotateCw, ShieldCheck, UserX, Users } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { SignInRequired } from '../../components/conference/SignInRequired'
 import { Alert } from '../../components/ui/Alert'
@@ -9,14 +9,65 @@ import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/ui/Headers'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { Select } from '../../components/ui/Select'
-import { EmptyState, LoadingState } from '../../components/ui/States'
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
 import { conferencePath, entityPath } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
-import { attendeeDisplayName, searchProfiles } from '../../data/selectors'
+import { attendeeDisplayName, directoryInterests, searchProfiles } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { useOwnProfile } from '../../state/contexts'
-import { useDirectory } from '../../state/useDirectory'
+import { useDirectory, useOwnProfile, useSignInPrompt } from '../../state/contexts'
+
+const copy = pageCopy.attendees
+
+/** Directory states other than results: guest, not verified, access ended, loading, failure. */
+export function DirectoryAccessState() {
+  const directory = useDirectory()
+  const { storage } = useOwnProfile()
+  const { openAccount } = useSignInPrompt()
+  const conference = useConference()
+  switch (directory.status) {
+    case 'guest':
+      return (
+        <SignInRequired
+          title={copy.guestTitle}
+          description={storage === 'device' ? `${copy.guestDescription} ${copy.guestPrototype}` : copy.guestDescription}
+          promptTitle={copy.signInPrompt}
+        />
+      )
+    case 'ineligible':
+      return (
+        <EmptyState
+          icon={<ShieldCheck size={24} />}
+          title={copy.ineligibleTitle}
+          description={copy.ineligibleText}
+          action={
+            <Button variant="secondary" onClick={openAccount}>
+              Account and registration
+            </Button>
+          }
+        />
+      )
+    case 'revoked':
+      return (
+        <EmptyState
+          icon={<UserX size={24} />}
+          title={copy.revokedTitle}
+          description={copy.revokedText}
+          action={
+            <Link to={conferencePath(conference.slug, 'profile')} className="font-semibold text-brand underline underline-offset-4">
+              Go to My Profile
+            </Link>
+          }
+        />
+      )
+    case 'error':
+      return <ErrorState title={copy.errorTitle} description={copy.errorText} onRetry={directory.refresh} />
+    case 'checking':
+      return <LoadingState label="Loading the attendee directory" />
+    default:
+      return null
+  }
+}
 
 export function AttendeesPage() {
   const conference = useConference()
@@ -24,101 +75,135 @@ export function AttendeesPage() {
   const directory = useDirectory()
   const [query, setQuery] = useState('')
   const [interest, setInterest] = useState('')
-  const copy = pageCopy.attendees
   useDocumentTitle(copy.title, conference.shortName)
 
-  if (directory.status === 'guest') {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title={copy.title} description={copy.intro} />
-        <SignInRequired title={copy.guestTitle} description={copy.guestDescription} promptTitle="Sign in to view the attendee directory." />
-      </div>
-    )
-  }
+  const { watch } = directory
+  useEffect(() => watch(), [watch])
 
-  const interests = [...new Set(directory.profiles.flatMap((p) => p.interests))].sort()
-  const results = searchProfiles(directory.profiles, query, interest || null)
+  const interests = useMemo(() => directoryInterests(directory.profiles), [directory.profiles])
+  const results = useMemo(() => searchProfiles(directory.profiles, query, interest || null), [directory.profiles, query, interest])
+  const filtered = query.trim() !== '' || interest !== ''
+  const clear = () => {
+    setQuery('')
+    setInterest('')
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={copy.title} description={copy.intro} />
-      <Alert tone="info">
-        <p>{copy.privacy}</p>
-        <p className="mt-1">
-          Your profile is {profile?.directoryOptIn ? 'listed' : 'not listed'}.{' '}
-          <Link to={conferencePath(conference.slug, 'profile')} className="font-semibold underline underline-offset-2">
-            Manage in My Profile
-          </Link>
-        </p>
-      </Alert>
-      <p className="flex items-center gap-2 text-meta">
-        <ShieldCheck aria-hidden="true" size={16} /> All directory profiles in this prototype are fictional.
-      </p>
 
-      <div role="search" aria-label="Search attendees" className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-[2fr_1fr]">
-        <SearchInput
-          label="Search attendees"
-          hideLabel={false}
-          placeholder="Name, organization, title or interest"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <Select
-          label="Interest"
-          placeholder="All interests"
-          value={interest}
-          options={interests.map((i) => ({ value: i, label: i }))}
-          onChange={(e) => setInterest(e.target.value)}
-        />
-      </div>
-
-      {directory.status === 'loading' ? (
-        <LoadingState label="Loading directory" />
+      {directory.status !== 'ready' ? (
+        <DirectoryAccessState />
       ) : (
         <>
-          <p role="status" className="text-meta">
-            {results.length} {results.length === 1 ? 'attendee' : 'attendees'}
-          </p>
-          {results.length === 0 ? (
-            <EmptyState
-              icon={<Users size={24} />}
-              title="No attendees found"
-              description="Try a different name, organization, title or interest."
-              action={
-                <Button variant="secondary" onClick={() => { setQuery(''); setInterest('') }}>
-                  Clear search
-                </Button>
-              }
-            />
+          <Alert tone="info">
+            <p>{copy.privacy}</p>
+            <p className="mt-1">
+              Your profile is {profile?.directoryOptIn ? 'included in the directory' : 'not included in the directory'}.{' '}
+              <Link to={conferencePath(conference.slug, 'profile')} className="font-semibold underline underline-offset-2">
+                Manage in My Profile
+              </Link>
+            </p>
+          </Alert>
+
+          {directory.stale && (
+            <Alert tone="warning">
+              <p>{copy.staleText}</p>
+              <Button variant="secondary" size="sm" className="mt-2" icon={<RotateCw aria-hidden="true" size={16} />} onClick={directory.refresh}>
+                Try again
+              </Button>
+            </Alert>
+          )}
+
+          {directory.profiles.length === 0 ? (
+            <EmptyState icon={<Users size={24} />} title={copy.noneTitle} description={copy.noneText} />
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {results.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    to={entityPath.attendee(conference.slug, p.id)}
-                    className="flex h-full items-start gap-3 rounded-card border border-border bg-surface p-4 shadow-card hover:bg-hover"
+            <>
+              <div role="search" aria-label="Search attendees" className="grid gap-3 rounded-card border border-border bg-surface p-4 md:grid-cols-[2fr_1fr]">
+                <SearchInput
+                  label="Search attendees"
+                  hideLabel={false}
+                  placeholder={copy.searchPlaceholder}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <Select
+                  label="Interest"
+                  placeholder="All interests"
+                  value={interest}
+                  options={interests.map((i) => ({ value: i, label: i }))}
+                  onChange={(e) => setInterest(e.target.value)}
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p role="status" className="text-meta">
+                  {filtered
+                    ? `${results.length} of ${directory.profiles.length} attendees match`
+                    : `${results.length} ${results.length === 1 ? 'attendee' : 'attendees'}`}
+                </p>
+                <div className="flex gap-2">
+                  {filtered && (
+                    <Button variant="secondary" size="sm" onClick={clear}>
+                      {copy.clearFilters}
+                    </Button>
+                  )}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<RotateCw aria-hidden="true" size={16} />}
+                    onClick={directory.refresh}
+                    disabled={directory.refreshing}
                   >
-                    <Avatar name={attendeeDisplayName(p)} decorative />
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="text-card-heading">
-                        {attendeeDisplayName(p)}
-                        {p.id === profile?.id && <span className="text-meta"> (you)</span>}
-                      </span>
-                      <span className="text-meta">{[p.title, p.organization].filter(Boolean).join(', ')}</span>
-                      {p.interests.length > 0 && (
-                        <span className="flex flex-wrap gap-1.5 pt-1">
-                          {p.interests.map((i) => (
-                            <Badge key={i} tone="brand">
-                              {i}
-                            </Badge>
-                          ))}
+                    {directory.refreshing ? 'Refreshing…' : 'Refresh'}
+                  </Button>
+                </div>
+              </div>
+
+              {results.length === 0 ? (
+                <EmptyState
+                  icon={<Users size={24} />}
+                  title={copy.noMatchTitle}
+                  description={copy.noMatchText}
+                  action={
+                    <Button variant="secondary" onClick={clear}>
+                      {copy.clearFilters}
+                    </Button>
+                  }
+                />
+              ) : (
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {results.map((p) => (
+                    <li key={p.id}>
+                      <Link
+                        to={entityPath.attendee(conference.slug, p.id)}
+                        className="flex h-full items-start gap-3 rounded-card border border-border bg-surface p-4 shadow-card hover:bg-hover"
+                      >
+                        <Avatar name={attendeeDisplayName(p)} decorative />
+                        <span className="flex min-w-0 flex-col gap-1">
+                          <span className="text-card-heading break-words">
+                            {attendeeDisplayName(p)}
+                            {p.id === profile?.id && <span className="text-meta"> (you)</span>}
+                          </span>
+                          {(p.title || p.organization) && (
+                            <span className="text-meta break-words">{[p.title, p.organization].filter(Boolean).join(', ')}</span>
+                          )}
+                          {p.interests.length > 0 && (
+                            <span className="flex flex-wrap gap-1.5 pt-1">
+                              {p.interests.map((i) => (
+                                <Badge key={i} tone="brand">
+                                  {i}
+                                </Badge>
+                              ))}
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </>
       )}

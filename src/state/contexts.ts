@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { ContentIndex } from '../data/selectors'
 import type { AttendeeProfile, Session } from '../data/types'
+import type { ProfileDetails } from '../profile/profileFields'
 import type { DemoUser } from '../prototype/prototypeConfig'
 
 function useRequired<T>(context: React.Context<T | null>, name: string): T {
@@ -78,10 +79,40 @@ export interface AgendaValue {
 export const AgendaContext = createContext<AgendaValue | null>(null)
 export const useAgenda = () => useRequired(AgendaContext, 'Agenda')
 
+/**
+ * - guest: not signed in (no profile).
+ * - checking: access or the profile is still loading.
+ * - ready: eligible attendee; the profile can be created, edited and published.
+ * - restricted: signed in without current eligibility; owner cleanup only
+ *   (withdraw directory consent, remove the profile).
+ * - error: the profile could not be loaded (never shown as "no profile").
+ */
+export type ProfileStatus = 'guest' | 'checking' | 'ready' | 'restricted' | 'error'
+
+export type ProfileWriteResult = { ok: true } | { ok: false; reason: 'failed' | 'denied' | 'stale' | 'busy' }
+
 export interface ProfileValue {
+  status: ProfileStatus
+  /** The signed-in person's own profile; null when none exists. */
   profile: AttendeeProfile | null
-  save: (profile: AttendeeProfile) => void
-  reset: () => void
+  /** Changes when the account or conference changes; forms are reset with it. */
+  identity: string
+  /** A profile write is waiting for the server. */
+  pending: boolean
+  /** The last refresh failed; the profile shown is the last one loaded. */
+  stale: boolean
+  refresh: () => void
+  /** Creates the profile or updates only the given fields. Never changes consent. */
+  saveDetails: (changes: Partial<ProfileDetails>) => Promise<ProfileWriteResult>
+  setDirectoryConsent: (enabled: boolean) => Promise<ProfileWriteResult>
+  setEmailConsent: (enabled: boolean) => Promise<ProfileWriteResult>
+  deleteProfile: () => Promise<ProfileWriteResult>
+  /** Increments after each confirmed change that can affect the directory. */
+  version: number
+  /** 'device' for the prototype's demo profile, 'account' for the live one. */
+  storage: 'device' | 'account'
+  /** Prototype only: restores the original demo profile. */
+  reset?: () => void
 }
 export const ProfileContext = createContext<ProfileValue | null>(null)
 export const useOwnProfile = () => useRequired(ProfileContext, 'Profile')
@@ -107,3 +138,36 @@ export interface ContentStatusValue {
 }
 export const ContentStatusContext = createContext<ContentStatusValue | null>(null)
 export const useContentStatus = () => useRequired(ContentStatusContext, 'ContentStatus')
+
+/**
+ * - guest: not signed in.
+ * - checking: access or the first directory load is in progress.
+ * - ineligible: signed in without a verified registration.
+ * - revoked: directory access ended during this session.
+ * - ready: profiles loaded for an eligible viewer.
+ * - error: loading failed, or access could not be confirmed (never shown as empty).
+ */
+export type DirectoryStatus = 'guest' | 'checking' | 'ineligible' | 'revoked' | 'ready' | 'error'
+
+export type DirectoryLookup =
+  | { status: 'ok'; profile: AttendeeProfile }
+  | { status: 'unavailable' }
+  | { status: 'denied' }
+  | { status: 'error' }
+
+export interface DirectoryValue {
+  status: DirectoryStatus
+  /** Empty unless status is ready. */
+  profiles: AttendeeProfile[]
+  /** The last refresh failed; recent results are shown for a limited time. */
+  stale: boolean
+  refreshing: boolean
+  lastUpdated: Date | null
+  refresh: () => void
+  /** Called by directory pages while they are open: loads now and refreshes periodically. Returns the cleanup. */
+  watch: () => () => void
+  /** Revalidates one listing by its opaque directory id. */
+  lookup: (profileId: string) => Promise<DirectoryLookup>
+}
+export const DirectoryContext = createContext<DirectoryValue | null>(null)
+export const useDirectory = () => useRequired(DirectoryContext, 'Directory')
