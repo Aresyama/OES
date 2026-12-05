@@ -33,6 +33,7 @@ import {
 } from './agendaStorage'
 import {
   AgendaContext,
+  type AgendaValue,
   ClockContext,
   ConferenceDataContext,
   ContentStatusContext,
@@ -189,25 +190,41 @@ function AgendaAndAccountProvider({ conference, index, children }: { conference:
       if (sessionIds?.has(session.id)) {
         removeAgendaEntry(conferenceId, user.id, session.id)
         announce(`Removed ${session.title} from My Agenda.`)
-      } else {
+      } else if (session.scheduleStatus !== 'canceled') {
         add(user.id)
       }
     },
     [user, sessionIds, sessions, conferenceId, announce, requestSignIn],
   )
 
-  const agendaValue = useMemo(
+  const unavailableIds = useMemo(
+    () => (user ? (entries ?? []).map((e) => e.sessionId).filter((id) => !index.sessionsById.has(id)) : []),
+    [entries, index, user],
+  )
+
+  const agendaValue = useMemo<AgendaValue>(
     () => ({
+      status: user ? 'ready' : 'guest',
       sessionIds,
       sessions,
+      unavailableIds,
       conflicts,
       isSaved: (id: string) => Boolean(sessionIds?.has(id)),
+      isPending: () => false,
       toggle,
+      remove: (id: string) => {
+        if (user) removeAgendaEntry(conferenceId, user.id, id)
+      },
       clear: () => {
         if (user) saveAgendaEntries(conferenceId, user.id, [])
       },
+      refresh: () => {},
+      failure: null,
+      stale: false,
+      lastUpdated: null,
+      storage: 'device',
     }),
-    [sessionIds, sessions, conflicts, toggle, user, conferenceId],
+    [sessionIds, sessions, unavailableIds, conflicts, toggle, user, conferenceId],
   )
 
   const promptValue = useMemo(() => ({ requestSignIn, openAccount: () => setAccountOpen(true) }), [requestSignIn])

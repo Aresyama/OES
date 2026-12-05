@@ -6,7 +6,7 @@ import type { Session } from '../../data/types'
 import { formatTimeRange } from '../../lib/time'
 import { useAgenda, useConferenceData } from '../../state/contexts'
 import { Badge } from '../ui/Badge'
-import { personalFeaturesConnected } from '../../config/features'
+import { agendaConnected } from '../../config/features'
 import { cn } from '../../lib/cn'
 import { AgendaToggle } from './AgendaToggle'
 import { ScheduleStatusBadge } from './ScheduleStatusBadge'
@@ -34,16 +34,17 @@ export function SessionCard({
   showAgendaToggle = true,
 }: SessionCardProps) {
   const index = useConferenceData()
-  const { isSaved, conflicts } = useAgenda()
+  const { isSaved, isPending, conflicts } = useAgenda()
   const Heading = headingLevel === 3 ? 'h3' : 'h4'
   const track = session.trackId ? index.tracksById.get(session.trackId) : null
   const location = sessionLocationLabel(index, session)
   const speakers = index.speakersBySession.get(session.id) ?? []
   const saved = isSaved(session.id)
+  const confirmed = saved && !isPending(session.id)
   const overlapping = saved ? (conflicts.get(session.id) ?? []) : []
   const canceled = isCanceled(session)
   // Canceled sessions cannot be newly saved; a saved one can still be removed.
-  const toggleVisible = personalFeaturesConnected && showAgendaToggle && (!canceled || saved)
+  const toggleVisible = agendaConnected && showAgendaToggle && (!canceled || saved)
 
   return (
     <article
@@ -92,7 +93,7 @@ export function SessionCard({
       {(saved || toggleVisible) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="flex flex-col gap-1">
-            {saved && (
+            {confirmed && (
               <span className="flex items-center gap-1.5 text-label text-success">
                 <BookmarkCheck aria-hidden="true" size={16} /> In My Agenda
               </span>

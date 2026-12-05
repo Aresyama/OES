@@ -68,3 +68,9 @@
 | 64 | 2026-12-05 | Canceled sessions stay listed, are never recommended, exported or counted as overlaps; saved canceled sessions can still be removed (prototype) | Spec 7 and 13; prepares Phase 007. |
 | 65 | 2026-12-05 | Featured speakers derived from `speakers.featured` plus speakers of featured, non-canceled sessions | Replaces the prototype "keynote" name check so any conference's labels work. |
 | 66 | 2026-12-05 | Directions links built only from published coordinates or street address; map links only from a validated `map_url` | Spec 9: no invented locations. |
+| 67 | 2026-12-05 | Canceled-session rule enforced in the agenda insert policy with `alter policy` (no drop), keeping existing entries | Spec 7: database enforcement, not only disabled controls. |
+| 68 | 2026-12-05 | Live agenda as a hook behind the existing `AgendaContext`; optimistic per-entry writes with server reconciliation; no new state library | Spec 4 and 6. |
+| 69 | 2026-12-05 | Agenda refresh piggybacks on the public-content refresh (plus visibility, reconnect, manual), no separate timer | Spec 11: avoid unnecessary polling. |
+| 70 | 2026-12-05 | Signed-in users without eligibility get a "restricted" agenda (review and remove only) | Spec 5: owner cleanup without new entries. |
+| 71 | 2026-12-05 | Pending pre-sign-in save held in memory and completed only after verification, re-checking availability | Spec 5. |
+| 72 | 2026-12-05 | Feature gates split: `agendaConnected` (both modes), `directoryAndProfileConnected` (prototype until Phase 008) | Spec 14. |

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useConferenceAccess } from '../access/conferenceAccessContext'
 import { accessCopy, accessStatusLabel } from './authCopy'
@@ -9,7 +9,8 @@ import { Dialog } from '../components/ui/Dialog'
 import { LoadingState } from '../components/ui/States'
 import { conferencePath } from '../conference/paths'
 import type { ConferenceConfig } from '../conference/types'
-import { AgendaContext, SignInPromptContext, useAnnounce } from '../state/contexts'
+import { LiveAgendaProvider } from '../agenda/LiveAgendaProvider'
+import { SignInPromptContext, useAnnounce } from '../state/contexts'
 import { useRequiredLiveAuth } from './LiveAuthContext'
 import { useSignInFlow } from './SignInFlow'
 
@@ -34,19 +35,14 @@ function RegistrationInfoLink({ conference, onNavigate }: { conference: Conferen
 
 type Mode = 'closed' | 'sign-in' | 'result' | 'account'
 
-const emptyAgenda = {
-  sessionIds: null,
-  sessions: [],
-  conflicts: new Map(),
-  isSaved: () => false,
-  toggle: () => {},
-  clear: () => {},
-}
+type PendingAction = (userId: string) => string | void
 
 /**
  * Live-mode replacement for the prototype's demo sign-in and account dialogs.
- * Provides the same SignInPrompt context so existing pages keep working.
- * Personal agendas are not connected yet, so the agenda context is empty.
+ * Provides the same SignInPrompt context so existing pages keep working. An
+ * action requested before sign-in (such as saving a session) is kept in memory
+ * and runs only once the account is verified as an eligible attendee of this
+ * conference; it is dropped if the dialog is dismissed or access is refused.
  */
 export function LiveAccountProvider({ conference, children }: { conference: ConferenceConfig; children: ReactNode }) {
   const auth = useRequiredLiveAuth()
@@ -54,7 +50,12 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
   const announce = useAnnounce()
   const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('closed')
-  const close = useCallback(() => setMode('closed'), [])
+  const [actionNote, setActionNote] = useState<string | null>(null)
+  const pendingAction = useRef<PendingAction | null>(null)
+  const close = useCallback(() => {
+    pendingAction.current = null
+    setMode('closed')
+  }, [])
 
   const flow = useSignInFlow({
     onAuthenticated: () => {
@@ -70,9 +71,30 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
   }, [auth.status, resetFlow])
 
   const promptValue = useMemo(
-    () => ({ requestSignIn: () => openSignIn(), openAccount: () => setMode('account') }),
+    () => ({
+      requestSignIn: (options?: { onSignedIn?: PendingAction }) => {
+        pendingAction.current = options?.onSignedIn ?? null
+        setActionNote(null)
+        openSignIn()
+      },
+      openAccount: () => setMode('account'),
+    }),
     [openSignIn],
   )
+
+  // Complete or drop the pending action once conference access is known.
+  const accessState = access?.access ?? 'guest'
+  const userId = auth.status === 'signed-in' ? (auth.user?.id ?? null) : null
+  useEffect(() => {
+    const action = pendingAction.current
+    if (!action || !userId || accessState === 'guest' || accessState === 'checking') return
+    pendingAction.current = null
+    if (accessState !== 'eligible') return
+    void Promise.resolve().then(() => {
+      const note = action(userId)
+      if (note) setActionNote(note)
+    })
+  }, [accessState, userId])
 
   const signOut = async () => {
     await auth.signOut()
@@ -97,6 +119,7 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
       dialog = {
         title: accessCopy.verifiedTitle,
         description: accessCopy.verifiedText,
+        body: actionNote ? <Alert tone="info">{actionNote}</Alert> : undefined,
         footer: <Button onClick={close}>{accessCopy.continueBrowsing}</Button>,
       }
     } else if (state === 'unavailable') {
@@ -205,7 +228,7 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
 
   return (
     <SignInPromptContext.Provider value={promptValue}>
-      <AgendaContext.Provider value={emptyAgenda}>{children}</AgendaContext.Provider>
+      <LiveAgendaProvider conferenceId={conference.id}>{children}</LiveAgendaProvider>
       <Dialog open={dialog !== null} onClose={close} title={dialog?.title ?? ''} description={dialog?.description} footer={dialog?.footer}>
         {dialog?.body}
       </Dialog>

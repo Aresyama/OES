@@ -39,7 +39,7 @@ Being an admin does not make someone an attendee, and grants no access to attend
 - **User profiles:** owner only; only names are updatable.
 - **Attendee profiles:** owner reads and deletes always (cleanup after revocation); create and update require current eligibility; ownership and consent columns are not client-writable. Revoked owners can still turn off directory listing and email sharing through `public.withdraw_directory_consent(conference_id)`.
 - **Directory:** select only, for eligible viewers in the same conference, and only rows whose listed attendee is still eligible. `user_id` is not a readable column.
-- **Agendas:** owner reads and deletes; insert requires eligibility and a published session of the same conference; no updates; admins have no access.
+- **Agendas:** owner reads and deletes (also after revocation, for cleanup); insert requires current eligibility and a published, non-canceled session of the same conference (Phase 007 migration `20261205183304`); no updates; admins have no access, and an admin assignment or MFA never grants attendee eligibility.
 - **Audit log:** conference admins (aal2) read their conference's entries; no client writes.
 - `resources.storage_path` is excluded from client column grants.
 
@@ -79,6 +79,7 @@ pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`)
 | `05_admin.sql` | 35 |
 | `06_integrity.sql` | 26 |
 | `07_membership_verification.sql` (Phase 005) | 45 |
+| `08_agenda_status.sql` (Phase 007) | 9 |
 
 How to run:
 - **Without Docker** (current setup): `node scripts/bundle-db-tests.mjs supabase/tests/01_public_content.sql` produces a single script that collects every TAP line into one result set; paste it into the development project's SQL editor (or Supabase MCP `execute_sql`). It always rolls back. Requires the development seed.

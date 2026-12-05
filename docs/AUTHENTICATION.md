@@ -25,7 +25,8 @@ The build-time **app mode** (`VITE_APP_MODE`, `src/config/appMode.ts`) is the on
 |---|---|---|
 | Content | Fictional local data | Supabase (RLS) |
 | Sign-in | Simulated demo account | Supabase Auth email code |
-| Personal agenda, directory, profile | Local browser storage | Not connected yet ("Not available yet"); Phases 007 and 008 |
+| Personal agenda | Local browser storage (demo account) | `agenda_entries` in Supabase, owner-only RLS, additions require eligibility (Phase 007) |
+| Directory, profile | Local browser storage | Not connected yet ("Not available yet"); Phase 008 |
 | Default | `npm run dev`, tests | Every build |
 | Missing Supabase config | n/a | "This site is not available right now" (never falls back to sample data) |
 
@@ -120,7 +121,7 @@ Development values (owner-reported, 2026-12-05): 25 emails/hour, 30 verification
 - Session lifetime, inactivity timeouts and admin step-up rules are reviewed before production (some require a paid Supabase plan).
 
 ## Known limitations
-- Personal agenda, directory and profile are not connected in live mode (Phases 007 and 008); live mode says so instead of showing simulated data.
+- The directory and profile are not connected in live mode (Phase 008); live mode says so instead of showing simulated data.
 - Bundle size grew with supabase-js (about 200 KB gzipped total); code splitting is a later performance task.
 - The inert demo-account name string remains in live bundles (no functionality).
 - No CAPTCHA yet; no administrator recovery; no self-service email change.

@@ -1,5 +1,5 @@
-import { BookmarkCheck, BookmarkPlus } from 'lucide-react'
-import { personalFeaturesConnected } from '../../config/features'
+import { BookmarkCheck, BookmarkPlus, CircleAlert, LoaderCircle } from 'lucide-react'
+import { agendaConnected } from '../../config/features'
 import type { Session } from '../../data/types'
 import { useAgenda } from '../../state/contexts'
 import { Button } from '../ui/Button'
@@ -12,24 +12,46 @@ interface AgendaToggleProps {
 
 /** Add/remove control. Reads shared agenda state, so every instance stays in sync. */
 export function AgendaToggle(props: AgendaToggleProps) {
-  // Live mode: personal agendas are connected in a later phase; show no control.
-  if (!personalFeaturesConnected) return null
+  if (!agendaConnected) return null
   return <AgendaToggleControl {...props} />
 }
 
 function AgendaToggleControl({ session, size = 'sm', fullWidth }: AgendaToggleProps) {
-  const { isSaved, toggle } = useAgenda()
+  const { isSaved, isPending, toggle, failure } = useAgenda()
   const saved = isSaved(session.id)
+  const pending = isPending(session.id)
+  const label = pending ? (saved ? 'Saving…' : 'Removing…') : saved ? 'Remove from My Agenda' : 'Add to My Agenda'
+  const error = failure?.sessionId === session.id ? failure.message : null
   return (
-    <Button
-      variant={saved ? 'secondary' : 'primary'}
-      size={size}
-      fullWidth={fullWidth}
-      icon={saved ? <BookmarkCheck aria-hidden="true" size={18} /> : <BookmarkPlus aria-hidden="true" size={18} />}
-      onClick={() => toggle(session)}
-    >
-      {saved ? 'Remove from My Agenda' : 'Add to My Agenda'}
-      <span className="sr-only">: {session.title}</span>
-    </Button>
+    <div className="flex flex-col items-start gap-1.5">
+      <Button
+        variant={saved ? 'secondary' : 'primary'}
+        size={size}
+        fullWidth={fullWidth}
+        aria-busy={pending || undefined}
+        aria-disabled={pending || undefined}
+        icon={
+          pending ? (
+            <LoaderCircle aria-hidden="true" size={18} className="animate-spin motion-reduce:animate-none" />
+          ) : saved ? (
+            <BookmarkCheck aria-hidden="true" size={18} />
+          ) : (
+            <BookmarkPlus aria-hidden="true" size={18} />
+          )
+        }
+        onClick={() => {
+          if (!pending) toggle(session)
+        }}
+      >
+        {label}
+        <span className="sr-only">: {session.title}</span>
+      </Button>
+      {error && (
+        <p className="flex items-start gap-1.5 text-label text-error">
+          <CircleAlert aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
+    </div>
   )
 }

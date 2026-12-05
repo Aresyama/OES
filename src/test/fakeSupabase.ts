@@ -13,6 +13,21 @@ export interface FakeOptions {
   tableErrors?: Record<string, boolean>
   rpcResult?: string
   factors?: Array<{ id: string; factor_type: string; status: string }>
+  /**
+   * Handles inserts and deletes. The default applies them to `tables`
+   * (duplicate primary keys fail with 23505). Return a promise to control
+   * timing, or reject it to simulate a network failure.
+   */
+  /** Optional control over select timing: return a promise to delay or replace a table's result. */
+  read?: (table: string, result: () => { data: unknown[] | null; error: unknown }) => Promise<unknown> | undefined
+  write?: (request: WriteRequest) => Promise<{ error: { code: string; message: string } | null }> | undefined
+}
+
+export interface WriteRequest {
+  table: string
+  op: 'insert' | 'delete'
+  row?: Record<string, unknown>
+  filters: Record<string, unknown>
 }
 
 export interface FakeSession {
@@ -30,8 +45,25 @@ export function createFakeClient(options: FakeOptions = {}) {
   let session = options.session ?? null
   let aal = options.aal ?? 'aal1'
   const listeners: Listener[] = []
-  const tables = options.tables ?? {}
+  // Copied so writes never leak into shared fixtures; tests reach the copy through `tables`.
+  const tables: Record<string, unknown[]> = Object.fromEntries(
+    Object.entries(options.tables ?? {}).map(([name, rows]) => [name, rows.map((row) => ({ ...(row as object) }))]),
+  )
   const emit = (event: string) => listeners.forEach((l) => l(event, session))
+
+  const applyWrite = (request: WriteRequest): { data: null; error: { code: string; message: string } | null } => {
+    const rows = (tables[request.table] ??= []) as Array<Record<string, unknown>>
+    if (request.op === 'insert' && request.row) {
+      const row = request.row
+      if (rows.some((r) => Object.keys(row).every((k) => r[k] === row[k]))) {
+        return { data: null, error: { code: '23505', message: 'duplicate key' } }
+      }
+      rows.push({ ...row, added_at: new Date().toISOString() })
+    } else {
+      tables[request.table] = rows.filter((r) => !Object.entries(request.filters).every(([k, v]) => r[k] === v))
+    }
+    return { data: null, error: null }
+  }
 
   const builder = (table: string) => {
     // Filters behave like PostgREST for the columns the rows carry, so tests can
@@ -43,8 +75,18 @@ export function createFakeClient(options: FakeOptions = {}) {
         ? { data: null, error: { message: 'failed' } }
         : { data: ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row))), error: null }
     const b: Record<string, unknown> = {}
+    let write: WriteRequest | null = null
     for (const m of ['select', 'order', 'upsert']) b[m] = vi.fn(() => b)
+    b.insert = vi.fn((row: Record<string, unknown>) => {
+      write = { table, op: 'insert', row, filters: {} }
+      return b
+    })
+    b.delete = vi.fn(() => {
+      write = { table, op: 'delete', filters: {} }
+      return b
+    })
     b.eq = vi.fn((col: string, value: unknown) => {
+      if (write) write.filters[col] = value
       filters.push((row) => !has(row, col) || row[col] === value)
       return b
     })
@@ -70,8 +112,14 @@ export function createFakeClient(options: FakeOptions = {}) {
       return r.error ? r : { data: (r.data as unknown[])[0] ?? null, error: null }
     })
     // Like supabase-js, nothing "executes" until the builder is awaited or then() is called.
-    b.then = vi.fn((resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
-      Promise.resolve(result()).then(resolve, reject))
+    b.then = vi.fn((resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) => {
+      if (write) {
+        const request = write
+        const custom = options.write?.(request)
+        return (custom ?? Promise.resolve(applyWrite(request))).then(resolve, reject)
+      }
+      return (options.read?.(table, result) ?? Promise.resolve(result())).then(resolve, reject)
+    })
     return b
   }
 
@@ -119,6 +167,7 @@ export function createFakeClient(options: FakeOptions = {}) {
   return {
     client: client as unknown as TypedSupabaseClient,
     raw: client,
+    tables,
     /** Simulates a session change from another tab or a token refresh. */
     setSession(next: FakeSession | null, event = next ? 'SIGNED_IN' : 'SIGNED_OUT') {
       session = next

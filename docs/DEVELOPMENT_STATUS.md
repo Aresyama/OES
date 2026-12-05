@@ -1,6 +1,13 @@
 # Development Status
 
-**Current phase:** 006, live conference schedule and public content: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner review on the hosted site and the Phase 007 specification.
+**Current phase:** 007, live personal agenda: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner acceptance tests (two devices) and the Phase 008 specification.
+
+## Phase 007 (2026-12-05)
+- Live My Agenda backed by `agenda_entries`: add/remove with optimistic updates and rollback, pending states, cross-device refresh, owner cleanup after revocation, unavailable-entry handling, conflicts, export, Home next session.
+- Guest save requests complete after sign-in and membership verification, with re-checks.
+- Migration `20261205183304_agenda_excludes_canceled_sessions` (development only): canceled sessions cannot be newly saved through the Data API.
+- Database tests: suites 01 to 04, 06, 07 and the new 08 pass on the development project (suite 05 could not be run through the tool this time; it does not touch agendas). Advisors: no new findings.
+- `npm run check`: 17 files, 266 tests. Browser checks (Playwright + axe, mobile and desktop): 0 violations, no horizontal scrolling. Details: COMPLETION_REPORT_PHASE_007.md.
 
 ## Phase 006 (2026-12-05)
 - Live data source shows published content only (also for administrators), with configurable session types and tracks, schedule status (scheduled, rescheduled, canceled), venue location details and safe external links.
@@ -72,4 +79,4 @@ None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a l
 - Production hosting under app.meetcairn.app and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 007: live personal agenda (`agenda_entries` behind `AgendaContext`), after owner review of Phase 006.
+Phase 008: attendee profiles and directory, after the owner's Phase 007 acceptance tests.

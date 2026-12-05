@@ -25,8 +25,10 @@ import {
 } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { timeZoneName } from '../../lib/time'
-import { personalFeaturesConnected } from '../../config/features'
-import { useAgenda, useClock, useConferenceData, useDemoAuth, useSignInPrompt } from '../../state/contexts'
+import { agendaConnected } from '../../config/features'
+import { useLiveAuth } from '../../auth/LiveAuthContext'
+import { LoadingState } from '../../components/ui/States'
+import { useAgenda, useClock, useConferenceData, useSignInPrompt } from '../../state/contexts'
 import { dayLabel, sampleDateRange } from '../../data/dayFormat'
 import { Link } from 'react-router'
 
@@ -65,7 +67,7 @@ export function HomePage() {
   const conference = useConference()
   const index = useConferenceData()
   const { now } = useClock()
-  const { user } = useDemoAuth()
+  const live = useLiveAuth() !== null
   const agenda = useAgenda()
   const { requestSignIn } = useSignInPrompt()
   useDocumentTitle(conference.name)
@@ -133,38 +135,51 @@ export function HomePage() {
         </div>
         {urgentBlock}
 
-        {personalFeaturesConnected && (
-        <Section id="home-next" title="Next on your agenda">
-          {!user ? (
-            <Card className="flex flex-col gap-3">
-              <p className="text-body">Sign in to see the next session on your personal agenda.</p>
-              <div>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    requestSignIn({
-                      title: 'Sign in to create your personal agenda.',
-                      description: 'In this prototype you can continue with a simulated demo sign-in.',
-                    })
-                  }
-                >
-                  Demo sign-in
-                </Button>
-              </div>
-            </Card>
-          ) : nextAgenda ? (
-            <SessionCard session={nextAgenda} conferenceSlug={slug} timeZone={tz} headingLevel={3} />
-          ) : (
-            <Card className="flex flex-col gap-3">
-              <p className="text-body">No upcoming sessions in your agenda.</p>
-              <div>
-                <ButtonLink variant="secondary" to={conferencePath(slug, 'schedule')}>
-                  {pageCopy.home.scheduleAction}
-                </ButtonLink>
-              </div>
-            </Card>
-          )}
-        </Section>
+        {agendaConnected && agenda.status !== 'restricted' && (
+          <Section id="home-next" title="Next on your agenda">
+            {agenda.status === 'guest' ? (
+              <Card className="flex flex-col gap-3">
+                <p className="text-body">Sign in to see the next session on your personal agenda.</p>
+                <div>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      requestSignIn({
+                        title: 'Sign in to create your personal agenda.',
+                        description: live
+                          ? 'Sign in with the email address you used to register.'
+                          : 'In this prototype you can continue with a simulated demo sign-in.',
+                      })
+                    }
+                  >
+                    {live ? 'Sign in' : 'Demo sign-in'}
+                  </Button>
+                </div>
+              </Card>
+            ) : agenda.status === 'checking' ? (
+              <LoadingState label="Loading your agenda" />
+            ) : agenda.status === 'error' ? (
+              <Card className="flex flex-col gap-3">
+                <p className="text-body">We couldn't load your agenda.</p>
+                <div>
+                  <Button variant="secondary" onClick={agenda.refresh}>
+                    Try again
+                  </Button>
+                </div>
+              </Card>
+            ) : nextAgenda ? (
+              <SessionCard session={nextAgenda} conferenceSlug={slug} timeZone={tz} headingLevel={3} />
+            ) : (
+              <Card className="flex flex-col gap-3">
+                <p className="text-body">No upcoming sessions in your agenda.</p>
+                <div>
+                  <ButtonLink variant="secondary" to={conferencePath(slug, 'schedule')}>
+                    {pageCopy.home.scheduleAction}
+                  </ButtonLink>
+                </div>
+              </Card>
+            )}
+          </Section>
         )}
 
         <Section
@@ -247,7 +262,7 @@ export function HomePage() {
               <li>
                 <ListLinkRow to={conferencePath(slug, 'schedule')} label="Conference schedule" icon={CalendarDays} />
               </li>
-              {personalFeaturesConnected && (
+              {agendaConnected && (
                 <li>
                   <ListLinkRow to={conferencePath(slug, 'myAgenda')} label="My Agenda" icon={Bookmark} />
                 </li>
@@ -283,7 +298,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {personalFeaturesConnected && content.sessions.length > 0 && (
+      {agendaConnected && content.sessions.length > 0 && (
         <Card as="section" aria-labelledby="home-agenda-invite" className="flex flex-col gap-3">
           <h2 id="home-agenda-invite" className="flex items-center gap-2 text-section-heading">
             <Bookmark aria-hidden="true" size={20} className="text-brand-secondary" /> Build your personal agenda
@@ -292,8 +307,8 @@ export function HomePage() {
             Save the sessions you want to attend, see overlaps at a glance and export them to your calendar.
           </p>
           <div>
-            <ButtonLink variant="secondary" to={conferencePath(slug, user ? 'myAgenda' : 'schedule')}>
-              {user ? 'Open My Agenda' : 'Start with the schedule'}
+            <ButtonLink variant="secondary" to={conferencePath(slug, agenda.status === 'ready' ? 'myAgenda' : 'schedule')}>
+              {agenda.status === 'ready' ? 'Open My Agenda' : 'Start with the schedule'}
             </ButtonLink>
           </div>
         </Card>

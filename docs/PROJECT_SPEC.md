@@ -47,7 +47,7 @@ Details: docs/AUTHENTICATION.md.
 - Supabase email one-time-code sign-in (6 digits, no passwords), session persistence, sign-out, account dialog.
 - Secure membership verification RPC matching the confirmed Auth email to the conference's registrants; eligibility ends immediately on revocation or email change; consent withdrawal after revocation.
 - `/admin`: sign-in, assignment check, authenticator-app (TOTP) MFA; administrator access requires aal2.
-- Minimal live public content (conference by slug, schedule data, speakers, venues, announcements, information); agenda, directory and profile are not connected yet in live mode (Phases 007 and 008).
+- Live public content (Phase 006) and live personal agenda (Phase 007: `agenda_entries`, cross-device, eligibility-gated additions, owner cleanup after revocation); directory and profile are not connected yet in live mode (Phase 008).
 
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.

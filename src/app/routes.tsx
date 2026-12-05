@@ -2,7 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { ConferenceLayout } from '../components/layout/ConferenceLayout'
 import { appConfig } from '../config/appConfig'
 import { appMode } from '../config/appMode'
-import { personalFeaturesConnected } from '../config/features'
+import { directoryAndProfileConnected } from '../config/features'
 import { conferencePath, type ConferenceSection } from '../conference/paths'
 import { AdminPage } from '../pages/admin/AdminPage'
 import { AdminPlaceholderPage } from '../pages/admin/AdminPlaceholderPage'
@@ -56,14 +56,14 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: 'schedule', element: <SchedulePage /> },
           { path: 'sessions/:sessionId', element: <SessionDetailPage /> },
-          { path: 'my-agenda', element: personalFeaturesConnected ? <MyAgendaPage /> : <FeatureUnavailablePage feature="agenda" /> },
-          { path: 'attendees', element: personalFeaturesConnected ? <AttendeesPage /> : <FeatureUnavailablePage feature="attendees" /> },
+          { path: 'my-agenda', element: <MyAgendaPage /> },
+          { path: 'attendees', element: directoryAndProfileConnected ? <AttendeesPage /> : <FeatureUnavailablePage feature="attendees" /> },
           {
             path: 'attendees/:attendeeId',
-            element: personalFeaturesConnected ? <AttendeeDetailPage /> : <FeatureUnavailablePage feature="attendees" />,
+            element: directoryAndProfileConnected ? <AttendeeDetailPage /> : <FeatureUnavailablePage feature="attendees" />,
           },
           { path: 'more', element: <MorePage /> },
-          { path: 'profile', element: personalFeaturesConnected ? <ProfilePage /> : <FeatureUnavailablePage feature="profile" /> },
+          { path: 'profile', element: directoryAndProfileConnected ? <ProfilePage /> : <FeatureUnavailablePage feature="profile" /> },
           { path: 'speakers', element: <SpeakersPage /> },
           { path: 'speakers/:speakerId', element: <SpeakerDetailPage /> },
           { path: 'venues', element: <VenuesPage /> },

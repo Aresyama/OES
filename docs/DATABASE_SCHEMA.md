@@ -68,7 +68,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 ## Privacy boundaries
 - Registrant emails and memberships are never readable by attendees.
 - Full `attendee_profiles` rows are readable only by their owner; other attendees see the `attendee_directory` projection, which omits account ids and includes `public_email` only with explicit consent.
-- Agendas are readable only by their owner (not by admins).
+- Agendas are readable only by their owner (not by admins). Canceled sessions cannot be newly saved; entries saved earlier remain until the owner removes them or the session is deleted (cascade).
 - Sign-in emails live only in `auth.users`.
 
 ## Migrations
@@ -83,6 +83,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 | `20261201233448_grant_validation_helpers.sql` | execute grants on CHECK validators (fix found by tests) |
 | `20261205012621_membership_verification.sql` | identity-bound eligibility (`private.user_is_eligible`), membership verification and consent withdrawal (Phase 005) |
 | `20261205013141_rpc_invoker_wrappers.sql` | privileged RPC bodies moved to `private`; public `SECURITY INVOKER` wrappers |
+| `20261205183304_agenda_excludes_canceled_sessions.sql` | agenda insert policy also requires `schedule_status <> 'canceled'` (existing entries kept) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

@@ -174,7 +174,7 @@ describe('personal agenda', () => {
     const user = userEvent.setup()
     renderRoute(`${base}/sessions/s-d1-access`)
     await h1('Expanding Equitable Access to the Outdoors')
-    expect(screen.getByText(/Overlaps with Building Resilient Outdoor Economies in your agenda/)).toBeInTheDocument()
+    expect(screen.getByText(/Overlaps with: Building Resilient Outdoor Economies/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Add to My Agenda/ }))
     expect(
       screen.getByText(

@@ -117,8 +117,16 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 - **Announcements** are filtered against the clock on every render as well, so an expired announcement stops appearing even if refreshing fails.
 - **Venues** show published address, accessibility and parking notes, a map link (validated http(s) `map_url`) and a directions link built only from published coordinates or street address. `ExternalLink` and `safeHttpUrl` (`src/lib/url.ts`) open validated external addresses with `noopener noreferrer`.
 
+## Live personal agenda (Phase 007)
+- **Data:** `src/agenda/useLiveAgenda.ts` reads and writes `agenda_entries` for one conference and the signed-in user (generated types; owner-only RLS is the boundary, no elevated credentials). `LiveAgendaProvider` (mounted by `LiveAccountProvider`) exposes it through the existing `AgendaContext`; session details come from the published content by stable session id, so schedule changes show up in the agenda automatically. Nothing is written to browser storage, and prototype agendas are never copied.
+- **Status** (`AgendaValue.status`): `guest`, `checking` (access or agenda loading), `ready` (eligible), `restricted` (signed in without eligibility: saved entries can be reviewed and removed, nothing can be added), `error` (initial load failed; never shown as empty).
+- **Writes** are per entry and optimistic: a pending overlay (button shows "Saving…"/"Removing…", `aria-busy`, repeated clicks ignored) over the confirmed server set. Success confirms; failure drops the overlay (restoring the previous state), shows the specified message next to the control and in the live region, and reloads to reconcile (covers lost responses). A duplicate insert (`23505`) and a delete of a missing row count as success. A refused insert (`42501`) also re-checks conference access.
+- **Refresh:** on sign-in or conference change, on return to the tab after 60 s, on `online`, on the My Agenda Refresh button, and alongside each successful public-content refresh when the agenda is 55 s old (no separate polling). A load that began before a write finished is discarded and repeated; responses for a previous user or conference are ignored; on sign-out the agenda disappears immediately.
+- **Pending save before sign-in:** the save request is held in memory by `LiveAccountProvider` and runs only when access becomes `eligible`; it re-checks that the session is still published and not canceled (or explains why it was not added) and is dropped if the dialog is dismissed or access is refused.
+- **Availability:** canceled sessions stay in the agenda with a label and a Remove control but are excluded from conflicts, recommendations and export; saved entries whose session is no longer public appear as a generic "No longer available" item with Remove, never with draft details.
+- **Feature gates** (`src/config/features.ts`): `agendaConnected` (both modes) and `directoryAndProfileConnected` (prototype only until Phase 008).
+
 ## Integration boundary (next phases)
-- Phase 007: agenda in `agenda_entries` behind `AgendaContext` (replace `LiveAccountProvider`'s empty agenda).
 - Phase 008: `attendee_profiles` and `attendee_directory` behind `ProfileContext` and `listDirectory`; turn `personalFeaturesConnected` on per feature.
 - Pages and components consume hooks only and should not need rewriting.
 

@@ -7,7 +7,7 @@ import { useConference } from '../../conference/context'
 import { conferencePath, type ConferenceSection } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { personalFeaturesConnected } from '../../config/features'
+import { directoryAndProfileConnected } from '../../config/features'
 import { useDemoAuth } from '../../state/contexts'
 
 const conferenceEntries: ReadonlyArray<{ label: string; section: ConferenceSection; icon: typeof Mic }> = [
@@ -51,7 +51,7 @@ export function MorePage() {
                 label="My profile"
                 icon={UserRound}
                 description={
-                  !personalFeaturesConnected
+                  !directoryAndProfileConnected
                     ? 'Not available yet'
                     : user
                       ? `${user.displayName} (demo account)`
@@ -59,11 +59,11 @@ export function MorePage() {
                         ? 'Demo sign-in required'
                         : 'Sign-in not available yet'
                 }
-                trailing={personalFeaturesConnected && !user ? <Badge tone="neutral">Guest</Badge> : undefined}
+                trailing={directoryAndProfileConnected && !user ? <Badge tone="neutral">Guest</Badge> : undefined}
               />
             </li>
             <li>
-              <ListLinkRow to={conferencePath(slug, 'help')} label="Help" icon={CircleHelp} description={personalFeaturesConnected ? 'About this prototype' : 'Signing in and getting help'} />
+              <ListLinkRow to={conferencePath(slug, 'help')} label="Help" icon={CircleHelp} description={directoryAndProfileConnected ? 'About this prototype' : 'Signing in and getting help'} />
             </li>
           </ul>
         </Card>

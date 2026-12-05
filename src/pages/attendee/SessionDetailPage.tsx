@@ -2,7 +2,7 @@ import { Accessibility, CalendarDays, Clock, MapPin, Tag, TriangleAlert } from '
 import type { ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { AgendaToggle } from '../../components/conference/AgendaToggle'
-import { personalFeaturesConnected } from '../../config/features'
+import { agendaConnected } from '../../config/features'
 import { CalendarExport } from '../../components/conference/CalendarExport'
 import { ScheduleStatusBadge } from '../../components/conference/ScheduleStatusBadge'
 import { Alert } from '../../components/ui/Alert'
@@ -130,7 +130,7 @@ export function SessionDetailPage() {
             </MetaRow>
           )}
         </dl>
-        {personalFeaturesConnected && (
+        {agendaConnected && (
           <div className="flex flex-col gap-3 border-t border-border pt-4">
             {(!canceled || saved) && (
               <div>
@@ -141,7 +141,7 @@ export function SessionDetailPage() {
               <p className="flex items-start gap-2 text-label text-warning">
                 <TriangleAlert aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
                 <span>
-                  Overlaps with {wouldOverlap.map((w) => w.title).join(', ')} in your agenda. You can still add it.
+                  {pageCopy.myAgenda.conflictWarning} Overlaps with: {wouldOverlap.map((w) => w.title).join(', ')}.
                 </span>
               </p>
             )}

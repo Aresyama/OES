@@ -56,21 +56,24 @@ describe('live mode', () => {
     expect(await screen.findByText('Welcome to the live development conference.')).toBeInTheDocument()
     expect(screen.getByText('Development site · Fictional sample conference data')).toBeInTheDocument()
     expect(screen.queryByText(/Prototype preview/)).not.toBeInTheDocument()
-    expect(screen.queryByText(/Build your personal agenda/)).not.toBeInTheDocument()
+    expect(screen.getByText(/Build your personal agenda/)).toBeInTheDocument()
   })
 
-  it('shows live sessions without agenda controls', async () => {
+  it('shows live sessions with agenda controls', async () => {
     useFake()
     renderRoute('/c/oes2027/schedule?day=day-1')
     expect(await screen.findByText('The Future of the Outdoor Economy (live)')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Add to My Agenda/ })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Add to My Agenda/ }).length).toBeGreaterThan(0)
   })
 
-  it('shows personal features as not available yet instead of simulated data', async () => {
+  it('shows the directory and profile as not available yet instead of simulated data', async () => {
     useFake()
-    renderRoute('/c/oes2027/my-agenda')
+    const first = renderRoute('/c/oes2027/attendees')
     expect(await screen.findByText('Not available yet')).toBeInTheDocument()
-    expect(screen.getByText('Personal agendas will be available in a future update of this site.')).toBeInTheDocument()
+    expect(screen.getByText('The attendee directory will be available in a future update of this site.')).toBeInTheDocument()
+    first.unmount()
+    renderRoute('/c/oes2027/profile')
+    expect(await screen.findByText('Attendee profiles will be available in a future update of this site.')).toBeInTheDocument()
   })
 
   it('shows not found for an unknown or unpublished conference', async () => {
