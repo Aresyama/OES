@@ -47,7 +47,8 @@ select is_empty($$ select 1 from public.conferences where slug = 'draft-sample-2
   'admins cannot see unpublished conferences they do not manage');
 
 -- Registrants: admin-managed, per conference.
-select is((select count(*)::int from public.conference_registrants), 4, 'an admin reads registrants of their conference only');
+select isnt_empty($$ select 1 from public.conference_registrants where id = pg_temp.k('test-registrant:att') $$, 'an admin reads registrants of their conference');
+select is_empty($$ select 1 from public.conference_registrants where conference_id <> pg_temp.k('conf:oes2027') $$, 'an admin reads registrants of their conference only');
 select lives_ok(
   $$ insert into public.conference_registrants (conference_id, registration_email)
      values (pg_temp.k('conf:oes2027'), 'new.registrant@example.test') $$,
@@ -56,7 +57,8 @@ select throws_ok(
   $$ insert into public.conference_registrants (conference_id, registration_email)
      values (pg_temp.k('conf:isolation-test-2027'), 'cross.registrant@example.test') $$,
   '42501', null, 'an admin cannot add registrants to another conference');
-select is((select count(*)::int from public.conference_memberships), 4, 'an admin reads memberships of their conference');
+select isnt_empty($$ select 1 from public.conference_memberships where user_id = pg_temp.k('test-user:att') $$, 'an admin reads memberships of their conference');
+select is_empty($$ select 1 from public.conference_memberships where conference_id <> pg_temp.k('conf:oes2027') $$, 'an admin reads memberships of their conference only');
 
 -- Administrator assignments are not client-writable.
 select throws_ok(

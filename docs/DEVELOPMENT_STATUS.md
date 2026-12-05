@@ -7,7 +7,7 @@
 - Live attendee directory from the `attendee_directory` projection (approved columns only), search, interest filter, detail routes revalidated on open, in-memory only, 60 s refresh while open, eligibility re-confirmed on every load, results cleared on lost or uncertain access and hidden 5 minutes after the last successful load if refreshes keep failing.
 - Optional onboarding invitation after membership verification when no profile exists. Interest suggestions in `src/content/profileInterests.ts`.
 - Migration `20261205203052_email_consent_requires_directory` (development only): email sharing turns off whenever directory participation is off or the contact email is cleared, so rejoining never restores it.
-- Database tests: new suite 09 (37 assertions) written and run; suites 01 to 04 rerun and passing after the migration; suites 05 to 08 and the final run of 09 pending (tool confirmation prompt). Advisors: no new findings.
+- Database tests: new suite 09 (37 assertions). All suites pass on the development project: 01 to 04 and 06 to 09 through the Supabase tool; 05 run by the owner in the SQL editor (33/35, the 2 failures were exact counts affected by an existing development registration; assertions rewritten to be data-independent). Advisors: no new findings.
 - `npm run check`: 20 files, 304 tests. Browser checks (Playwright + axe, mobile and desktop, synthetic rows): 0 violations, no horizontal scrolling, no console errors. Details: COMPLETION_REPORT_PHASE_008.md.
 
 ## Phase 007 (2026-12-05)

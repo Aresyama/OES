@@ -74,9 +74,11 @@ Updated: prototype directory and profile tests (new copy, publish confirmation, 
 | 02 eligibility | 20/20 |
 | 03 agendas | 16/16 |
 | 04 privacy | 28/28 |
-| 05 admin | Not run: the tool asked for confirmation of the suite's rolled-back `delete` and the prompt timed out again |
-| 06 integrity, 07 membership, 08 agenda status | Pending: the tool must not be called again in the same session turn after the timeout; to run next |
-| **09 directory and profiles (new)** | 36/37 on the first run; the failing assertion expected an error where RLS returns no rows (registrant table), corrected to `is_empty` and verified separately; full rerun pending with 06 to 08 |
+| 05 admin | 33/35 (run by the owner in the SQL editor). The 2 failures were exact counts (registrants, memberships) that also counted the one existing development registration and membership; no cross-conference rows were visible. Rewritten to check access to own-conference fixtures and absence of other conferences' rows, so it no longer depends on development data (now 37 assertions) |
+| 06 integrity | 26/26 |
+| 07 membership | 45/45 |
+| 08 agenda status | 9/9 |
+| **09 directory and profiles (new)** | 37/37 |
 
 Advisors after the migration: security, the existing INFO (organizations, intentional) and the leaked-password WARN (passwordless sign-in, not applicable); performance, unused-index INFO only. No new findings.
 
@@ -97,7 +99,7 @@ On https://development.oes-dev.pages.dev with two separately signed-in eligible 
 9. Both: My Agenda still works throughout.
 
 ## 11. Deviations and unresolved issues
-- **Database suites 05 to 08 and the final 09 run** are pending (section 8). 05 has never run through this tool since Phase 007 because of its `delete` confirmation.
+- **Suite 05 cannot run through the Supabase tool:** its confirmation question for the rolled-back `delete` never reaches the owner. It runs in the SQL editor instead (choose "Run without RLS" for the temporary results table). The rewritten version has not been rerun yet.
 - **Names required for any saved profile**, not only for publishing: the existing database constraint requires them.
 - **Cross-device updates** appear on the next refresh (about 60 s, Refresh, return or reconnect), not instantly.
 - **"Not now"** is not remembered across sign-ins (nothing personal is stored in the browser); the invitation appears only right after sign-in.
@@ -107,7 +109,7 @@ On https://development.oes-dev.pages.dev with two separately signed-in eligible 
 
 ## 12. Recommendations for Phase 009
 - Decide whether to revoke client writes to `attendee_profiles.photo_url` until secure photo storage exists.
-- Approve a nondestructive variant of suite 05 (for example, replacing the top-level `delete` with a revocation that the tool does not flag) or run it from the SQL editor.
+- Approve a variant of suite 05 without a top-level `delete`, so it can run through the Supabase tool like the other suites.
 - Consider remembering the onboarding dismissal in the account (`user_profiles`) rather than the browser, if repeated invitations prove annoying.
 - Consider an in-app navigation guard for unsaved profile edits.
 
