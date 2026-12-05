@@ -85,8 +85,16 @@ Two sessions conflict when `startA < endB && startB < endA`. Adjacent sessions (
 ## Calendar export
 `lib/ics.ts` builds RFC 5545 files: UTC `DTSTART/DTEND`, `DTSTAMP`, UID `{sessionId}@{slug}.conferenceapp`, escaped text, 75-octet line folding, CRLF. Single session or whole agenda, downloaded as a Blob. The interface states that exports reflect the schedule at download time.
 
-## Prototype isolation
-`prototypeEnabled` (`import.meta.env.DEV || VITE_ENABLE_PROTOTYPE === 'true'`) gates sample data, demo sign-in and the banner. It is opt-in (Phase 004): on for `npm run dev` and tests, and for Cloudflare Pages builds of `development` (`vite.config.ts` sets the flag from `CF_PAGES_BRANCH`); every other build has it off, shows empty content and offers no sign-in. `vite.config.ts` defaults both flags to `'false'` so they are build-time constants, and `package.json` `sideEffects` lets the bundler drop the sample data entirely from builds without prototype mode. `prototypeToolsEnabled` (time simulator) additionally requires the dev server or `VITE_ENABLE_PROTOTYPE_TOOLS=true`. The demo identity is client-only and carries no database authorization.
+## App modes and prototype isolation
+`src/config/appMode.ts`: build-time `VITE_APP_MODE` (`prototype` or `live`); default prototype on the dev server and in tests, live in every build. `prototypeEnabled` derives from it; the sample datasets are additionally gated by a literal `import.meta.env` expression inside `prototypeConfig.ts` so the bundler drops them from live builds (cross-module constants are not folded; `package.json` `sideEffects` allows the removal; verified on the built bundle). `prototypeToolsEnabled` (time simulator) additionally requires the dev server or `VITE_ENABLE_PROTOTYPE_TOOLS=true`. `personalFeaturesConnected` (`src/config/features.ts`) is true only in prototype mode: live mode hides agenda controls and shows "Not available yet" for My Agenda, Attendees and My Profile. Live mode without valid Supabase configuration renders `ConfigurationErrorPage` and nothing else. The demo identity is client-only and carries no database authorization. Details: [AUTHENTICATION.md](AUTHENTICATION.md).
+
+## Live mode (Phase 005)
+- `AppProviders` mounts `LiveAuthProvider` (Supabase Auth) in live mode; `DemoAuthProvider` stays mounted but disabled.
+- `ConferenceLayout` resolves the conference with `useConferenceBySlug`: the mock config in prototype mode, `conferences` by slug (RLS) in live mode, with loading, not-found and retry states.
+- `ConferenceProviders` picks the data source (`prototypeDataSource` or `createSupabaseDataSource`, cached per client) and, in live mode, wraps pages in `ConferenceAccessProvider` (membership RPC and own admin assignment) and `LiveAccountProvider` (sign-in, verification-result and account dialogs through the existing `SignInPromptContext`).
+- `src/data/liveMappers.ts` maps generated row types to the domain models explicitly; components never receive database rows. Failures surface as errors and never fall back to local content.
+- `/admin` renders `AdminPage` (sign-in, assignment check, TOTP MFA) in live mode and the inert placeholder in prototype mode.
+- The CSP `connect-src` allows only the development Supabase origin.
 
 ## Responsive shell
 - Bottom navigation switches to a single "Menu: {current}" button opening a dialog with all five destinations when the viewport is narrower than 19em (relative to the user's default text size, e.g. 150 to 200% text on phones). Labels are never truncated and text is never reduced.
@@ -97,13 +105,12 @@ Two sessions conflict when `startA < endB && startB < endA`. Adjacent sessions (
 Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MODEL.md](SECURITY_MODEL.md). The database exists in the development project only; the frontend does not query it yet.
 
 - `src/types/database.generated.ts`: generated row/insert/update types (snake_case, DB shape). `src/lib/supabase.ts` returns a `SupabaseClient<Database>`.
-- Frontend domain models in `src/data/types.ts` (camelCase, string ids such as `mock-oes2027`) stay unchanged. Database rows must never be passed to components directly.
+- Frontend domain models in `src/data/types.ts` (camelCase) stay unchanged; prototype ids look like `mock-oes2027`, live ids are database UUIDs. Database rows must never be passed to components directly.
 
-## Supabase integration boundary (next phases)
-- Add a `supabaseDataSource` implementing `ConferenceDataSource` with explicit mapping functions (`sessions` row → `Session`, `start_at` → ISO string, `type_id` → session type, `attendee_directory` row → `AttendeeProfile`, and so on) in `src/data/`, unit-tested against the generated types.
-- Resolve conferences by slug (`conferences.slug`), not by the mock config ids.
-- Replace `DemoAuthProvider` with Supabase Auth (email code), membership verification by trusted server-side code, and agenda/profile storage in `agenda_entries` / `attendee_profiles`. The directory reads `attendee_directory`.
-- Select the data source at startup: prototype mode → `prototypeDataSource`; otherwise Supabase, and fail safely with a clear error when its public configuration is missing (never fall back to sample data).
+## Integration boundary (next phases)
+- Phase 006: complete the schedule (conference-specific session types and labels, schedule status display, track and room details) on top of `createSupabaseDataSource`.
+- Phase 007: agenda in `agenda_entries` behind `AgendaContext` (replace `LiveAccountProvider`'s empty agenda).
+- Phase 008: `attendee_profiles` and `attendee_directory` behind `ProfileContext` and `listDirectory`; turn `personalFeaturesConnected` on per feature.
 - Pages and components consume hooks only and should not need rewriting.
 
 ## Testing

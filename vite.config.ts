@@ -2,24 +2,35 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-// Cloudflare Pages sets CF_PAGES_BRANCH during builds. On the hosted
-// development branch, enable prototype mode and its preview-time control.
-// Every other build (including any future production build) has prototype
-// mode OFF unless explicitly configured.
-if (process.env.CF_PAGES_BRANCH === 'development') {
-  process.env.VITE_ENABLE_PROTOTYPE ??= 'true'
-  process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'true'
-}
-// Explicit defaults make the flags build-time constants, so builds without
-// prototype mode drop the sample data entirely (dead-code elimination).
-process.env.VITE_ENABLE_PROTOTYPE ??= 'false'
-process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'false'
+// Build-time mode flags (see src/config/appMode.ts).
+//
+// Cloudflare Pages sets CF_PAGES_BRANCH during builds. The hosted `development`
+// branch labels its data as fictional, and takes its mode from the
+// VITE_APP_MODE environment variable configured in Cloudflare (prototype when
+// unset there, so the hosted prototype keeps working until live configuration
+// exists).
+//
+// Every other build defaults to live mode, which fails safe without
+// configuration and never contains fictional content. The dev server and
+// tests keep prototype mode unless VITE_APP_MODE is set. Explicit defaults
+// make the flags build-time constants, so builds without prototype mode drop
+// the sample data entirely (dead-code elimination).
+export default defineConfig(({ command }) => {
+  if (process.env.CF_PAGES_BRANCH === 'development') {
+    process.env.VITE_APP_MODE ??= 'prototype'
+    process.env.VITE_SAMPLE_DATA_NOTICE ??= 'true'
+    if (process.env.VITE_APP_MODE === 'prototype') process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'true'
+  }
+  if (command === 'build') process.env.VITE_APP_MODE ??= 'live'
+  process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'false'
+  process.env.VITE_SAMPLE_DATA_NOTICE ??= 'false'
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  test: {
-    environment: 'jsdom',
-    setupFiles: ['./src/test/setup.ts'],
-    css: false,
-  },
+  return {
+    plugins: [react(), tailwindcss()],
+    test: {
+      environment: 'jsdom',
+      setupFiles: ['./src/test/setup.ts'],
+      css: false,
+    },
+  }
 })

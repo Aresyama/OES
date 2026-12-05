@@ -1,3 +1,6 @@
+import { prototypeEnabled } from '../../prototype/prototypeConfig'
+import { sampleDataNotice } from '../../config/appMode'
+import { appConfig } from '../../config/appConfig'
 import { Building2, Handshake, Info, Megaphone } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { AnnouncementCard } from '../../components/conference/AnnouncementCard'
@@ -262,25 +265,54 @@ export function HelpPage() {
     <div className="flex flex-col gap-6">
       {back}
       <PageHeader title="Help" />
-      <Card as="section" aria-labelledby="help-prototype" className="flex flex-col gap-2">
-        <h2 id="help-prototype" className="text-section-heading">
-          About this prototype
-        </h2>
-        <p className="text-body">
-          This is a preview of the conference app. The schedule, dates, venues, speakers, attendees, sponsors and
-          announcements are fictional sample content and do not represent confirmed conference information.
-        </p>
-      </Card>
-      <Card as="section" aria-labelledby="help-signin" className="flex flex-col gap-2">
-        <h2 id="help-signin" className="text-section-heading">
-          Demo sign-in
-        </h2>
-        <p className="text-body">
-          Sign-in is simulated. The demo account uses a fictional attendee and never asks for an email, password or
-          personal information. Your agenda and profile changes are saved only in this browser, are not secure storage
-          and can be cleared with Reset demo data on My Profile.
-        </p>
-      </Card>
+      {prototypeEnabled ? (
+        <>
+          <Card as="section" aria-labelledby="help-prototype" className="flex flex-col gap-2">
+            <h2 id="help-prototype" className="text-section-heading">
+              About this prototype
+            </h2>
+            <p className="text-body">
+              This is a preview of the conference app. The schedule, dates, venues, speakers, attendees, sponsors and
+              announcements are fictional sample content and do not represent confirmed conference information.
+            </p>
+          </Card>
+          <Card as="section" aria-labelledby="help-signin" className="flex flex-col gap-2">
+            <h2 id="help-signin" className="text-section-heading">
+              Demo sign-in
+            </h2>
+            <p className="text-body">
+              Sign-in is simulated. The demo account uses a fictional attendee and never asks for an email, password or
+              personal information. Your agenda and profile changes are saved only in this browser, are not secure
+              storage and can be cleared with Reset demo data on My Profile.
+            </p>
+          </Card>
+        </>
+      ) : (
+        <>
+          {sampleDataNotice && (
+            <Card as="section" aria-labelledby="help-sample" className="flex flex-col gap-2">
+              <h2 id="help-sample" className="text-section-heading">
+                About this development site
+              </h2>
+              <p className="text-body">
+                This site is used to develop and test {appConfig.productName}. The schedule, dates, venues, speakers,
+                sponsors and announcements are fictional sample content and do not represent confirmed conference
+                information.
+              </p>
+            </Card>
+          )}
+          <Card as="section" aria-labelledby="help-signin" className="flex flex-col gap-2">
+            <h2 id="help-signin" className="text-section-heading">
+              Signing in
+            </h2>
+            <p className="text-body">
+              Sign in with the email address you used to register for this conference. {appConfig.productName} emails you
+              a six-digit verification code; there is no password and no Google account is needed. If the code doesn't
+              arrive, check your spam or junk folder, confirm your email address and try again.
+            </p>
+          </Card>
+        </>
+      )}
       <Card as="section" aria-labelledby="help-states" className="flex flex-col gap-2">
         <h2 id="help-states" className="text-section-heading">
           Missing information or an error?

@@ -1,6 +1,13 @@
 # Development Status
 
-**Current phase:** 004, Database Architecture and Security Foundation: implemented and verified on the development Supabase project (2026-12-01). Pushed to `development` (commit `40f30bb`) after the owner confirmed Supabase automatic branching and deploy-to-production are off; the hosted prototype still works. Awaiting the Phase 005 specification.
+**Current phase:** 005, MeetCairn identity, passwordless authentication, membership verification and administrator MFA: implemented and verified by automated tests; hosted end-to-end testing with the owner in progress (2026-12-04). Do not start Phase 006 without its specification.
+
+## Phase 005 (2026-12-04)
+- Migrations `20261205012621_membership_verification` and `20261205013141_rpc_invoker_wrappers` (development project only): identity-bound eligibility, `verify_conference_membership`, `withdraw_directory_consent`.
+- Database tests: 7 suites, 199 assertions passing (new suite 07: 45). Advisors: security INFO only (intentional), performance unused-index INFO only.
+- Frontend: app modes, live data source and mappers, Supabase Auth provider, email-code sign-in, membership result and account dialogs, `/admin` with TOTP MFA, MeetCairn metadata. `npm run check`: 12 files, 191 tests.
+- Hosted: Cloudflare preview environment set to live mode with public Supabase values; CSP allows the development Supabase origin.
+- Owner-dependent: dashboard Auth settings and email templates, real email delivery, first administrator provisioning, MFA enrollment. Results: COMPLETION_REPORT_PHASE_005.md.
 
 ## Phase 004 (2026-12-01)
 - 7 migrations applied to `njrhqkhmeipbuqptesyx` only: 22 tables, composite conference FKs, validation/audit/directory triggers, private helpers, explicit grants, 66 RLS policies. Production project untouched.
@@ -49,12 +56,13 @@
 ## Required configuration
 None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a local build.
 
-## Owner decisions needed (for Phase 005 and launch)
-- Attendee eligibility source (registration export or integration) and sign-in method details.
+## Owner decisions needed (for launch)
+- DSE export details for the future import (which registration link is final, meaning of registration statuses).
+- Email capacity for the event (Resend free plan is 100 emails/day) and Supabase rate limits for shared venue Wi-Fi (see AUTHENTICATION.md).
+- CAPTCHA provider for production sign-in.
 - Whether schedule content is public before sign-in (currently yes, also in RLS).
-- How the first conference admins are provisioned and enroll in MFA.
 - Official dates, venues, logo, registration URL, contacts, evaluation link.
-- Hosting/domain and university privacy, accessibility and security review.
+- Production hosting under app.meetcairn.app and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 005: Supabase Auth (email code), trusted membership verification, and a Supabase `ConferenceDataSource` with explicit row-to-domain mapping (see ARCHITECTURE.md, integration boundary).
+Phase 006: complete live schedule integration (see ARCHITECTURE.md, integration boundary), after Phase 005 owner testing is complete.

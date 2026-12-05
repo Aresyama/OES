@@ -1,5 +1,9 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Outlet } from 'react-router'
+import { LiveAuthProvider } from '../auth/LiveAuthProvider'
+import { appMode } from '../config/appMode'
+import { getSupabaseClient } from '../lib/supabase'
+import { ConfigurationErrorPage } from '../pages/ConfigurationErrorPage'
 import { DEMO_USER, prototypeEnabled, type DemoUser } from '../prototype/prototypeConfig'
 import { demoSessionKey } from './agendaStorage'
 import { AnnouncerContext, DemoAuthContext } from './contexts'
@@ -41,13 +45,19 @@ function DemoAuthProvider({ children }: { children: ReactNode }) {
   return <DemoAuthContext.Provider value={value}>{children}</DemoAuthContext.Provider>
 }
 
-/** Application-wide providers, mounted as the root layout route. */
+/**
+ * Application-wide providers, mounted as the root layout route. Live mode
+ * requires valid public Supabase configuration and otherwise stops at a
+ * configuration error (never falling back to prototype content). The demo
+ * auth provider is always mounted but is disabled outside prototype mode.
+ */
 export function AppProviders() {
-  return (
-    <AnnouncerProvider>
-      <DemoAuthProvider>
-        <Outlet />
-      </DemoAuthProvider>
-    </AnnouncerProvider>
+  const client = appMode === 'live' ? getSupabaseClient() : null
+  if (appMode === 'live' && !client) return <ConfigurationErrorPage />
+  const app = (
+    <DemoAuthProvider>
+      <Outlet />
+    </DemoAuthProvider>
   )
+  return <AnnouncerProvider>{client ? <LiveAuthProvider client={client}>{app}</LiveAuthProvider> : app}</AnnouncerProvider>
 }

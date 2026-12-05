@@ -3,7 +3,7 @@
 Durable instructions for Claude Code. Not a changelog; record progress in `docs/DEVELOPMENT_STATUS.md` and decisions in `docs/DECISIONS.md`.
 
 ## Objective
-Mobile-first, reusable conference companion PWA (alternative to Whova/Agorify). First deployment: Outdoor Economy Summit 2027 (Arcata, CA, 3 days, up to 250 attendees, America/Los_Angeles). Registration and payment happen on an external site; this app never processes payments. "ConferenceApp" is a temporary internal name.
+**MeetCairn** (meetcairn.app; "Find your way through every event."): mobile-first, reusable conference companion PWA. First deployment: Outdoor Economy Summit 2027 (Arcata, CA, 3 days, up to 250 attendees, America/Los_Angeles). Registration and payment happen externally (DSE); the app never processes payments. Keep platform branding (MeetCairn) separate from conference branding; do not rename repos, projects, database identifiers or `conferenceapp:*` storage keys.
 
 ## Roles
 - Project owner: final decisions.
@@ -22,7 +22,7 @@ React + TypeScript (strict) + Vite, Tailwind CSS v4 (`@tailwindcss/vite`), React
 - Reuse `src/components/ui` components; prefer native elements (`dialog`, `select`). Conference routes live under `/c/:conferenceSlug`; build links with `conferencePath()`.
 - Design preview: `/dev/design` on the dev server only.
 - Data access: pages use hooks (`useConferenceData`, `useAgenda`, `useOwnProfile`, `useDirectory`, `useDemoAuth`, `useClock`) and pure selectors in `src/data/selectors.ts`; never import mock or prototype data files from components or pages. Replace `prototypeDataSource` and the demo providers when Supabase arrives.
-- Prototype content lives only in `src/prototype/` and is gated by `prototypeEnabled` (opt-in: dev server, tests and `development` branch builds only); dev-only tools by `prototypeToolsEnabled`. Never mix fictional data into real conference config, and never let demo sign-in grant database access.
+- App mode is build-time only (`VITE_APP_MODE`, `src/config/appMode.ts`): prototype (fictional data, demo sign-in) or live (Supabase Auth and RLS). Never let client input switch modes, never let demo sign-in reach the database, and never fall back to sample data in live mode. Prototype content lives only in `src/prototype/`. Authentication rules: `docs/AUTHENTICATION.md`.
 - Use `useAnnounce()` for important dynamic updates; keep announcements brief.
 - Accessibility target WCAG 2.2 AA: semantic HTML, keyboard support, visible focus, contrast, reduced motion, 44px touch targets, never color alone.
 - Avoid excessive abstraction, oversized components, unnecessary comments, silent failures, speculative features.

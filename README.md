@@ -1,8 +1,8 @@
-# ConferenceApp
+# MeetCairn
 
-Mobile-first Progressive Web App that serves as a conference companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info). Built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. "ConferenceApp" is a temporary internal name.
+*Find your way through every event.* MeetCairn is a mobile-first conference and event companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info), built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. Repository, Supabase and Cloudflare project names keep their original identifiers.
 
-Current phase: **004 complete**: Supabase database schema, Row Level Security and authorization tests in the **development** Supabase project. The app itself is still the Phase 003 prototype with **fictional sample content** and simulated sign-in; it does not query the database yet. See `docs/DEVELOPMENT_STATUS.md`.
+Current phase: **005**: real Supabase email-code sign-in, secure conference membership verification and administrator MFA. Builds run in **live mode** (Supabase); `npm run dev` runs the **prototype** (fictional content, simulated sign-in). See `docs/DEVELOPMENT_STATUS.md` and `docs/AUTHENTICATION.md`.
 
 > The prototype is not authorized for public launch. Sample dates, sessions, speakers, venues and attendees are fictional.
 
@@ -32,7 +32,8 @@ Copy `.env.example` to `.env.local` (gitignored) only when connecting a Supabase
 |---|---|
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (or legacy anon) key |
-| `VITE_ENABLE_PROTOTYPE` | `true` to include sample data, demo sign-in and the prototype banner in a build. Always on for `npm run dev`; set automatically for Cloudflare `development` builds; off for every other build |
+| `VITE_APP_MODE` | `prototype` or `live`. Default: prototype for `npm run dev`, live for every build. Live mode requires the two Supabase values and never falls back to sample data |
+| `VITE_SAMPLE_DATA_NOTICE` | `true` labels a live build as reading fictional development data (set automatically for Cloudflare `development` builds) |
 
 Only public client values belong here. Never put a service-role or secret key in any `VITE_` variable; those are bundled into the browser.
 
@@ -53,7 +54,7 @@ Only public client values belong here. Never put a service-role or secret key in
 npm run build
 npm run preview    # http://localhost:4173
 ```
-A plain build has prototype mode off (no sample data, no demo sign-in). To preview the prototype build locally: `VITE_ENABLE_PROTOTYPE=true npm run build`. Deploy `dist/` to a static host. Single-page routing requires a fallback to `index.html` (configured at deployment time; not yet set up).
+A plain build is a live build: it needs the Supabase values and contains no sample data or demo sign-in. To build the prototype instead: `VITE_APP_MODE=prototype npm run build`. To run live mode locally, put the development project's public URL and publishable key in `.env.local` and start `VITE_APP_MODE=live npm run dev`. Deploy `dist/` to a static host. Single-page routing requires a fallback to `index.html` (configured at deployment time; not yet set up).
 
 ## Supabase tooling (Claude Code)
 The official Supabase plugin is enabled for this project. On a new machine:
@@ -84,3 +85,4 @@ Branch `development` deploys automatically to Cloudflare Pages (access-restricte
 - `docs/DEPLOYMENT.md`: environments, branches, hosting
 - `docs/DATABASE_SCHEMA.md`: tables, relationships, migrations, seed
 - `docs/SECURITY_MODEL.md`: roles, RLS, helper functions, database tests
+- `docs/AUTHENTICATION.md`: MeetCairn identity, sign-in, membership verification, administrator MFA, email limits

@@ -61,7 +61,9 @@ A public row must be `published` **and** belong to a published conference. Sessi
 Composite foreign keys enforce same-conference relationships at the database level for rooms, sessions, session speakers, memberships, directory rows and agenda entries. Cross-organization access is impossible because every policy is conference-scoped and conferences belong to exactly one organization.
 
 ## Registration and membership
-Registration happens externally. Organizers (or a future trusted import) load `conference_registrants`. A signed-in account becomes an eligible attendee only through an **active, verified membership** linked to an **eligible** registrant of a **published** conference. Memberships are created by trusted server-side code (Phase 005+); clients cannot create or change them. Revoking either the registrant or the membership removes eligibility immediately.
+Registration happens externally. Organizers (or a future trusted import) load `conference_registrants`. A signed-in account becomes an eligible attendee only through an **active, verified membership** linked to an **eligible** registrant of a **published** conference, while its confirmed Auth email still matches the registration. Memberships are created only by `public.verify_conference_membership` (Phase 005); clients cannot create or change them. Revoking either the registrant or the membership removes eligibility immediately.
+
+RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` and `withdraw_directory_consent(p_conference_id) returns void`, both `authenticated` only.
 
 ## Privacy boundaries
 - Registrant emails and memberships are never readable by attendees.
@@ -79,6 +81,8 @@ Registration happens externally. Organizers (or a future trusted import) load `c
 | `20261201232406_authorization_rls.sql` | helpers, audit log, grants, RLS policies |
 | `20261201232453_integrity_triggers_indexes.sql` | validation, directory sync and audit triggers, indexes |
 | `20261201233448_grant_validation_helpers.sql` | execute grants on CHECK validators (fix found by tests) |
+| `20261205012621_membership_verification.sql` | identity-bound eligibility (`private.user_is_eligible`), membership verification and consent withdrawal (Phase 005) |
+| `20261205013141_rpc_invoker_wrappers.sql` | privileged RPC bodies moved to `private`; public `SECURITY INVOKER` wrappers |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

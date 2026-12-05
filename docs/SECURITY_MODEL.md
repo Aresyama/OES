@@ -13,7 +13,7 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 |---|---|---|
 | Public visitor | `anon` | Read published content of published conferences |
 | Signed-in user | `authenticated`, no active membership | Public content; own `user_profiles` row; own memberships and admin assignments (read only) |
-| Eligible attendee | Active, verified membership linked to an eligible registrant of a published conference | Own attendee profile and agenda; directory of the same conference |
+| Eligible attendee | Active, verified membership linked to an eligible registrant of a published conference, AND a confirmed Auth identity whose current email matches the registration (Phase 005) | Own attendee profile and agenda; directory of the same conference |
 | Conference admin | Row in `conference_admins` **and** JWT `aal = aal2` | Read and write all content of that conference (including drafts), manage its registrants, read its memberships and audit log |
 | Trusted operator | `service_role` / SQL editor (server-side only) | Provisioning: organizations, conferences, admin assignments, memberships |
 
@@ -24,9 +24,9 @@ Being an admin does not make someone an attendee, and grants no access to attend
 
 ## Registration verification assumptions
 - Registrants are loaded by organizers or a trusted import; registration and payment stay external.
-- A verified Supabase account is **not** an attendee. Eligibility requires a membership, which only trusted server-side code may create (Phase 005: match the signed-in, email-verified account to a registrant by normalized email, then create the membership with `verified_at`). Clients have no insert or update privilege on memberships, registrants (except admins) or admin assignments.
+- A verified Supabase account is **not** an attendee. Eligibility requires a membership, created only by `public.verify_conference_membership(conference_id)` (Phase 005; details in [AUTHENTICATION.md](AUTHENTICATION.md)). It matches the caller's confirmed `auth.users` email to an eligible registrant of that conference, never reassigns or reactivates, and returns only `verified`, `not_matched`, `unverified_email` or `unavailable`. Clients have no insert or update privilege on memberships, registrants (except admins) or admin assignments.
 - Emails are normalized only by trimming and lower-casing; distinct addresses are never merged.
-- Revoking a registrant or membership, or unpublishing the conference, removes eligibility on the next query, even for an existing session.
+- Revoking a registrant or membership, unpublishing the conference, unconfirming or banning the Auth user, or changing the Auth email removes eligibility on the next query, even for an existing session and even if the JWT still carries the old email. A pending (unconfirmed) email change has no effect.
 
 ## RLS behavior (summary)
 - **Content tables** (days, types, tracks, venues, rooms, speakers, sessions, session speakers, announcements, resources, sponsors, information): select when the row is published, the conference is published, and related rows are visible to the caller (sessions check day, type, track, room; rooms check venue; speaker links check both ends; announcements are time-gated). Admins of the conference (aal2) can select, insert, update and delete everything in it.
@@ -36,7 +36,7 @@ Being an admin does not make someone an attendee, and grants no access to attend
 - **Memberships:** read own, or as conference admin; no client writes.
 - **Admin assignments:** read own; no client writes.
 - **User profiles:** owner only; only names are updatable.
-- **Attendee profiles:** owner reads and deletes always (cleanup after revocation); create and update require current eligibility; ownership and consent columns are not client-writable.
+- **Attendee profiles:** owner reads and deletes always (cleanup after revocation); create and update require current eligibility; ownership and consent columns are not client-writable. Revoked owners can still turn off directory listing and email sharing through `public.withdraw_directory_consent(conference_id)`.
 - **Directory:** select only, for eligible viewers in the same conference, and only rows whose listed attendee is still eligible. `user_id` is not a readable column.
 - **Agendas:** owner reads and deletes; insert requires eligibility and a published session of the same conference; no updates; admins have no access.
 - **Audit log:** conference admins (aal2) read their conference's entries; no client writes.
@@ -49,22 +49,25 @@ Being an admin does not make someone an attendee, and grants no access to attend
 Never client-readable: sign-in emails (`auth.users`), registrant records (except to admins), memberships of others, other users' profiles and agendas, account ids in the directory, `resources.storage_path`, organizations. Audit metadata contains no emails, tokens or full profiles (verified by test).
 
 ## Helper functions and privilege assumptions
-All live in the `private` schema (not exposed through the Data API; `public` contains no functions). Security definer functions set `search_path = ''` and schema-qualify every reference. `execute` is revoked from `public` and granted only where needed.
+All privileged logic lives in the `private` schema (not exposed through the Data API). `public` contains only two thin `SECURITY INVOKER` RPC wrappers (Phase 005), executable by `authenticated` only. Security definer functions set `search_path = ''` and schema-qualify every reference. `execute` is revoked from `public` and granted only where needed.
 
 | Function | Kind | Granted to | Assumption |
 |---|---|---|---|
 | `has_mfa()` | invoker | anon, authenticated | Reads only the caller's JWT |
 | `is_conference_published(conf)` | definer | anon, authenticated | Reveals only publication status of a conference id |
 | `is_conference_admin(conf)` | definer | anon, authenticated | Checks the **caller's** own assignment; no user parameter |
-| `is_eligible_attendee(conf)` | definer | authenticated | Checks the **caller's** own membership; no user parameter |
+| `user_is_eligible(user, conf)` | definer | nobody | Internal: membership, registrant, published conference, confirmed Auth user, current email match |
+| `is_eligible_attendee(conf)` | definer | authenticated | Checks the **caller's** own eligibility; no user parameter |
 | `is_listed_attendee_eligible(user, conf)` | definer | authenticated | Answers only when the caller is eligible in that conference, so it cannot be used to probe other conferences |
+| `verify_conference_membership(conf)` | definer (private) behind an invoker wrapper (public) | authenticated | Identity and email from `auth.uid()` and `auth.users` only; advisory lock plus row lock; no reassignment, reactivation or admin grants |
+| `withdraw_directory_consent(conf)` | definer (private) behind an invoker wrapper (public) | authenticated | Updates only the caller's own profile consent flags |
 | `is_email`, `is_http_url`, `is_hex_color`, `is_slug` | immutable invoker | authenticated, service_role | Pure validators used by CHECK constraints |
 | Trigger functions (validation, directory sync, consent, audit, `updated_at`, conference-change guard) | definer where they must read or write protected tables | nobody (`execute` revoked) | Fire only as triggers |
 
 Audited events: `conference.created`, `conference.status_changed`, `conference.dates_changed`, `session.created`, `session.schedule_changed`, `session.deleted`, `announcement.published`, `announcement.saved_draft`, `announcement.deleted`, `registrant.added`, `registrant.eligibility_changed`, `registrant.email_changed`, `registrant.removed`, `membership.created`, `membership.status_changed`, `membership.deleted`, `admin.assigned`, `admin.removed`.
 
 ## Testing
-pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`). Each file runs in one transaction and ends in `ROLLBACK`, inserting synthetic `auth.users` (`@example.test`) and switching identity with `set role anon|authenticated` plus `request.jwt.claims` (including `aal`). Only the integrity suite runs as the table owner, on purpose, to test constraints themselves.
+pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`). Each file runs in one transaction and ends in `ROLLBACK`, inserting synthetic, email-confirmed `auth.users` (`@example.test`) and switching identity with `set role anon|authenticated` plus `request.jwt.claims` (including `aal`). Only the integrity suite runs as the table owner, on purpose, to test constraints themselves.
 
 | Suite | Assertions |
 |---|---|
@@ -74,14 +77,16 @@ pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`)
 | `04_privacy.sql` | 28 |
 | `05_admin.sql` | 35 |
 | `06_integrity.sql` | 26 |
+| `07_membership_verification.sql` (Phase 005) | 45 |
 
 How to run:
 - **Without Docker** (current setup): `node scripts/bundle-db-tests.mjs supabase/tests/01_public_content.sql` produces a single script that collects every TAP line into one result set; paste it into the development project's SQL editor (or Supabase MCP `execute_sql`). It always rolls back. Requires the development seed.
 - **With a local stack** (future): `supabase test db` runs the same files unchanged.
 
 ## Known limitations
-- No real sign-in yet: membership creation, MFA enrollment and admin provisioning are manual trusted operations until Phase 005 and later.
+- Admin provisioning is a manual trusted operation (see AUTHENTICATION.md); there is no admin recovery flow.
 - Admin MFA is enforced per request by the `aal` claim; session lifetime and step-up policy are not configured yet.
+- Simultaneous claims from two live connections were not reproduced in tests (single-session harness); the conflict path a losing claim takes is tested.
 - Content `select` policies call `security definer` helpers per row; fine at ~250 attendees and ~30 sessions, to be re-measured with real data.
 - The directory projection keeps rows for revoked attendees (hidden by policy) until they are edited or deleted.
 - Archived conferences are hidden from attendees entirely, including their own agendas' sessions.

@@ -6,10 +6,10 @@ Status (2026-12-01): **live and access-restricted** at https://development.oes-d
 | Environment | Git branch | Hosting | Data | Access |
 |---|---|---|---|---|
 | Local development | any | `npm run dev` | Fictional prototype | Local only |
-| **Hosted development** | `development` | Cloudflare Pages project `oes-dev` (preview deployment of branch `development`) | Fictional prototype, no Supabase | Cloudflare Access (Pages access policy, email one-time PIN) |
+| **Hosted development** | `development` | Cloudflare Pages project `oes-dev` (preview deployment of branch `development`) | Live mode: Supabase development project `njrhqkhmeipbuqptesyx` (fictional seed data) | Cloudflare Access (Pages access policy, email one-time PIN), then MeetCairn sign-in |
 | Production (future) | `main` (TBD) | Separate Cloudflare Pages project, not created | Supabase production `azmszfrkufuforbgnpjn` (future) | Public, after university review |
 
-The hosted development site does not connect to any Supabase project. The production Supabase project is never used by development builds.
+Since Phase 005 the hosted development site runs in live mode against the development Supabase project only. The production Supabase project is never used by development builds.
 
 ## Development site URL
 **https://development.oes-dev.pages.dev** (always the latest `development` build). Each build also gets a permanent hash URL such as `https://85ae8df5.oes-dev.pages.dev`; these are covered by the same Access policy.
@@ -30,7 +30,7 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 - Preview deployments: **custom, include `development` only**
 - Build command: `npm run build`. Output directory: `dist`. Root directory: `/`
 - Node.js: 22 (from `.node-version`)
-- Environment variables: none required. `CF_PAGES_BRANCH=development` (set by Cloudflare) makes `vite.config.ts` enable `VITE_ENABLE_PROTOTYPE` and `VITE_ENABLE_PROTOTYPE_TOOLS`, which include the prototype and its "Preview time" control. Any other build has prototype mode off. Never add Supabase keys, service-role keys or passwords.
+- Environment variables (preview environment only, public values): `VITE_APP_MODE=live`, `VITE_SUPABASE_URL=https://njrhqkhmeipbuqptesyx.supabase.co`, `VITE_SUPABASE_PUBLISHABLE_KEY` (publishable key). `CF_PAGES_BRANCH=development` (set by Cloudflare) makes `vite.config.ts` set `VITE_SAMPLE_DATA_NOTICE=true`; without `VITE_APP_MODE` the branch would build the prototype (with "Preview time"). Production environment variables: none. Never add service-role keys, secret keys or passwords.
 - Preview access (Settings > General > Preview access): **restricted**. Access application "oes-dev - Cloudflare Pages" covers `*.oes-dev.pages.dev` with policy "Allow Members - Cloudflare Pages" (Cloudflare account members, email one-time PIN). Created before the first deployment.
 - To let someone else view the site: Cloudflare Zero Trust > Access > Applications > "oes-dev - Cloudflare Pages" > Policies, then add their email to an Allow rule (Free plan: up to 50 users). Do not add "Everyone".
 
@@ -41,9 +41,10 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 - `.node-version`: `22`.
 
 ## What the hosted development build includes
-- Phase 003 prototype with the "Prototype preview · Sample conference content" banner.
-- The "Preview time (prototype)" control for previewing before, during and after states.
-- Excluded: design system preview (`/dev/design`, local dev server only) and all secrets. Supabase is not configured.
+- Live MeetCairn app reading the development database (public content), with the "Development site · Fictional sample conference data" banner.
+- Real email-code sign-in, conference membership verification, and `/admin` with authenticator MFA (see AUTHENTICATION.md).
+- Excluded: fictional prototype code and data, the design system preview (`/dev/design`, local dev server only) and all secrets.
+- To return the hosted site to the prototype, remove `VITE_APP_MODE` (or set it to `prototype`) in the preview environment and redeploy.
 
 ## Deployment workflow
 1. Changes are committed and reviewed, then pushed to `development` (Claude pushes only with owner authorization).

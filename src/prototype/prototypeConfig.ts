@@ -1,21 +1,18 @@
+import { appMode } from '../config/appMode'
 import type { AttendeeProfile, ConferenceContent } from '../data/types'
 import { oes2027PreviewMoments, oes2027SampleAttendees, oes2027SampleContent } from './oes2027Sample'
 
 /**
  * Prototype mode: fictional sample content, simulated sign-in and local
- * browser persistence. Opt-in so that a production build fails safe: enabled
- * on the local dev server (and in tests), and in builds only when
- * VITE_ENABLE_PROTOTYPE=true (set automatically for the Cloudflare Pages
- * `development` branch). Otherwise the app shows empty content and no demo
- * sign-in. Simulated sign-in never grants database authorization.
+ * browser persistence. Enabled only by the build-time app mode (see
+ * src/config/appMode.ts); simulated sign-in never grants database access.
  */
-export const prototypeEnabled = import.meta.env.DEV || import.meta.env.VITE_ENABLE_PROTOTYPE === 'true'
+export const prototypeEnabled = appMode === 'prototype'
 
 /**
- * Prototype tools (time simulation): on the local dev server, and on hosted
- * builds only when VITE_ENABLE_PROTOTYPE_TOOLS=true (set automatically for the
- * Cloudflare Pages `development` branch). The design system preview remains
- * local-dev-server only.
+ * Prototype tools (time simulation): on the local dev server, and in hosted
+ * prototype builds only when VITE_ENABLE_PROTOTYPE_TOOLS=true. The design
+ * system preview remains local-dev-server only.
  */
 export const prototypeToolsEnabled =
   prototypeEnabled && (import.meta.env.DEV || import.meta.env.VITE_ENABLE_PROTOTYPE_TOOLS === 'true')
@@ -28,8 +25,14 @@ export interface PrototypeDataset {
   previewMoments: ReadonlyArray<{ id: string; label: string; iso: string }>
 }
 
+// Same decision as appMode, written as a literal expression in this module so
+// the bundler can drop the sample data from live builds (cross-module constants
+// are not folded).
+const prototypeBuild =
+  import.meta.env.VITE_APP_MODE === 'prototype' || (import.meta.env.VITE_APP_MODE !== 'live' && import.meta.env.DEV)
+
 // Built only when prototype mode is on, so builds without it contain no sample data.
-const datasets: Record<string, PrototypeDataset> = prototypeEnabled
+const datasets: Record<string, PrototypeDataset> = prototypeBuild && prototypeEnabled
   ? {
       'mock-oes2027': {
         content: oes2027SampleContent,

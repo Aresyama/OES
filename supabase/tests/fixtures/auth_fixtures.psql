@@ -26,13 +26,14 @@ create function pg_temp.act_as_anon() returns void language sql as $$
   select set_config('role', 'anon', true);
 $$;
 
--- Synthetic accounts.
+-- Synthetic accounts (email confirmed; eligibility requires the confirmed Auth
+-- email to match the registration email after trimming and lower-casing).
 --   att    eligible OES attendee              att2  eligible OES attendee, listed in directory
 --   none   signed in, no membership           rev   membership whose registrant was revoked (listed)
 --   mrev   membership revoked (listed)        iso   eligible attendee of the isolation conference (listed)
 --   admin  OES administrator                  admin2 isolation conference administrator
-insert into auth.users (id, aud, role, email)
-select pg_temp.k('test-user:' || u), 'authenticated', 'authenticated', 'test-' || u || '@example.test'
+insert into auth.users (id, aud, role, email, email_confirmed_at)
+select pg_temp.k('test-user:' || u), 'authenticated', 'authenticated', 'test-' || u || '@example.test', now()
 from unnest(array['att', 'att2', 'none', 'rev', 'mrev', 'iso', 'admin', 'admin2']) as u;
 
 insert into public.conference_registrants (id, conference_id, registration_email, first_name, last_name)

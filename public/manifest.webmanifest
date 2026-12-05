@@ -1,7 +1,7 @@
 {
-  "name": "ConferenceApp",
-  "short_name": "ConferenceApp",
-  "description": "Conference companion application",
+  "name": "MeetCairn",
+  "short_name": "MeetCairn",
+  "description": "Conference and event companion. Find your way through every event.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

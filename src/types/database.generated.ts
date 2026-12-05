@@ -1168,7 +1168,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      verify_conference_membership: {
+        Args: { p_conference_id: string }
+        Returns: string
+      }
+      withdraw_directory_consent: {
+        Args: { p_conference_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

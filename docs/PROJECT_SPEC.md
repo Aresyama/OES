@@ -40,6 +40,15 @@ Development project only; frontend still uses the prototype. Details: docs/DATAB
 - RLS on every table with explicit grants; pgTAP authorization tests; idempotent fictional development seed; generated TypeScript types.
 - Prototype mode is now opt-in for builds (on for the dev server and the hosted `development` branch only).
 
+## Approved and implemented (Phase 005: MeetCairn identity, authentication, eligibility, administrator MFA)
+Details: docs/AUTHENTICATION.md.
+- Platform name **MeetCairn** (meetcairn.app, "Find your way through every event."); conference branding stays per conference.
+- Build-time prototype/live separation; the hosted development site runs live against the development database, labeled as fictional sample data.
+- Supabase email one-time-code sign-in (6 digits, no passwords), session persistence, sign-out, account dialog.
+- Secure membership verification RPC matching the confirmed Auth email to the conference's registrants; eligibility ends immediately on revocation or email change; consent withdrawal after revocation.
+- `/admin`: sign-in, assignment check, authenticator-app (TOTP) MFA; administrator access requires aal2.
+- Minimal live public content (conference by slug, schedule data, speakers, venues, announcements, information); agenda, directory and profile are not connected yet in live mode (Phases 007 and 008).
+
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.
 - Passwordless email-code authentication via Supabase Auth.

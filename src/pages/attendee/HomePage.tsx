@@ -23,6 +23,7 @@ import {
 } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { timeZoneName } from '../../lib/time'
+import { personalFeaturesConnected } from '../../config/features'
 import { useAgenda, useClock, useConferenceData, useDemoAuth, useSignInPrompt } from '../../state/contexts'
 import { dayLabel, sampleDateRange } from '../../data/dayFormat'
 import { Link } from 'react-router'
@@ -130,6 +131,7 @@ export function HomePage() {
         </div>
         {urgentBlock}
 
+        {personalFeaturesConnected && (
         <Section id="home-next" title="Next on your agenda">
           {!user ? (
             <Card className="flex flex-col gap-3">
@@ -161,6 +163,7 @@ export function HomePage() {
             </Card>
           )}
         </Section>
+        )}
 
         <Section
           id="home-now"
@@ -283,7 +286,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {content.sessions.length > 0 && (
+      {personalFeaturesConnected && content.sessions.length > 0 && (
         <Card as="section" aria-labelledby="home-agenda-invite" className="flex flex-col gap-3">
           <h2 id="home-agenda-invite" className="flex items-center gap-2 text-section-heading">
             <Bookmark aria-hidden="true" size={20} className="text-brand-secondary" /> Build your personal agenda

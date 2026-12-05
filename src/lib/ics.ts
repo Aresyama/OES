@@ -51,7 +51,7 @@ export function buildCalendar(events: readonly CalendarEvent[], options: { name:
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//ConferenceApp//Prototype//EN',
+    'PRODID:-//MeetCairn//Conference Companion//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(options.name)}`,

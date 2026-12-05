@@ -6,6 +6,7 @@ import { BottomNavigation } from './BottomNavigation'
 import { ConferenceHeader } from './ConferenceHeader'
 import { DesktopNavigation } from './DesktopNavigation'
 import { PrototypeBanner } from './PrototypeBanner'
+import { SampleDataBanner } from './SampleDataBanner'
 
 export function AppShell({ conference }: { conference: ConferenceConfig }) {
   const { pathname } = useLocation()
@@ -35,6 +36,7 @@ export function AppShell({ conference }: { conference: ConferenceConfig }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <ConferenceHeader conference={conference} />
         <PrototypeBanner conferenceSlug={conference.slug} />
+        <SampleDataBanner />
         <main
           id="main-content"
           ref={mainRef}

@@ -1,6 +1,8 @@
 /** Platform-level configuration (not conference-specific). */
 export interface AppConfig {
+  /** MeetCairn is the platform; each conference keeps its own branding. */
   productName: string
+  tagline: string
   /** Conference the root route redirects to during development. */
   demoConferenceSlug: string
   supabase: {
@@ -15,7 +17,8 @@ function readEnv(value: string | undefined): string | null {
 }
 
 export const appConfig: AppConfig = {
-  productName: 'ConferenceApp',
+  productName: 'MeetCairn',
+  tagline: 'Find your way through every event.',
   demoConferenceSlug: 'oes2027',
   supabase: {
     url: readEnv(import.meta.env.VITE_SUPABASE_URL),

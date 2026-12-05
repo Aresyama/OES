@@ -6,7 +6,12 @@ import { Dialog } from '../components/ui/Dialog'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { conferencePath } from '../conference/paths'
 import type { ConferenceConfig } from '../conference/types'
-import { prototypeDataSource } from '../data/dataSource'
+import { ConferenceAccessProvider } from '../access/ConferenceAccess'
+import { LiveAccountProvider } from '../auth/LiveAccountDialogs'
+import { appMode, sampleDataNotice } from '../config/appMode'
+import { prototypeDataSource, type ConferenceDataSource } from '../data/dataSource'
+import { createSupabaseDataSource } from '../data/supabaseDataSource'
+import { getSupabaseClient } from '../lib/supabase'
 import { compareSessions, findConflicts, indexContent, type ContentIndex } from '../data/selectors'
 import type { AttendeeProfile, Session } from '../data/types'
 import {
@@ -61,14 +66,29 @@ function ClockProvider({ conferenceId, children }: { conferenceId: string; child
   return <ClockContext.Provider value={value}>{children}</ClockContext.Provider>
 }
 
+const liveDataSources = new WeakMap<object, ConferenceDataSource>()
+
+/** The prototype source in prototype mode; Supabase (RLS-protected) in live mode. */
+function activeDataSource(): ConferenceDataSource {
+  if (appMode !== 'live') return prototypeDataSource
+  const client = getSupabaseClient()
+  if (!client) throw new Error('Supabase is not configured')
+  let source = liveDataSources.get(client)
+  if (!source) {
+    source = createSupabaseDataSource(client, sampleDataNotice)
+    liveDataSources.set(client, source)
+  }
+  return source
+}
+
 function ConferenceDataProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
   const [state, setState] = useState<{ id: string; index: ContentIndex } | { id: string; error: true } | null>(null)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
-    prototypeDataSource
-      .loadContent(conferenceId)
+    Promise.resolve()
+      .then(() => activeDataSource().loadContent(conferenceId))
       .then((content) => active && setState({ id: conferenceId, index: indexContent(content) }))
       .catch(() => active && setState({ id: conferenceId, error: true }))
     return () => {
@@ -303,14 +323,24 @@ function WithIndex({ conference, children }: { conference: ConferenceConfig; chi
   )
 }
 
-/** Conference-scoped providers: clock, content, own profile, agenda and sign-in prompts. */
+/**
+ * Conference-scoped providers: clock, content, own profile, agenda and sign-in
+ * prompts. Live mode replaces the demo account and local agenda with real
+ * sign-in and conference access; personal data stays unconnected until later phases.
+ */
 export function ConferenceProviders({ conference, children }: { conference: ConferenceConfig; children: ReactNode }) {
+  const account =
+    appMode === 'live' ? (
+      <ConferenceAccessProvider conferenceId={conference.id}>
+        <LiveAccountProvider conference={conference}>{children}</LiveAccountProvider>
+      </ConferenceAccessProvider>
+    ) : (
+      <WithIndex conference={conference}>{children}</WithIndex>
+    )
   return (
     <ClockProvider conferenceId={conference.id}>
       <ConferenceDataProvider conferenceId={conference.id}>
-        <ProfileProvider conferenceId={conference.id}>
-          <WithIndex conference={conference}>{children}</WithIndex>
-        </ProfileProvider>
+        <ProfileProvider conferenceId={conference.id}>{account}</ProfileProvider>
       </ConferenceDataProvider>
     </ClockProvider>
   )
