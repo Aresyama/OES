@@ -65,6 +65,8 @@ Registration happens externally. Organizers (or a future trusted import) load `c
 
 Phase 008: `show_public_email` is forced false by the consent trigger unless `directory_opt_in` is true and `public_email` is set.
 
+Phase 009 (`20261205212238_disable_profile_photos_renew_email_consent`): the trigger also forces `show_public_email` false on any update that changes `public_email` (including clearing it), so a new address needs a separate consent write. Client roles can no longer insert or update `attendee_profiles.photo_url` or select `attendee_directory.photo_url` (columns and any data kept; photographs are disabled until secure storage exists).
+
 RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` and `withdraw_directory_consent(p_conference_id) returns void`, both `authenticated` only.
 
 ## Privacy boundaries

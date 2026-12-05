@@ -8,6 +8,8 @@ export const pageCopy = {
     detailsHeading: 'Event details',
     scheduleAction: 'Explore schedule',
     registrationPending: 'Registration link coming soon',
+    urgentNote:
+      'Urgent notices appear here when the app is open and up to date. This app is not an emergency alert service; always follow instructions from conference staff and emergency officials.',
   },
   schedule: {
     title: 'Schedule',
@@ -39,8 +41,8 @@ export const pageCopy = {
     revokedText:
       'This account no longer has verified access to this conference, so the attendee directory is not available. You can still manage your own profile in My Profile.',
     errorTitle: "We couldn't load the attendee directory",
-    errorText: 'Check your connection and try again.',
-    staleText: "We couldn't refresh the attendee directory. Showing recent results.",
+    errorText: 'Please check your connection and try again.',
+    refreshErrorTitle: "We couldn't refresh the attendee directory",
     noneTitle: 'No attendees have joined the directory yet',
     noneText: 'Profiles appear here when attendees choose to share them.',
     noMatchTitle: 'No matching attendees',
@@ -66,6 +68,10 @@ export const pageCopy = {
     created: 'Your profile has been created. It is private until you choose to include it in the attendee directory.',
     saveFailed: "We couldn't save your changes. Please try again.",
     unsaved: 'You have unsaved changes.',
+    unsavedLeaveText: 'Your profile changes have not been saved. If you leave this page, they will be discarded.',
+    emailChangeNotice:
+      'Changing or removing your contact email turns off email sharing. After saving, you can choose to share the new address.',
+    emailSharingEnded: 'Email sharing is now off because your contact email changed. Turn it on again in Directory settings to share the new address.',
     published: 'Your profile is now included in the attendee directory.',
     withdrawn: 'Your profile has been removed from the attendee directory.',
     emailShared: 'Your contact email is now shared in your directory profile.',

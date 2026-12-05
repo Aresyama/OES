@@ -1,10 +1,18 @@
 # Development Status
 
-**Current phase:** 008, live attendee directory and profiles: implemented and deployed to the hosted development site (2026-12-05). Awaiting owner two-account acceptance tests and the Phase 009 specification.
+**Current phase:** 009, announcements, resources and attendee experience consolidation: implemented and pushed to `development` (2026-12-05). Awaiting the owner's suite 05 run, hosted checks and the Phase 010 specification.
+
+## Phase 009 (2026-12-05)
+- Directory privacy: a failed directory or detail refresh hides earlier listings immediately (Retry); they return only after a successful load. Replaces the Phase 008 5-minute stale window.
+- Migration `20261205212238_disable_profile_photos_renew_email_consent` (development only): `photo_url` not client-writable on profiles nor readable in the directory; changing or clearing the contact email turns email sharing off until consented again.
+- My Profile: email-change notice, withdrawal never blocked by unrelated unsaved edits, in-app unsaved-changes dialog (sign-out and account switches never blocked).
+- Announcements: two urgent notices on Home plus View all, not-an-emergency-service note, expiry and refresh on details. Resources: all database kinds, availability labels, valid links only, conference evaluation URL. Help rewritten for implemented features; organizer contact only when configured. Prototype wording removed from live screens.
+- Database suites 01 to 04 and 06 to 10 pass on the development project (new suite 10: 27). Suite 05 (37 assertions, now count-independent) awaits the owner's SQL editor run. Advisors: no new findings.
+- `npm run check`: 21 files, 319 tests. Browser checks (Playwright + axe, 390 and 1280 px): 0 violations, no horizontal scrolling, no console errors. Details: COMPLETION_REPORT_PHASE_009.md.
 
 ## Phase 008 (2026-12-05)
 - Live My Profile backed by `attendee_profiles` (create, edit with explicit Save changes sending only changed fields, delete), separate directory and contact-email consent controls, publish confirmation with visible-field preview, restricted owner cleanup after revocation.
-- Live attendee directory from the `attendee_directory` projection (approved columns only), search, interest filter, detail routes revalidated on open, in-memory only, 60 s refresh while open, eligibility re-confirmed on every load, results cleared on lost or uncertain access and hidden 5 minutes after the last successful load if refreshes keep failing.
+- Live attendee directory from the `attendee_directory` projection (approved columns only), search, interest filter, detail routes revalidated on open, in-memory only, 60 s refresh while open, eligibility re-confirmed on every load, results cleared on lost or uncertain access (Phase 009: hidden immediately when a refresh fails).
 - Optional onboarding invitation after membership verification when no profile exists. Interest suggestions in `src/content/profileInterests.ts`.
 - Migration `20261205203052_email_consent_requires_directory` (development only): email sharing turns off whenever directory participation is off or the contact email is cleared, so rejoining never restores it.
 - Database tests: new suite 09 (37 assertions). All suites pass on the development project: 01 to 04 and 06 to 09 through the Supabase tool; 05 run by the owner in the SQL editor (33/35, the 2 failures were exact counts affected by an existing development registration; assertions rewritten to be data-independent). Advisors: no new findings.

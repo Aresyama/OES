@@ -62,7 +62,7 @@ describe('live data mapping', () => {
     ])
     expect(content.speakers[0]).toMatchObject({ name: 'Morgan Reed', featured: true })
     expect(content.announcements[0]).toMatchObject({ body: 'Hello from the database.', priority: 'urgent' })
-    expect(content.resources[0]).toMatchObject({ kind: 'file', status: 'coming-soon' })
+    expect(content.resources[0]).toMatchObject({ kind: 'document', status: 'coming-soon' })
     expect(content.venues[0]).toMatchObject({ isIllustrative: true, address: null, mapUrl: null })
     expect(content.days[0]).toMatchObject({ date: '2027-10-05', order: 1 })
   })

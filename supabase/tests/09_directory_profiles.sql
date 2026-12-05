@@ -45,8 +45,11 @@ select lives_ok($$ update public.attendee_profiles set public_email = null where
   'the attendee clears the contact email');
 select is((select show_public_email from public.attendee_profiles where user_id = pg_temp.k('test-user:att')), false,
   'clearing the email turns email sharing off');
-update public.attendee_profiles set public_email = 'avery.contact@example.test', show_public_email = true
-  where user_id = pg_temp.k('test-user:att');
+-- (Phase 009: a changed email needs a separate consent write.)
+update public.attendee_profiles set public_email = 'avery.contact@example.test' where user_id = pg_temp.k('test-user:att');
+update public.attendee_profiles set show_public_email = true where user_id = pg_temp.k('test-user:att');
+select is((select show_public_email from public.attendee_profiles where user_id = pg_temp.k('test-user:att')), true,
+  'email sharing is on again before leaving the directory');
 
 -- Withdrawing the directory through an ordinary update also ends email sharing.
 select lives_ok($$ update public.attendee_profiles set directory_opt_in = false where user_id = pg_temp.k('test-user:att') $$,

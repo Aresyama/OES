@@ -1,5 +1,6 @@
 import { RotateCcw, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useBlocker } from 'react-router'
 import { AttendeeProfileView } from '../../components/conference/AttendeeProfileView'
 import { SignInRequired } from '../../components/conference/SignInRequired'
 import { Alert } from '../../components/ui/Alert'
@@ -15,6 +16,7 @@ import { interestSuggestions } from '../../content/profileInterests'
 import type { AttendeeProfile } from '../../data/types'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { changedDetails, emptyDraft, toDraft, type ProfileDraft } from '../../profile/profileFields'
+import { bypassesUnsavedGuard } from '../../profile/unsavedGuard'
 import { useAgenda, useAnnounce, useOwnProfile, useSignInPrompt } from '../../state/contexts'
 import { DirectorySettings } from './profile/DirectorySettings'
 import { ProfileForm } from './profile/ProfileForm'
@@ -42,6 +44,14 @@ function ProfileEditor() {
   const draft = edit?.draft ?? toDraft(profile)
   const dirty =
     edit !== null && (edit.base ? Object.keys(changedDetails(edit.base, edit.draft)).length > 0 : !sameDraft(edit.draft, emptyDraft))
+
+  // In-app navigation away from unsaved edits asks first. Sign-out and account
+  // switches are never held: they bypass the guard or remount this editor.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      dirty && !restricted && currentLocation.pathname !== nextLocation.pathname && !bypassesUnsavedGuard(nextLocation.state),
+  )
+  const leaveBlocked = blocker.state === 'blocked'
 
   const onEdit = (changes: Partial<ProfileDraft>) =>
     setEdit((prev) => ({ base: prev ? prev.base : profile, draft: { ...(prev?.draft ?? toDraft(profile)), ...changes } }))
@@ -166,6 +176,29 @@ function ProfileEditor() {
           </div>
         </section>
       )}
+
+      <Dialog
+        open={leaveBlocked}
+        onClose={() => blocker.reset?.()}
+        title={copy.unsaved}
+        description={copy.unsavedLeaveText}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => blocker.reset?.()}>
+              Continue editing
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setEdit(null)
+                blocker.proceed?.()
+              }}
+            >
+              Discard changes
+            </Button>
+          </>
+        }
+      />
 
       <Dialog
         open={confirmRemove}

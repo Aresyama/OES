@@ -26,6 +26,7 @@ export const mockConferences: readonly ConferenceConfig[] = [
     },
     registrationUrl: null,
     organizerContact: null,
+    evaluationUrl: null,
     welcomeMessage:
       'Temporary welcome text. Official welcome content, dates and registration details will be published here.',
     isPlaceholderContent: true,

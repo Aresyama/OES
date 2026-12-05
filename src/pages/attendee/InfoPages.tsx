@@ -4,6 +4,7 @@ import { appConfig } from '../../config/appConfig'
 import { Accessibility, Building2, Car, Handshake, Info, MapPin, Megaphone, Navigation } from 'lucide-react'
 import { ExternalLink } from '../../components/ui/ExternalLink'
 import { directionsUrl, formatAddress, safeHttpUrl } from '../../lib/url'
+import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { AnnouncementCard } from '../../components/conference/AnnouncementCard'
 import { RefreshControl } from '../../components/conference/ContentFreshness'
@@ -14,6 +15,7 @@ import { Card } from '../../components/ui/Card'
 import { PageHeader, SectionHeader } from '../../components/ui/Headers'
 import { EmptyState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
+import type { OrganizerContact } from '../../conference/types'
 import { conferencePath, entityPath } from '../../conference/paths'
 import { announcementPriorityLabel, publishedAnnouncements } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -84,8 +86,14 @@ export function AnnouncementDetailPage() {
         </time>
       </div>
       <h1 className="text-page-title">{announcement.title}</h1>
-      <p className="text-body">{announcement.body}</p>
-      {index.content.isSample && <p className="text-meta">Sample announcement for this prototype.</p>}
+      <p className="whitespace-pre-line text-body">{announcement.body}</p>
+      {announcement.expiresAt && (
+        <p className="text-meta">
+          Current until <time dateTime={announcement.expiresAt}>{formatDateTime(announcement.expiresAt, conference.timeZone)}</time>
+        </p>
+      )}
+      <RefreshControl />
+      {index.content.isSample && <p className="text-meta">Fictional sample announcement.</p>}
     </article>
   )
 }
@@ -307,13 +315,29 @@ export function ResourcesPage() {
   const back = useMoreBack()
   useDocumentTitle('Resources', conference.shortName)
   const resources = [...index.content.resources].sort((a, b) => a.order - b.order)
+  const evaluationUrl = safeHttpUrl(conference.evaluationUrl)
   return (
     <div className="flex flex-col gap-6">
       {back}
-      <PageHeader title="Resources" description="Downloads and links will be added here as they become available." />
-      {resources.length === 0 ? (
+      <PageHeader
+        title="Resources"
+        description="Conference documents, links and the conference evaluation appear here. Items marked Coming soon are not available yet."
+      />
+      <RefreshControl />
+      {evaluationUrl && (
+        <Card as="section" aria-labelledby="resources-evaluation" className="flex flex-col gap-2">
+          <h2 id="resources-evaluation" className="text-card-heading">
+            Conference evaluation
+          </h2>
+          <p className="text-secondary">Share feedback about your conference experience.</p>
+          <ExternalLink href={evaluationUrl} className="self-start">
+            Open the conference evaluation
+          </ExternalLink>
+        </Card>
+      )}
+      {resources.length === 0 && !evaluationUrl ? (
         <EmptyState icon={<Info size={24} />} title="Resources coming soon" description="Conference resources will appear here." />
-      ) : (
+      ) : resources.length === 0 ? null : (
         <ul className="flex flex-col gap-3">
           {resources.map((r) => (
             <ResourceCard key={r.id} resource={r} headingLevel={2} />
@@ -324,66 +348,151 @@ export function ResourcesPage() {
   )
 }
 
+function HelpSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <Card as="section" aria-labelledby={id} className="flex flex-col gap-2">
+      <h2 id={id} className="text-section-heading">
+        {title}
+      </h2>
+      {children}
+    </Card>
+  )
+}
+
+function OrganizerContactSection({ contact }: { contact: OrganizerContact | null }) {
+  const email = contact?.email?.trim() || null
+  const website = safeHttpUrl(contact?.websiteUrl)
+  if (!contact || (!email && !website && !contact.phone)) return null
+  return (
+    <HelpSection id="help-contact" title="Contact the conference organizers">
+      {contact.name && <p className="text-body">{contact.name}</p>}
+      <ul className="flex flex-col gap-1 text-body">
+        {email && (
+          <li>
+            Email:{' '}
+            <a href={`mailto:${email}`} className="font-semibold text-brand underline underline-offset-4">
+              {email}
+            </a>
+          </li>
+        )}
+        {contact.phone && <li>Phone: {contact.phone}</li>}
+        {website && (
+          <li>
+            <ExternalLink href={website}>Organizer website</ExternalLink>
+          </li>
+        )}
+      </ul>
+    </HelpSection>
+  )
+}
+
 export function HelpPage() {
   const conference = useConference()
   const back = useMoreBack()
   useDocumentTitle('Help', conference.shortName)
+  const contact = conference.organizerContact
+  const contactHint = contact?.email || contact?.phone || contact?.websiteUrl ? ' Contact the conference organizers below.' : ''
   return (
     <div className="flex flex-col gap-6">
       {back}
       <PageHeader title="Help" />
       {prototypeEnabled ? (
         <>
-          <Card as="section" aria-labelledby="help-prototype" className="flex flex-col gap-2">
-            <h2 id="help-prototype" className="text-section-heading">
-              About this prototype
-            </h2>
+          <HelpSection id="help-prototype" title="About this prototype">
             <p className="text-body">
               This is a preview of the conference app. The schedule, dates, venues, speakers, attendees, sponsors and
               announcements are fictional sample content and do not represent confirmed conference information.
             </p>
-          </Card>
-          <Card as="section" aria-labelledby="help-signin" className="flex flex-col gap-2">
-            <h2 id="help-signin" className="text-section-heading">
-              Demo sign-in
-            </h2>
+          </HelpSection>
+          <HelpSection id="help-signin" title="Demo sign-in">
             <p className="text-body">
               Sign-in is simulated. The demo account uses a fictional attendee and never asks for an email, password or
               personal information. Your agenda and profile changes are saved only in this browser, are not secure
               storage and can be cleared with Reset demo data on My Profile.
             </p>
-          </Card>
+          </HelpSection>
         </>
       ) : (
         <>
           {sampleDataNotice && (
-            <Card as="section" aria-labelledby="help-sample" className="flex flex-col gap-2">
-              <h2 id="help-sample" className="text-section-heading">
-                About this development site
-              </h2>
+            <HelpSection id="help-sample" title="About this development site">
               <p className="text-body">
                 This site is used to develop and test {appConfig.productName}. The schedule, dates, venues, speakers,
                 sponsors and announcements are fictional sample content and do not represent confirmed conference
                 information.
               </p>
-            </Card>
+            </HelpSection>
           )}
-          <Card as="section" aria-labelledby="help-signin" className="flex flex-col gap-2">
-            <h2 id="help-signin" className="text-section-heading">
-              Signing in
-            </h2>
+          <HelpSection id="help-signin" title="Signing in">
+            <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
+              <li>
+                Browsing the schedule, speakers and conference information does not require an account. Sign in to save
+                sessions and to use attendee profiles and the attendee directory.
+              </li>
+              <li>Sign in with the email address you used to register for this conference. There is no password.</li>
+              <li>
+                {appConfig.productName} emails you a six-digit verification code. Enter it on the sign-in screen. If it
+                doesn't arrive within a few minutes, check your spam or junk folder, confirm the address and request a
+                new code. Use the most recent code you received.
+              </li>
+            </ul>
+          </HelpSection>
+          <HelpSection id="help-matching" title="If we can't match your registration">
             <p className="text-body">
-              Sign in with the email address you used to register for this conference. {appConfig.productName} emails you
-              a six-digit verification code; there is no password and no Google account is needed. If the code doesn't
-              arrive, check your spam or junk folder, confirm your email address and try again.
+              After you sign in, {appConfig.productName} checks your email address against the conference registration
+              list. If no registration matches, you can still browse the conference, but My Agenda, profiles and the
+              directory are not available. Sign out and sign in again with the email address you registered with. If you
+              registered recently, your registration may not have been added yet.{contactHint}
             </p>
-          </Card>
+          </HelpSection>
         </>
       )}
-      <Card as="section" aria-labelledby="help-states" className="flex flex-col gap-2">
-        <h2 id="help-states" className="text-section-heading">
-          Missing information or an error?
-        </h2>
+      <HelpSection id="help-agenda" title="My Agenda">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
+          <li>
+            Use <strong>Add to My Agenda</strong> on a session to save it, and <strong>Remove from My Agenda</strong> to
+            remove it. Your saved sessions appear in My Agenda. A profile is not required.
+          </li>
+          <li>
+            You can save sessions that overlap. Overlapping sessions are marked so you can decide later which one to
+            attend.
+          </li>
+          <li>
+            <strong>Calendar export</strong> downloads your saved sessions (or a single session) as a calendar file.
+            Downloaded calendar events do not update automatically when the conference schedule changes. Check this
+            app for the latest times and rooms, and export again after changes.
+          </li>
+        </ul>
+      </HelpSection>
+      <HelpSection id="help-profile" title="Profiles and the attendee directory">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
+          <li>A conference profile is optional. Your agenda works without one.</li>
+          <li>
+            Your profile is private until you choose <strong>Include my profile in the attendee directory</strong>. Only
+            verified attendees of this conference can see the directory. You can remove your profile from the directory,
+            or delete it, at any time.
+          </li>
+          <li>
+            Your contact email is separate from your sign-in email and is shared only after you turn on{' '}
+            <strong>Share my contact email with other verified attendees</strong>. If you change or remove your contact
+            email, sharing turns off until you turn it on again.
+          </li>
+        </ul>
+      </HelpSection>
+      <HelpSection id="help-refresh" title="Keeping information up to date">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
+          <li>
+            While the app is open it checks for updates about every minute, when you return to it and when your
+            connection comes back. Use <strong>Refresh</strong> to check right away.
+          </li>
+          <li>
+            If an update fails, the schedule and conference information stay visible with the time of the last
+            update. The attendee directory is hidden until it can be refreshed.
+          </li>
+          <li>Urgent notices appear on Home. This app is not an emergency alert service.</li>
+        </ul>
+      </HelpSection>
+      <HelpSection id="help-states" title="Missing information or an error?">
         <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
           <li>
             <strong>Coming soon, To be confirmed or to be announced</strong> means the information has not been
@@ -397,7 +506,8 @@ export function HelpPage() {
             <strong>Not found</strong> means the link points to an item that does not exist.
           </li>
         </ul>
-      </Card>
+      </HelpSection>
+      <OrganizerContactSection contact={contact} />
     </div>
   )
 }

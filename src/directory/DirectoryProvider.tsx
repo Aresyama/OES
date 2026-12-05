@@ -5,8 +5,6 @@ import { DirectoryContext, type DirectoryLookup, type DirectoryStatus, type Dire
 
 /** Refresh interval while a directory page is open, and the return-to-tab threshold. */
 export const DIRECTORY_REFRESH_MS = 60_000
-/** After a failed refresh, earlier results stay visible (marked stale) for at most this long. */
-export const DIRECTORY_MAX_STALE_MS = 5 * 60_000
 
 /**
  * - eligible: verified attendee (the database confirms again on every load).
@@ -32,20 +30,21 @@ interface State {
   key: string
   profiles: AttendeeProfile[] | null
   lastSuccess: number
-  stale: boolean
   failed: boolean
   /** Access ended during this session (denied by the database or lost eligibility). */
   revoked: boolean
 }
 
-const empty = (key: string, revoked = false): State => ({ key, profiles: null, lastSuccess: 0, stale: false, failed: false, revoked })
+const empty = (key: string, revoked = false): State => ({ key, profiles: null, lastSuccess: 0, failed: false, revoked })
 
 /**
  * Directory listings for the current viewer, held in memory only and keyed by
  * conference and account: nothing is written to browser storage or caches,
  * and the previous account's results disappear on sign-out or switch.
  * Results are cleared as soon as eligibility is lost or uncertain, and a
- * failed refresh keeps earlier results only briefly. Loads never overlap;
+ * failed refresh hides earlier results until a later load succeeds (unlike
+ * public content, private listings are never shown from a stale snapshot).
+ * Loads never overlap;
  * a response for an earlier account, conference or eligibility is ignored.
  */
 export function DirectoryProvider({ source, conferenceId, viewer, eligibility, ownVersion, onDenied, children }: Props) {
@@ -99,11 +98,6 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
     const gen = generation.current
     loading.current = true
     setRefreshing(true)
-    setState((prev) =>
-      prev.key === key && prev.profiles && Date.now() - prev.lastSuccess > DIRECTORY_MAX_STALE_MS
-        ? { ...prev, profiles: null, stale: false }
-        : prev,
-    )
     const finish = (apply: (prev: State) => State) => {
       if (gen !== generation.current) return
       loading.current = false
@@ -123,14 +117,9 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
             onDeniedRef.current()
             return
           }
-          finish(() => ({ key, profiles: result.profiles, lastSuccess: Date.now(), stale: false, failed: false, revoked: false }))
+          finish(() => ({ key, profiles: result.profiles, lastSuccess: Date.now(), failed: false, revoked: false }))
         },
-        () =>
-          finish((prev) =>
-            prev.profiles && Date.now() - prev.lastSuccess <= DIRECTORY_MAX_STALE_MS
-              ? { ...prev, stale: true }
-              : { ...prev, profiles: null, stale: false, failed: true },
-          ),
+        () => finish((prev) => ({ ...prev, profiles: null, failed: true })),
       )
   }, [source, conferenceId, userId, key, eligible])
 
@@ -221,14 +210,13 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
     () => ({
       status,
       profiles: status === 'ready' ? (current.profiles ?? []) : [],
-      stale: status === 'ready' && current.stale,
       refreshing,
       lastUpdated: current.lastSuccess ? new Date(current.lastSuccess) : null,
       refresh: load,
       watch,
       lookup,
     }),
-    [status, current.profiles, current.stale, current.lastSuccess, refreshing, load, watch, lookup],
+    [status, current.profiles, current.lastSuccess, refreshing, load, watch, lookup],
   )
 
   return <DirectoryContext.Provider value={value}>{children}</DirectoryContext.Provider>

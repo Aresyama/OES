@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ConferenceDataSource, DirectoryResult, DirectoryViewer } from '../data/dataSource'
 import type { AttendeeProfile } from '../data/types'
 import { useDirectory } from '../state/contexts'
-import { DIRECTORY_MAX_STALE_MS, DIRECTORY_REFRESH_MS, DirectoryProvider, type DirectoryEligibility } from './DirectoryProvider'
+import { DIRECTORY_REFRESH_MS, DirectoryProvider, type DirectoryEligibility } from './DirectoryProvider'
 
 const person = (id: string, firstName: string): AttendeeProfile => ({
   id,
@@ -28,7 +28,7 @@ function Viewer() {
   useEffect(() => watch(), [watch])
   return (
     <p data-testid="out">
-      {d.status}|{d.profiles.map((p) => p.firstName).join(',')}|{d.stale ? 'stale' : 'fresh'}
+      {d.status}|{d.profiles.map((p) => p.firstName).join(',')}
     </p>
   )
 }
@@ -80,9 +80,9 @@ describe('DirectoryProvider', () => {
   it('loads on entry, refreshes every minute while open and never overlaps requests', async () => {
     const t = setup()
     render(t.view())
-    expect(out()).toBe('checking||fresh')
+    expect(out()).toBe('checking|')
     await t.settle([person('a', 'Avery')])
-    expect(out()).toBe('ready|Avery|fresh')
+    expect(out()).toBe('ready|Avery')
     await act(async () => vi.advanceTimersByTime(DIRECTORY_REFRESH_MS))
     expect(t.source.listDirectory).toHaveBeenCalledTimes(2)
     // The next tick and a reconnect while a load is pending do not start another request.
@@ -91,26 +91,28 @@ describe('DirectoryProvider', () => {
     await t.settle([person('a', 'Avery'), person('b', 'Blake')])
     expect(t.source.listDirectory).toHaveBeenCalledTimes(3)
     await t.settle([person('b', 'Blake')])
-    expect(out()).toBe('ready|Blake|fresh')
+    expect(out()).toBe('ready|Blake')
   })
 
-  it('keeps results after a failed refresh only for a limited time', async () => {
+  it('hides earlier results as soon as a refresh fails and restores them only after a successful load', async () => {
     const t = setup()
     render(t.view())
     await t.settle([person('a', 'Avery')])
     await act(async () => window.dispatchEvent(new Event('online')))
     await t.settle('fail')
-    expect(out()).toBe('ready|Avery|stale')
-    await act(async () => vi.advanceTimersByTime(DIRECTORY_MAX_STALE_MS + 1_000))
-    await t.settle('fail')
-    expect(out()).toBe('error||fresh')
+    expect(out()).toBe('error|')
+    // A retry in progress does not bring back the old results.
+    await act(async () => vi.advanceTimersByTime(DIRECTORY_REFRESH_MS))
+    expect(out()).toBe('error|')
+    await t.settle([person('b', 'Blake')])
+    expect(out()).toBe('ready|Blake')
   })
 
   it('a first failure is an error, never an empty directory', async () => {
     const t = setup()
     render(t.view())
     await t.settle('fail')
-    expect(out()).toBe('error||fresh')
+    expect(out()).toBe('error|')
   })
 
   it('clears results immediately when eligibility is lost or uncertain', async () => {
@@ -118,16 +120,16 @@ describe('DirectoryProvider', () => {
     const { rerender } = render(t.view())
     await t.settle([person('a', 'Avery')])
     rerender(t.view({ eligibility: 'uncertain' }))
-    expect(out()).toBe('error||fresh')
+    expect(out()).toBe('error|')
     rerender(t.view({ eligibility: 'ineligible' }))
-    expect(out()).toBe('revoked||fresh')
+    expect(out()).toBe('revoked|')
   })
 
   it('treats a database denial as revoked access and asks for an access re-check', async () => {
     const t = setup()
     render(t.view())
     await t.settle('denied')
-    expect(out()).toBe('revoked||fresh')
+    expect(out()).toBe('revoked|')
     expect(t.onDenied).toHaveBeenCalled()
   })
 
@@ -137,22 +139,22 @@ describe('DirectoryProvider', () => {
     await t.settle([person('a', 'Avery')])
     await act(async () => window.dispatchEvent(new Event('online')))
     rerender(t.view({ conferenceId: 'c2' }))
-    expect(out()).toBe('checking||fresh')
+    expect(out()).toBe('checking|')
     await t.settle([person('a', 'Avery')]) // late response for c1
-    expect(out()).toBe('checking||fresh')
+    expect(out()).toBe('checking|')
     rerender(t.view({ conferenceId: 'c2', userId: 'u2' }))
     const pending = t.queue.find((q) => q.conferenceId === 'c2')
     expect(pending).toBeDefined()
-    expect(out()).toBe('checking||fresh')
+    expect(out()).toBe('checking|')
     rerender(t.view({ userId: null }))
-    expect(out()).toBe('guest||fresh')
+    expect(out()).toBe('guest|')
   })
 
   it('refreshes after the viewer’s own directory profile changes', async () => {
     const t = setup()
     const { rerender } = render(t.view())
     await t.settle([])
-    expect(out()).toBe('ready||fresh')
+    expect(out()).toBe('ready|')
     rerender(t.view({ version: 1 }))
     expect(t.source.listDirectory).toHaveBeenCalledTimes(2)
   })

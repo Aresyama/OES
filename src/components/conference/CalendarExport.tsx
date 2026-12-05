@@ -25,7 +25,7 @@ export function CalendarExport({ sessions, filename, label, calendarName }: Cale
   const exportable = sessions.filter((s) => !isCanceled(s))
 
   function exportCalendar() {
-    const sampleNote = index.content.isSample ? '\n\nSample conference content (prototype).' : ''
+    const sampleNote = index.content.isSample ? '\n\nFictional sample conference content.' : ''
     const ics = buildCalendar(
       exportable.map((session) => ({
         uid: eventUid(conference.slug, session.id),

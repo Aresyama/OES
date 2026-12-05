@@ -7,7 +7,7 @@ import { TextArea } from '../../../components/ui/TextArea'
 import { TextInput } from '../../../components/ui/TextInput'
 import { pageCopy } from '../../../content/pageCopy'
 import type { AttendeeProfile } from '../../../data/types'
-import { profileLimits, validateDraft, type DraftErrors, type ProfileDraft } from '../../../profile/profileFields'
+import { changedDetails, profileLimits, validateDraft, type DraftErrors, type ProfileDraft } from '../../../profile/profileFields'
 
 const copy = pageCopy.profile
 
@@ -38,7 +38,10 @@ export function ProfileForm({ profile, draft, dirty, onEdit, onDiscard, onSubmit
   const [errors, setErrors] = useState<DraftErrors>({})
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState<'saved' | 'failed' | null>(null)
+  const [sharingEnded, setSharingEnded] = useState(false)
   const creating = profile === null
+  // The database turns email sharing off when the shared address changes.
+  const emailChangeEndsSharing = Boolean(profile?.showPublicEmail) && 'publicEmail' in changedDetails(profile, draft)
 
   // Warn before leaving the page with unsaved changes.
   useEffect(() => {
@@ -50,6 +53,7 @@ export function ProfileForm({ profile, draft, dirty, onEdit, onDiscard, onSubmit
 
   const edit = (changes: Partial<ProfileDraft>) => {
     setResult(null)
+    setSharingEnded(false)
     onEdit(changes)
   }
 
@@ -66,9 +70,11 @@ export function ProfileForm({ profile, draft, dirty, onEdit, onDiscard, onSubmit
     if (!dirty) return
     setSaving(true)
     setResult(null)
+    const ending = emailChangeEndsSharing
     const outcome = await onSubmit()
     setSaving(false)
     if (outcome !== 'ignored') setResult(outcome)
+    setSharingEnded(outcome === 'saved' && ending)
   }
 
   const field = (key: keyof ProfileDraft) => ({
@@ -124,15 +130,17 @@ export function ProfileForm({ profile, draft, dirty, onEdit, onDiscard, onSubmit
         <TextInput
           label="Contact email"
           type="email"
-          hint="Optional and separate from your sign-in email. It is shared only if you turn on email sharing below."
+          hint="Optional and separate from your sign-in email. It is shared only if you turn on email sharing in Directory settings."
           autoComplete="off"
           {...field('publicEmail')}
         />
+        {emailChangeEndsSharing && <p className="mt-2 text-label">{copy.emailChangeNotice}</p>}
       </div>
 
       {result === 'saved' && (
         <Alert tone="success" live>
           {creating ? copy.created : copy.saved}
+          {sharingEnded && <span className="mt-1 block">{copy.emailSharingEnded}</span>}
         </Alert>
       )}
       {result === 'failed' && (

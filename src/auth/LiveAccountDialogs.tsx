@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { bypassUnsavedGuard } from '../profile/unsavedGuard'
 import { useConferenceAccess } from '../access/conferenceAccessContext'
 import { accessCopy, accessStatusLabel } from './authCopy'
 import { Alert } from '../components/ui/Alert'
@@ -250,7 +251,7 @@ export function LiveAccountProvider({ conference, children }: { conference: Conf
             <Button
               onClick={() => {
                 close()
-                void signOut().then(() => navigate(conferencePath(conference.slug)))
+                void signOut().then(() => navigate(conferencePath(conference.slug), { state: bypassUnsavedGuard }))
               }}
             >
               Sign out

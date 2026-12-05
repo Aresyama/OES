@@ -37,6 +37,8 @@ export interface ConferenceConfig {
   branding: ConferenceBranding
   registrationUrl: string | null
   organizerContact: OrganizerContact | null
+  /** Official post-event evaluation link, or null until configured. */
+  evaluationUrl: string | null
   welcomeMessage: string | null
   /** True while branding and content are temporary placeholders. */
   isPlaceholderContent: boolean

@@ -145,7 +145,8 @@ export const useContentStatus = () => useRequired(ContentStatusContext, 'Content
  * - ineligible: signed in without a verified registration.
  * - revoked: directory access ended during this session.
  * - ready: profiles loaded for an eligible viewer.
- * - error: loading failed, or access could not be confirmed (never shown as empty).
+ * - error: the last load or refresh failed, or access could not be confirmed. Earlier
+ *   results are hidden (never shown as empty or stale) until a load succeeds.
  */
 export type DirectoryStatus = 'guest' | 'checking' | 'ineligible' | 'revoked' | 'ready' | 'error'
 
@@ -159,8 +160,6 @@ export interface DirectoryValue {
   status: DirectoryStatus
   /** Empty unless status is ready. */
   profiles: AttendeeProfile[]
-  /** The last refresh failed; recent results are shown for a limited time. */
-  stale: boolean
   refreshing: boolean
   lastUpdated: Date | null
   refresh: () => void

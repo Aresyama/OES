@@ -152,7 +152,13 @@ function DemoProfileProvider({ conferenceId, children }: { conferenceId: string;
       pending: false,
       stale: false,
       refresh: () => {},
-      saveDetails: (changes) => write({ ...base, ...changes }),
+      // As in the database, a changed contact email is never shared without a new consent.
+      saveDetails: (changes) =>
+        write({
+          ...base,
+          ...changes,
+          showPublicEmail: base.showPublicEmail && (changes.publicEmail === undefined || changes.publicEmail === base.publicEmail),
+        }),
       setDirectoryConsent: (enabled) =>
         profile ? write({ ...profile, directoryOptIn: enabled, showPublicEmail: enabled && profile.showPublicEmail }) : write(null),
       setEmailConsent: (enabled) =>

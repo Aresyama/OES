@@ -257,11 +257,11 @@ const announcements = [
 ].map((a) => ({ ...a, conferenceId: C }))
 
 const resources = [
-  { id: 'res-program', title: 'Conference Program', description: 'The full conference program will be available to download.' },
-  { id: 'res-presentations', title: 'Presentation Materials', description: 'Slides and handouts shared by presenters.' },
-  { id: 'res-evaluation', title: 'Conference Evaluation', description: 'Share feedback about your conference experience.' },
-  { id: 'res-post', title: 'Post-Conference Resources', description: 'Recordings, summaries and follow-up materials.' },
-].map((r, i) => ({ ...r, conferenceId: C, status: 'coming-soon' as const, kind: 'link' as const, url: null, order: i + 1 }))
+  { id: 'res-program', title: 'Conference Program', description: 'The full conference program will be available to download.', kind: 'document' as const },
+  { id: 'res-presentations', title: 'Presentation Materials', description: 'Slides and handouts shared by presenters.', kind: 'document' as const },
+  { id: 'res-evaluation', title: 'Conference Evaluation', description: 'Share feedback about your conference experience.', kind: 'evaluation' as const },
+  { id: 'res-post', title: 'Post-Conference Resources', description: 'Recordings, summaries and follow-up materials.', kind: 'other' as const },
+].map((r, i) => ({ ...r, conferenceId: C, status: 'coming-soon' as const, url: null, order: i + 1 }))
 
 const sponsors = [
   { id: 'sp-conference-partner', name: 'Example Conference Partner', tier: 'Conference Partner' },

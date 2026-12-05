@@ -361,6 +361,100 @@ describe('directory and email consent', () => {
   })
 })
 
+describe('contact-email changes and unsaved edits', () => {
+  it('turns email sharing off when the shared contact email changes, until the attendee shares it again', async () => {
+    const fake = useFake({ profiles: [ownRow({ directory_opt_in: true, public_email: 'casey@example.org', show_public_email: true })] })
+    const user = userEvent.setup()
+    renderRoute('/c/oes2027/profile')
+    const email = await screen.findByRole('checkbox', { name: 'Share my contact email with other verified attendees' })
+    expect(email).toBeChecked()
+    const field = screen.getByLabelText(/^Contact email/)
+    await user.clear(field)
+    await user.type(field, 'casey.new@example.org')
+    expect(screen.getByText(/Changing or removing your contact email turns off email sharing/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(await screen.findByText(/Email sharing is now off because your contact email changed/)).toBeInTheDocument()
+    expect(calls(fake, 'attendee_profiles', 'update')).toEqual([[{ public_email: 'casey.new@example.org' }]])
+    expect(email).not.toBeChecked()
+    expect(fake.tables.attendee_directory.find((r) => (r as { attendee_profile_id: string }).attendee_profile_id === OWN)).toMatchObject({
+      public_email: null,
+    })
+    expect(within(screen.getByRole('region', { name: 'Preview' })).queryByText('casey.new@example.org')).toBeNull()
+
+    await user.click(email)
+    await waitFor(() => expect(email).toBeChecked())
+    expect(within(screen.getByRole('region', { name: 'Preview' })).getByText('casey.new@example.org')).toBeInTheDocument()
+  })
+
+  it('clearing a shared contact email ends sharing', async () => {
+    const fake = useFake({ profiles: [ownRow({ directory_opt_in: true, public_email: 'casey@example.org', show_public_email: true })] })
+    const user = userEvent.setup()
+    renderRoute('/c/oes2027/profile')
+    await user.clear(await screen.findByLabelText(/^Contact email/))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await screen.findByText('Your profile has been updated.')
+    expect(screen.getByRole('checkbox', { name: 'Share my contact email with other verified attendees' })).not.toBeChecked()
+    expect((fake.tables.attendee_profiles[0] as Record<string, unknown>).show_public_email).toBe(false)
+  })
+
+  it('lets an attendee withdraw email sharing and directory participation while other edits are unsaved', async () => {
+    const fake = useFake({ profiles: [ownRow({ directory_opt_in: true, public_email: 'casey@example.org', show_public_email: true })] })
+    const user = userEvent.setup()
+    renderRoute('/c/oes2027/profile')
+    await user.type(await screen.findByLabelText('Organization'), ' Updated')
+    const email = screen.getByRole('checkbox', { name: 'Share my contact email with other verified attendees' })
+    const listed = screen.getByRole('checkbox', { name: 'Include my profile in the attendee directory' })
+    expect(email).toBeEnabled()
+    expect(listed).toBeEnabled()
+    await user.click(email)
+    await waitFor(() => expect(email).not.toBeChecked())
+    await user.click(listed)
+    await waitFor(() => expect(fake.raw.rpc).toHaveBeenCalledWith('withdraw_directory_consent', { p_conference_id: 'conf-1' }))
+    expect(await screen.findByText('Your profile is private.')).toBeInTheDocument()
+    // The unrelated draft is kept and still unsaved.
+    expect(screen.getByLabelText('Organization')).toHaveValue('Example Collaborative Updated')
+    expect(screen.getByText('You have unsaved changes.')).toBeInTheDocument()
+    expect(calls(fake, 'attendee_profiles', 'update').flat()).not.toContainEqual(expect.objectContaining({ organization: expect.anything() }))
+  })
+
+  it('asks before in-app navigation discards unsaved edits', async () => {
+    useFake({ profiles: [ownRow()] })
+    const user = userEvent.setup()
+    const { router } = renderRoute('/c/oes2027/profile')
+    await user.type(await screen.findByLabelText('Organization'), ' Updated')
+    await user.click(screen.getAllByRole('link', { name: 'Schedule' })[0])
+    const dialog = await screen.findByRole('dialog', { name: 'You have unsaved changes.' })
+    expect(within(dialog).getByText(/If you leave this page, they will be discarded/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Continue editing' }))
+    expect(router.state.location.pathname).toBe('/c/oes2027/profile')
+    expect(screen.getByLabelText('Organization')).toHaveValue('Example Collaborative Updated')
+    expect(screen.queryByRole('dialog', { name: 'You have unsaved changes.' })).toBeNull()
+
+    await user.click(screen.getAllByRole('link', { name: 'Schedule' })[0])
+    await user.click(within(await screen.findByRole('dialog', { name: 'You have unsaved changes.' })).getByRole('button', { name: 'Discard changes' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/c/oes2027/schedule'))
+  })
+
+  it('does not ask when nothing changed, and never holds up sign-out', async () => {
+    const fake = useFake({ profiles: [ownRow()] })
+    const user = userEvent.setup()
+    const { router } = renderRoute('/c/oes2027/profile')
+    await screen.findByLabelText('Organization')
+    await user.click(screen.getAllByRole('link', { name: 'Schedule' })[0])
+    await waitFor(() => expect(router.state.location.pathname).toBe('/c/oes2027/schedule'))
+    expect(screen.queryByRole('dialog', { name: 'You have unsaved changes.' })).toBeNull()
+
+    await act(async () => router.navigate('/c/oes2027/profile'))
+    await user.type(await screen.findByLabelText('Organization'), ' Updated')
+    await user.click(screen.getByRole('button', { name: /^Account: signed in/ }))
+    await user.click(within(await screen.findByRole('dialog', { name: 'Account' })).getByRole('button', { name: 'Sign out' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/c/oes2027'))
+    expect(fake.raw.auth.signOut).toHaveBeenCalled()
+    expect(screen.queryByRole('dialog', { name: 'You have unsaved changes.' })).toBeNull()
+    expect(screen.queryByDisplayValue('Example Collaborative Updated')).toBeNull()
+  })
+})
+
 describe('removing a profile', () => {
   it('deletes the profile and its listing after confirmation, keeping the agenda and account', async () => {
     const fake = useFake({ profiles: [ownRow({ directory_opt_in: true })], directory: [] })
@@ -472,7 +566,7 @@ describe('attendee directory', () => {
     expect(await screen.findByText("We couldn't load the attendee directory")).toBeInTheDocument()
     expect(screen.queryByText('No attendees have joined the directory yet')).toBeNull()
     failing = false
-    await user.click(screen.getByRole('button', { name: /Try again/ }))
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
     expect(await screen.findByRole('heading', { name: 'No attendees have joined the directory yet' })).toBeInTheDocument()
   })
 
@@ -523,17 +617,49 @@ describe('attendee directory', () => {
     act(() => release())
   })
 
-  it('keeps recent results with a warning when a refresh fails', async () => {
+  it('hides earlier results when a refresh fails and restores them only after a successful retry', async () => {
     const fake = useFake()
     const user = userEvent.setup()
     renderRoute('/c/oes2027/attendees')
     await screen.findByText('2 attendees')
+    const working = fake.raw.rpc.getMockImplementation()
     fake.raw.rpc.mockImplementation(async () => {
       throw new Error('offline')
     })
     await user.click(screen.getByRole('button', { name: 'Refresh' }))
-    expect(await screen.findByText("We couldn't refresh the attendee directory. Showing recent results.")).toBeInTheDocument()
+    expect(await screen.findByText("We couldn't refresh the attendee directory")).toBeInTheDocument()
+    expect(screen.getByText('Please check your connection and try again.')).toBeInTheDocument()
+    expect(screen.queryByText('Blake Chen')).toBeNull()
+    expect(screen.queryByText('Alex Rivera')).toBeNull()
+    expect(screen.queryByText('2 attendees')).toBeNull()
+
+    // A retry that fails again keeps the listings hidden.
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText("We couldn't refresh the attendee directory")).toBeInTheDocument()
+    expect(screen.queryByText('Blake Chen')).toBeNull()
+
+    fake.raw.rpc.mockImplementation(working!)
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('2 attendees')).toBeInTheDocument()
     expect(directoryNames()).toEqual(['Blake Chen', 'Alex Rivera'])
+  })
+
+  it('hides an open attendee detail when a refresh fails', async () => {
+    const fake = useFake()
+    const user = userEvent.setup()
+    renderRoute(`/c/oes2027/attendees/${BLAKE}`)
+    expect(await h1('Blake Chen')).toBeInTheDocument()
+    const working = fake.raw.rpc.getMockImplementation()
+    fake.raw.rpc.mockImplementation(async () => {
+      throw new Error('offline')
+    })
+    await act(async () => window.dispatchEvent(new Event('online')))
+    expect(await screen.findByText("We couldn't refresh the attendee directory")).toBeInTheDocument()
+    expect(screen.queryByText('Blake Chen')).toBeNull()
+    expect(screen.queryByText('Example Outfitters')).toBeNull()
+    fake.raw.rpc.mockImplementation(working!)
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await h1('Blake Chen')).toBeInTheDocument()
   })
 })
 

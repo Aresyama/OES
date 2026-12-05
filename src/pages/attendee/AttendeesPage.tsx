@@ -61,7 +61,15 @@ export function DirectoryAccessState() {
         />
       )
     case 'error':
-      return <ErrorState title={copy.errorTitle} description={copy.errorText} onRetry={directory.refresh} />
+      // A failed refresh hides earlier listings; they return only after a successful load.
+      return (
+        <ErrorState
+          title={directory.lastUpdated ? copy.refreshErrorTitle : copy.errorTitle}
+          description={copy.errorText}
+          onRetry={directory.refresh}
+          retryLabel={directory.refreshing ? 'Retrying…' : 'Retry'}
+        />
+      )
     case 'checking':
       return <LoadingState label="Loading the attendee directory" />
     default:
@@ -105,15 +113,6 @@ export function AttendeesPage() {
               </Link>
             </p>
           </Alert>
-
-          {directory.stale && (
-            <Alert tone="warning">
-              <p>{copy.staleText}</p>
-              <Button variant="secondary" size="sm" className="mt-2" icon={<RotateCw aria-hidden="true" size={16} />} onClick={directory.refresh}>
-                Try again
-              </Button>
-            </Alert>
-          )}
 
           {directory.profiles.length === 0 ? (
             <EmptyState icon={<Users size={24} />} title={copy.noneTitle} description={copy.noneText} />

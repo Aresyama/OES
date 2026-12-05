@@ -7,6 +7,7 @@ import type {
   ConferenceDay,
   ConferenceInformationItem,
   Resource,
+  ResourceKind,
   Room,
   ScheduleStatus,
   Session,
@@ -56,6 +57,7 @@ export function toConferenceConfig(row: Tables<'conferences'>, isSample: boolean
     },
     registrationUrl: row.registration_url,
     organizerContact: hasContact ? { name: row.contact_name, email: row.contact_email, phone: null, websiteUrl: null } : null,
+    evaluationUrl: row.evaluation_url,
     welcomeMessage: row.welcome_message,
     isPlaceholderContent: isSample,
   }
@@ -161,6 +163,8 @@ export const toAnnouncement = (r: Tables<'announcements'>): Announcement => ({
   expiresAt: r.expires_at,
 })
 
+const resourceKinds: Record<string, ResourceKind> = { external_link: 'link', document: 'document', evaluation: 'evaluation', other: 'other' }
+
 /** Resources as the public column subset (storage_path is never readable by clients). */
 export type PublicResourceRow = Omit<Tables<'resources'>, 'storage_path'>
 
@@ -170,7 +174,7 @@ export const toResource = (r: PublicResourceRow): Resource => ({
   title: r.title,
   description: r.description,
   status: r.availability_status === 'available' ? 'available' : 'coming-soon',
-  kind: r.kind === 'document' ? 'file' : 'link',
+  kind: resourceKinds[r.kind] ?? 'other',
   url: r.url,
   order: r.display_order,
 })

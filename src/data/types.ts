@@ -117,6 +117,7 @@ export interface Announcement {
 }
 
 export type ResourceStatus = 'coming-soon' | 'available'
+export type ResourceKind = 'link' | 'document' | 'evaluation' | 'other'
 
 export interface Resource {
   id: string
@@ -124,7 +125,8 @@ export interface Resource {
   title: string
   description: string | null
   status: ResourceStatus
-  kind: 'file' | 'link'
+  /** The database resource kinds: external_link, document, evaluation, other. */
+  kind: ResourceKind
   url: string | null
   order: number
 }

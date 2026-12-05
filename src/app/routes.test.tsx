@@ -111,7 +111,7 @@ describe('prototype safety', () => {
   it('keeps official details separate from illustrative sample dates', async () => {
     renderRoute(base)
     await h1('Outdoor Economy Summit 2027')
-    expect(screen.getByText('Illustrative prototype dates')).toBeInTheDocument()
+    expect(screen.getByText('Illustrative sample dates')).toBeInTheDocument()
     expect(screen.getByText('Dates to be announced')).toBeInTheDocument()
     expect(screen.getByText('Registration link coming soon')).toBeInTheDocument()
     const hrefs = Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href') ?? '')

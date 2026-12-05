@@ -32,6 +32,9 @@ import { useAgenda, useClock, useConferenceData, useSignInPrompt } from '../../s
 import { dayLabel, sampleDateRange } from '../../data/dayFormat'
 import { Link } from 'react-router'
 
+/** Urgent announcements shown in full on Home before linking to the rest. */
+const URGENT_ON_HOME = 2
+
 const HAPPENING_NOW_LIMIT = 3
 
 function Section({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {
@@ -98,21 +101,32 @@ export function HomePage() {
       eyebrow={
         sampleDates ? (
           <span>
-            <Badge tone="warning">Illustrative prototype dates</Badge>
+            <Badge tone="warning">Illustrative sample dates</Badge>
           </span>
         ) : undefined
       }
     />
   )
 
+  // The newest urgent notices in full; any others stay one link away.
   const urgentBlock = urgent.length > 0 && (
     <section aria-labelledby="home-urgent" className="flex flex-col gap-3">
       <h2 id="home-urgent" className="sr-only">
         Urgent announcements
       </h2>
-      {urgent.map((a) => (
+      {urgent.slice(0, URGENT_ON_HOME).map((a) => (
         <AnnouncementCard key={a.id} announcement={a} conferenceSlug={slug} timeZone={tz} />
       ))}
+      {urgent.length > URGENT_ON_HOME && (
+        <Link
+          to={conferencePath(slug, 'announcements')}
+          className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-brand underline underline-offset-4"
+        >
+          View all {urgent.length} urgent announcements
+          <ArrowRight aria-hidden="true" size={16} />
+        </Link>
+      )}
+      <p className="text-meta">{pageCopy.home.urgentNote}</p>
     </section>
   )
 

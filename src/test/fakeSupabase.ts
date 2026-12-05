@@ -53,11 +53,13 @@ const DIRECTORY_FIELDS = [
 
 /**
  * Mirrors the database triggers for attendee_profiles: defaults, email
- * sharing only with directory participation and an email, and the consented
+ * sharing only with directory participation and an email (and never for a
+ * contact email changed in the same write), and the consented
  * attendee_directory projection.
  */
-function applyProfileRules(tables: Record<string, unknown[]>, profile: Record<string, unknown>) {
+function applyProfileRules(tables: Record<string, unknown[]>, profile: Record<string, unknown>, previousEmail?: unknown) {
   if (!profile.directory_opt_in || !profile.public_email) profile.show_public_email = false
+  if (previousEmail !== undefined && (previousEmail ?? null) !== (profile.public_email ?? null)) profile.show_public_email = false
   const directory = ((tables.attendee_directory ??= []) as Array<Record<string, unknown>>).filter(
     (r) => r.attendee_profile_id !== profile.id,
   )
@@ -113,6 +115,8 @@ export function createFakeClient(options: FakeOptions = {}) {
     const profiles = request.table === 'attendee_profiles'
     if (request.op === 'insert' && request.row) {
       const row = request.row
+      // Profile photographs are not client-writable (Phase 009 column privileges).
+      if (profiles && 'photo_url' in row) return { data: null, error: { code: '42501', message: 'permission denied' } }
       const duplicate = profiles
         ? rows.some((r) => r.conference_id === row.conference_id && r.user_id === row.user_id)
         : rows.some((r) => Object.keys(row).every((k) => r[k] === row[k]))
@@ -123,10 +127,12 @@ export function createFakeClient(options: FakeOptions = {}) {
       return { data: [{ ...stored }], error: null }
     }
     if (request.op === 'update') {
+      if (profiles && 'photo_url' in (request.row ?? {})) return { data: null, error: { code: '42501', message: 'permission denied' } }
       const changed = rows.filter((r) => matches(r, request.filters))
       for (const r of changed) {
+        const previousEmail = r.public_email ?? null
         Object.assign(r, request.row)
-        if (profiles) applyProfileRules(tables, r)
+        if (profiles) applyProfileRules(tables, r, previousEmail)
       }
       return { data: changed.map((r) => ({ ...r })), error: null }
     }

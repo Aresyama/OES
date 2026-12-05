@@ -33,7 +33,7 @@ export function SpeakersPage() {
       <BackLink to={conferencePath(conference.slug, 'more')} label="Back to More" />
       <PageHeader
         title="Speakers"
-        description={index.content.isSample ? 'Fictional sample speakers for this prototype.' : undefined}
+        description={index.content.isSample ? 'Fictional sample speakers.' : undefined}
       />
       {index.content.speakers.length === 0 ? (
         <EmptyState icon={<Mic size={24} />} title="Speakers not yet announced" description="Speaker profiles will appear here once confirmed." />

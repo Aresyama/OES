@@ -13,14 +13,15 @@ select is_empty($$ select 1 from public.sessions where id = pg_temp.k('oes2027:s
   'an admin without MFA cannot read drafts');
 select is_empty($$ select 1 from public.conference_registrants $$, 'an admin without MFA cannot read registrants');
 select is_empty($$ select 1 from public.audit_log $$, 'an admin without MFA cannot read the audit log');
-select is((select count(*)::int from public.conference_admins), 1, 'a user can see their own admin assignment');
+select results_eq($$ select user_id from public.conference_admins $$, $$ values (pg_temp.k('test-user:admin')) $$,
+  'a user sees their own admin assignment and no others');
 
 -- With MFA: full management of the assigned conference.
 reset role;
 select pg_temp.act_as('admin', 'aal2');
 select ok(private.is_conference_admin(pg_temp.k('conf:oes2027')), 'an assigned admin with MFA is an admin');
 select ok(not private.is_conference_admin(pg_temp.k('conf:isolation-test-2027')), 'admin rights do not extend to other conferences');
-select is((select count(*)::int from public.sessions where conference_id = pg_temp.k('conf:oes2027')), 31,
+select isnt_empty($$ select 1 from public.sessions where id = pg_temp.k('oes2027:session:draft-fixture') $$,
   'an admin reads draft sessions of their conference');
 select lives_ok(
   $$ insert into public.tracks (conference_id, name) values (pg_temp.k('conf:oes2027'), 'Admin Track') $$,
