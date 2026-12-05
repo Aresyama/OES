@@ -44,8 +44,9 @@ export function createFakeClient(options: FakeOptions = {}) {
       const r = result()
       return r.error ? r : { data: (r.data as unknown[])[0] ?? null, error: null }
     })
-    b.then = (resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
-      Promise.resolve(result()).then(resolve, reject)
+    // Like supabase-js, nothing "executes" until the builder is awaited or then() is called.
+    b.then = vi.fn((resolve: (v: unknown) => unknown, reject?: (e: unknown) => unknown) =>
+      Promise.resolve(result()).then(resolve, reject))
     return b
   }
 

@@ -16,7 +16,7 @@ import { useSignInFlow } from './SignInFlow'
 
 
 function RegistrationInfoLink({ conference, onNavigate }: { conference: ConferenceConfig; onNavigate: () => void }) {
-  const classes = buttonClasses({ variant: 'secondary' })
+  const classes = buttonClasses({ variant: 'secondary', className: 'justify-center text-center' })
   if (conference.registrationUrl) {
     return (
       <a className={classes} href={conference.registrationUrl} target="_blank" rel="noopener noreferrer">

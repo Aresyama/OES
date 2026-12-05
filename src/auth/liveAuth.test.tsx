@@ -79,7 +79,11 @@ describe('live authentication', () => {
   it('restores an existing session and initializes the minimal account record', async () => {
     const { fake } = setup({ session: fakeSession('user-9'), aal: 'aal1' })
     await waitFor(() => expect(status()).toBe('signed-in:user-9:aal1'))
-    expect(fake.raw.from).toHaveBeenCalledWith('user_profiles')
+    const index = fake.raw.from.mock.calls.findIndex((call) => call[0] === 'user_profiles')
+    const builder = fake.raw.from.mock.results[index]?.value as { upsert: ReturnType<typeof vi.fn>; then: ReturnType<typeof vi.fn> }
+    expect(builder.upsert).toHaveBeenCalledWith({ user_id: 'user-9' }, { onConflict: 'user_id', ignoreDuplicates: true })
+    // The request is actually sent (supabase-js builders are lazy until then()).
+    await waitFor(() => expect(builder.then).toHaveBeenCalled())
   })
 
   it('validates the email before requesting a code', async () => {

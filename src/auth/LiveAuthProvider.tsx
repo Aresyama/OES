@@ -40,7 +40,14 @@ export function LiveAuthProvider({ client, children }: { client: TypedSupabaseCl
       // Minimal account record: no names, no attendee profile, no directory, no eligibility.
       if (profileInitialized.current !== next.id) {
         profileInitialized.current = next.id
-        void client.from('user_profiles').upsert({ user_id: next.id }, { onConflict: 'user_id', ignoreDuplicates: true })
+        // Query builders are lazy: .then() is what sends the request. Failure is
+        // non-fatal (the row is retried on the next sign-in or session restore).
+        void client
+          .from('user_profiles')
+          .upsert({ user_id: next.id }, { onConflict: 'user_id', ignoreDuplicates: true })
+          .then(({ error }) => {
+            if (error) profileInitialized.current = null
+          })
       }
     },
     [client, refreshAssurance],
