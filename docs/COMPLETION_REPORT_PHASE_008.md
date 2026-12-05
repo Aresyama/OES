@@ -82,7 +82,7 @@ Advisors after the migration: security, the existing INFO (organizations, intent
 
 ## 9. Browser and hosted verification results
 - **Browser (automated, local):** Playwright with Chromium against a local live-mode build, Supabase requests intercepted with a synthetic signed-in eligible attendee, five fictional listings (including long names and organizations) and a fictional own profile. Mobile 390×844 and desktop 1280×900: directory, detail, profile, publish dialog, published profile, directory with own listing. axe-core including contrast: 0 violations; no horizontal scrolling; no console errors. One layout defect found and fixed (the interest "Add" button wrapped on mobile).
-- **Hosted:** see the deployment status in the handoff message. Two-account testing on the hosted site has not been done; it needs the owner's devices and accounts.
+- **Hosted:** commit 464bac0 deployed to the development site (Cloudflare Pages check succeeded). Two-account testing on the hosted site has not been done; it needs the owner's devices and accounts.
 
 ## 10. Pending owner tests
 On https://development.oes-dev.pages.dev with two separately signed-in eligible accounts (A and B). Account B needs its own development registration; adding one for Gen (ordinary attendee, no admin rights) requires the owner's go-ahead.
