@@ -74,7 +74,7 @@ Not executed by Claude: its rolled-back top-level `delete` needs a tool confirma
 
 ## 8. Browser and hosted verification results
 - **Local browser (Playwright, Chromium):** live-mode build with Supabase requests intercepted (synthetic fixture rows including three urgent notices, every resource kind and an organizer contact) for Home, Announcements, announcement detail, Resources, Help and More; prototype build for My Profile, Attendees, Resources and Help. Mobile 390×844 and desktop 1280×900: axe-core (WCAG 2.0/2.1/2.2 A and AA, including contrast) 0 violations, no horizontal scrolling, no console errors. Unsaved-changes dialog shown on in-app navigation at 390 px with 0 axe violations. The real development Supabase project could not be reached from the build environment (egress blocked), so live data on the hosted site was not checked by Claude.
-- **Hosted:** see the push note in DEVELOPMENT_STATUS.md; owner checks below.
+- **Hosted:** commit 77594ff pushed to `development`; the Cloudflare Pages check succeeded (deployed to https://development.oes-dev.pages.dev, behind Cloudflare Access). Claude cannot pass Access, so hosted behavior is in the owner checks below.
 
 ## 9. Pending owner tests
 1. Suite 05 in the SQL editor (section 7).
