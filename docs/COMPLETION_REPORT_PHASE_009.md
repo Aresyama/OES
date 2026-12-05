@@ -19,7 +19,7 @@ Date: 2026-12-05. Branch `development`. Supabase development project `njrhqkhmei
 ## 3. Outstanding Phase 008 issues resolved
 | Phase 008 item | Resolution |
 |---|---|
-| Suite 05 exact counts | Remaining absolute counts replaced (own admin assignment checked with `results_eq`, draft access by fixture id). Still 37 assertions, none weakened. Owner run pending (section 7). |
+| Suite 05 exact counts | Remaining absolute counts replaced (own admin assignment checked with `results_eq`, draft access by fixture id). Still 37 assertions, none weakened. Owner run: 37/37 (section 7). |
 | `photo_url` client-writable | Revoked (section 5). |
 | Stale directory results up to 5 minutes | Replaced by immediate concealment (section 1). |
 | No in-app unsaved-changes guard | Implemented. |
@@ -56,7 +56,7 @@ Date: 2026-12-05. Branch `development`. Supabase development project `njrhqkhmei
 | 02 eligibility | 20/20 |
 | 03 agendas | 16/16 |
 | 04 privacy | 28/28 |
-| 05 admin | **Not run** (pending owner, section 7) |
+| 05 admin | **37/37** (run by the owner in the SQL editor, 2026-12-05) |
 | 06 integrity | 26/26 |
 | 07 membership | 45/45 |
 | 08 agenda status | 9/9 |
@@ -66,6 +66,8 @@ Date: 2026-12-05. Branch `development`. Supabase development project `njrhqkhmei
 Afterwards: no `@example.test` users, no profiles and no pgTAP extension remained in the development database.
 
 ## 7. Revised suite 05 results
+**Result: 37/37 passed** (owner, development SQL editor, 2026-12-05, `ok 1` to `ok 37`, `1..37`). All eleven suites now pass on the development project.
+
 Not executed by Claude: its rolled-back top-level `delete` needs a tool confirmation that does not reach the owner, and the spec forbids bypassing that safeguard. Owner procedure (transactional, changes nothing):
 1. Open the **development** project `njrhqkhmeipbuqptesyx` in the Supabase dashboard, SQL Editor, new query.
 2. Paste the whole bundle `/mnt/project-files/phase-009/db-tests/05.sql` (generated with `node scripts/bundle-db-tests.mjs supabase/tests/05_admin.sql`). It starts with `begin;` and ends with `rollback;`; it only creates synthetic `@example.test` accounts inside that transaction and never touches existing accounts or registrations.
@@ -77,7 +79,7 @@ Not executed by Claude: its rolled-back top-level `delete` needs a tool confirma
 - **Hosted:** commit 77594ff pushed to `development`; the Cloudflare Pages check succeeded (deployed to https://development.oes-dev.pages.dev, behind Cloudflare Access). Claude cannot pass Access, so hosted behavior is in the owner checks below.
 
 ## 9. Pending owner tests
-1. Suite 05 in the SQL editor (section 7).
+1. ~~Suite 05 in the SQL editor~~: done, 37/37.
 2. On https://development.oes-dev.pages.dev: Home, Announcements, Resources and Help load with development data; Help shows no contact block unless one is configured.
 3. Signed in and eligible: My Profile, edit a field, tap Schedule: the dialog appears; Continue editing keeps the text; Discard changes leaves. With unsaved edits, Sign out completes without a prompt.
 4. With a contact email shared: change it and save; sharing turns off; share again to publish the new address.
@@ -94,7 +96,6 @@ Not executed by Claude: its rolled-back top-level `delete` needs a tool confirma
 - **Admin UI:** the `/admin` page is a placeholder behind sign-in and TOTP MFA, separate from attendee navigation, and must not be presented as secure beyond what RLS enforces.
 
 ## 11. Remaining issues
-- Suite 05 revised run pending (owner).
 - Hosted two-account tests (Phase 008 and the new consent and refresh behavior) pending.
 - The Home Announcements section still repeats the urgent notices shown above it (existing layout, unchanged to avoid a redesign).
 - "Post-conference" resources are distinguishable only by their own title and description until a schema field exists.

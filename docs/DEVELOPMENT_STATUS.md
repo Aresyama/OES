@@ -1,13 +1,13 @@
 # Development Status
 
-**Current phase:** 009, announcements, resources and attendee experience consolidation: implemented and pushed to `development` (2026-12-05). Awaiting the owner's suite 05 run, hosted checks and the Phase 010 specification.
+**Current phase:** 009, announcements, resources and attendee experience consolidation: implemented and pushed to `development` (2026-12-05). Awaiting hosted owner checks and the Phase 010 specification.
 
 ## Phase 009 (2026-12-05)
 - Directory privacy: a failed directory or detail refresh hides earlier listings immediately (Retry); they return only after a successful load. Replaces the Phase 008 5-minute stale window.
 - Migration `20261205212238_disable_profile_photos_renew_email_consent` (development only): `photo_url` not client-writable on profiles nor readable in the directory; changing or clearing the contact email turns email sharing off until consented again.
 - My Profile: email-change notice, withdrawal never blocked by unrelated unsaved edits, in-app unsaved-changes dialog (sign-out and account switches never blocked).
 - Announcements: two urgent notices on Home plus View all, not-an-emergency-service note, expiry and refresh on details. Resources: all database kinds, availability labels, valid links only, conference evaluation URL. Help rewritten for implemented features; organizer contact only when configured. Prototype wording removed from live screens.
-- Database suites 01 to 04 and 06 to 10 pass on the development project (new suite 10: 27). Suite 05 (37 assertions, now count-independent) awaits the owner's SQL editor run. Advisors: no new findings.
+- Database suites 01 to 04 and 06 to 10 pass on the development project (new suite 10: 27). Suite 05 (37 assertions, now count-independent): 37/37, run by the owner in the SQL editor. Advisors: no new findings.
 - `npm run check`: 21 files, 319 tests. Browser checks (Playwright + axe, 390 and 1280 px): 0 violations, no horizontal scrolling, no console errors. Details: COMPLETION_REPORT_PHASE_009.md.
 
 ## Phase 008 (2026-12-05)
