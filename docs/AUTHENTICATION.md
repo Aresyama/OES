@@ -110,7 +110,7 @@ Checklist:
 | Code verification (`/verify`) | 30 per 5 minutes **per IP address** | Supabase |
 | MFA challenge and verify | 15 per minute per IP, not adjustable | Supabase |
 
-Development testing fits within these defaults. The owner reports the actual development values in the completion report.
+Development values (owner-reported, 2026-12-05): 25 emails/hour, 30 verifications and 30 sign-ins per 5 minutes per IP, 150 token refreshes per 5 minutes, minimum interval per user 60 seconds (changed from 1). Development testing fits within these.
 
 **Production plan for about 250 attendees** (owner decisions; no paid upgrade without approval):
 - **Email volume:** 250 first sign-ins, plus about 30% resends and later re-sign-ins on new devices, is roughly 350 to 500 emails clustered around opening day. That exceeds the Resend free daily cap of 100. Options: Resend Pro for the event month, or encourage sign-in in the weeks before the event (spreading volume under 100 per day) and keep a paid fallback ready.

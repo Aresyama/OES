@@ -1,13 +1,14 @@
 # Development Status
 
-**Current phase:** 005, MeetCairn identity, passwordless authentication, membership verification and administrator MFA: implemented and verified by automated tests; hosted end-to-end testing with the owner in progress (2026-12-04). Do not start Phase 006 without its specification.
+**Current phase:** 005, MeetCairn identity, passwordless authentication, membership verification and administrator MFA: complete and verified end to end on the hosted development site (2026-12-05). Awaiting the Phase 006 specification.
 
 ## Phase 005 (2026-12-04)
 - Migrations `20261205012621_membership_verification` and `20261205013141_rpc_invoker_wrappers` (development project only): identity-bound eligibility, `verify_conference_membership`, `withdraw_directory_consent`.
 - Database tests: 7 suites, 199 assertions passing (new suite 07: 45). Advisors: security INFO only (intentional), performance unused-index INFO only.
 - Frontend: app modes, live data source and mappers, Supabase Auth provider, email-code sign-in, membership result and account dialogs, `/admin` with TOTP MFA, MeetCairn metadata. `npm run check`: 12 files, 191 tests.
+- Hosted development site is in live mode (commits `03d215c`, `e32fc8f`).
 - Hosted: Cloudflare preview environment set to live mode with public Supabase values; CSP allows the development Supabase origin.
-- Owner-dependent: dashboard Auth settings and email templates, real email delivery, first administrator provisioning, MFA enrollment. Results: COMPLETION_REPORT_PHASE_005.md.
+- Owner verified on the hosted site: Resend delivery to Gmail, 6-digit code sign-in, session restore, unmatched state, membership verification, account dialog, TOTP enrollment and challenge at `/admin`. One defect found and fixed (`user_profiles` initialization request not sent). The owner is administrator of the dev `oes2027` conference with a dev registration. Results: COMPLETION_REPORT_PHASE_005.md.
 
 ## Phase 004 (2026-12-01)
 - 7 migrations applied to `njrhqkhmeipbuqptesyx` only: 22 tables, composite conference FKs, validation/audit/directory triggers, private helpers, explicit grants, 66 RLS policies. Production project untouched.
