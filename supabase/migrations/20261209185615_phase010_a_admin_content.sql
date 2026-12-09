@@ -1,0 +1,3 @@
+-- Placeholder recorded on the development project by mistake (Phase 010). Contains no changes.
+-- Phase 010 (1 of 3): conference administration of content. See supabase/migrations/phase010_a_admin_content.sql.
+-- (applied from the repository file verbatim below)
