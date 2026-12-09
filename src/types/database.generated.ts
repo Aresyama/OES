@@ -327,7 +327,7 @@ export type Database = {
           label: string
           mime_type: string
           status?: string
-          storage_path?: string | null
+          storage_path?: never
           updated_at?: string
           width?: number | null
         }
@@ -342,11 +342,19 @@ export type Database = {
           label?: string
           mime_type?: string
           status?: string
-          storage_path?: string | null
+          storage_path?: never
           updated_at?: string
           width?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "conference_assets_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conference_days: {
         Row: {
@@ -526,7 +534,7 @@ export type Database = {
           organization_id: string
           primary_color: string | null
           published_at: string | null
-          registration_links: Json
+          registration_links: NonNullable<Json>
           registration_url: string | null
           secondary_color: string | null
           short_name: string
@@ -557,7 +565,7 @@ export type Database = {
           organization_id: string
           primary_color?: string | null
           published_at?: string | null
-          registration_links?: Json
+          registration_links?: NonNullable<Json>
           registration_url?: string | null
           secondary_color?: string | null
           short_name: string
@@ -587,7 +595,7 @@ export type Database = {
           organization_id?: string
           primary_color?: string | null
           published_at?: string | null
-          registration_links?: Json
+          registration_links?: NonNullable<Json>
           registration_url?: string | null
           secondary_color?: string | null
           short_name?: string
@@ -601,6 +609,13 @@ export type Database = {
           year?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "conferences_logo_asset_fkey"
+            columns: ["id", "logo_asset_id"]
+            isOneToOne: false
+            referencedRelation: "conference_assets"
+            referencedColumns: ["conference_id", "id"]
+          },
           {
             foreignKeyName: "conferences_organization_id_fkey"
             columns: ["organization_id"]
@@ -690,7 +705,7 @@ export type Database = {
         Row: {
           completed_at: string
           conference_id: string
-          counts: Json
+          counts: NonNullable<Json>
           created_at: string
           created_by: string | null
           file_label: string | null
@@ -704,7 +719,7 @@ export type Database = {
         Insert: {
           completed_at?: string
           conference_id: string
-          counts: Json
+          counts: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           file_label?: string | null
@@ -717,7 +732,7 @@ export type Database = {
         Update: {
           completed_at?: string
           conference_id?: string
-          counts?: Json
+          counts?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           file_label?: string | null
@@ -728,6 +743,13 @@ export type Database = {
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "registration_import_batches_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "registration_import_batches_source_fkey"
             columns: ["conference_id", "source_id"]
@@ -774,6 +796,27 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "registration_source_observations_first_batch_fkey"
+            columns: ["conference_id", "first_batch_id"]
+            isOneToOne: false
+            referencedRelation: "registration_import_batches"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "registration_source_observations_last_batch_fkey"
+            columns: ["conference_id", "last_batch_id"]
+            isOneToOne: false
+            referencedRelation: "registration_import_batches"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
+            foreignKeyName: "registration_source_observations_registrant_fkey"
+            columns: ["conference_id", "registrant_id"]
+            isOneToOne: false
+            referencedRelation: "conference_registrants"
+            referencedColumns: ["conference_id", "id"]
+          },
+          {
             foreignKeyName: "registration_source_observations_source_fkey"
             columns: ["conference_id", "source_id"]
             isOneToOne: false
@@ -790,7 +833,7 @@ export type Database = {
           id: string
           name: string
           notes: string | null
-          status_mappings: Json
+          status_mappings: NonNullable<Json>
           updated_at: string
         }
         ComputedFields: never
@@ -801,7 +844,7 @@ export type Database = {
           id?: string
           name: string
           notes?: string | null
-          status_mappings?: Json
+          status_mappings?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -811,10 +854,18 @@ export type Database = {
           id?: string
           name?: string
           notes?: string | null
-          status_mappings?: Json
+          status_mappings?: NonNullable<Json>
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "registration_sources_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       resources: {
         Row: {
@@ -864,6 +915,13 @@ export type Database = {
           url?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "resources_asset_fkey"
+            columns: ["conference_id", "asset_id"]
+            isOneToOne: false
+            referencedRelation: "conference_assets"
+            referencedColumns: ["conference_id", "id"]
+          },
           {
             foreignKeyName: "resources_conference_id_fkey"
             columns: ["conference_id"]
@@ -1180,6 +1238,13 @@ export type Database = {
             referencedRelation: "conferences"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "speakers_photo_asset_fkey"
+            columns: ["conference_id", "photo_asset_id"]
+            isOneToOne: false
+            referencedRelation: "conference_assets"
+            referencedColumns: ["conference_id", "id"]
+          },
         ]
       }
       sponsors: {
@@ -1233,6 +1298,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "conferences"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sponsors_logo_asset_fkey"
+            columns: ["conference_id", "logo_asset_id"]
+            isOneToOne: false
+            referencedRelation: "conference_assets"
+            referencedColumns: ["conference_id", "id"]
           },
         ]
       }
@@ -1384,8 +1456,31 @@ export type Database = {
     }
     Functions: {
       admin_add_registrant: {
-        Args: { p_conference_id: string; p_email: string; p_full_name: string | null }
-        Returns: Database["public"]["Tables"]["conference_registrants"]["Row"]
+        Args: { p_conference_id: string; p_email: string; p_full_name: string }
+        Returns: {
+          access_source: string
+          conference_id: string
+          decided_at: string | null
+          decided_by: string | null
+          external_registration_id: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          imported_at: string
+          last_name: string | null
+          normalized_email: string | null
+          registration_email: string
+          registration_status: string
+          revoked_reason: string | null
+          source_registered_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conference_registrants"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       admin_commit_registration_import: {
         Args: {
@@ -1393,7 +1488,7 @@ export type Database = {
           p_approved_revocations: number[]
           p_conference_id: string
           p_excluded_rows: number[]
-          p_file_label: string | null
+          p_file_label: string
           p_idempotency_key: string
           p_options: Json
           p_rows: Json
@@ -1406,28 +1501,65 @@ export type Database = {
         Args: {
           p_byte_size: number
           p_conference_id: string
-          p_height: number | null
+          p_height: number
           p_kind: string
           p_label: string
           p_mime_type: string
-          p_width: number | null
+          p_width: number
         }
-        Returns: Database["public"]["Tables"]["conference_assets"]["Row"]
+        Returns: {
+          byte_size: number
+          conference_id: string
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          kind: string
+          label: string
+          mime_type: string
+          status: string
+          storage_path: string | null
+          updated_at: string
+          width: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conference_assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       admin_finalize_asset: {
         Args: { p_asset_id: string }
-        Returns: Database["public"]["Tables"]["conference_assets"]["Row"]
+        Returns: {
+          byte_size: number
+          conference_id: string
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          kind: string
+          label: string
+          mime_type: string
+          status: string
+          storage_path: string | null
+          updated_at: string
+          width: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conference_assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
-      admin_forget_asset: {
-        Args: { p_asset_id: string }
-        Returns: undefined
-      }
+      admin_forget_asset: { Args: { p_asset_id: string }; Returns: undefined }
       admin_list_assets: {
         Args: { p_conference_id: string }
         Returns: {
           byte_size: number
           created_at: string
-          height: number | null
+          height: number
           id: string
           in_use: boolean
           kind: string
@@ -1436,30 +1568,94 @@ export type Database = {
           status: string
           storage_path: string
           stored: boolean
-          width: number | null
+          width: number
         }[]
       }
       admin_preview_registration_import: {
-        Args: { p_conference_id: string; p_options: Json; p_rows: Json; p_source_id: string }
+        Args: {
+          p_conference_id: string
+          p_options: Json
+          p_rows: Json
+          p_source_id: string
+        }
         Returns: Json
       }
       admin_save_session: {
         Args: {
           p_conference_id: string
-          p_expected_updated_at: string | null
+          p_expected_updated_at: string
           p_session: Json
-          p_session_id: string | null
+          p_session_id: string
           p_speakers: Json
         }
-        Returns: Database["public"]["Tables"]["sessions"]["Row"]
+        Returns: {
+          conference_id: string
+          created_at: string
+          day_id: string
+          description: string | null
+          display_order: number
+          end_at: string
+          featured: boolean
+          first_published_at: string | null
+          id: string
+          notice: string | null
+          room_id: string | null
+          schedule_status: string
+          short_description: string | null
+          start_at: string
+          status: string
+          title: string
+          track_id: string | null
+          type_id: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       admin_set_registrant_access: {
-        Args: { p_action: string; p_expected_updated_at: string; p_reason: string | null; p_registrant_id: string }
+        Args: {
+          p_action: string
+          p_expected_updated_at: string
+          p_reason: string
+          p_registrant_id: string
+        }
         Returns: Json
       }
       admin_update_registrant: {
-        Args: { p_email: string; p_expected_updated_at: string; p_full_name: string | null; p_registrant_id: string }
-        Returns: Database["public"]["Tables"]["conference_registrants"]["Row"]
+        Args: {
+          p_email: string
+          p_expected_updated_at: string
+          p_full_name: string
+          p_registrant_id: string
+        }
+        Returns: {
+          access_source: string
+          conference_id: string
+          decided_at: string | null
+          decided_by: string | null
+          external_registration_id: string | null
+          first_name: string | null
+          full_name: string | null
+          id: string
+          imported_at: string
+          last_name: string | null
+          normalized_email: string | null
+          registration_email: string
+          registration_status: string
+          revoked_reason: string | null
+          source_registered_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conference_registrants"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       verify_conference_membership: {
         Args: { p_conference_id: string }

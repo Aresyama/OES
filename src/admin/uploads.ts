@@ -27,8 +27,9 @@ export async function uploadAsset(
     p_kind: kind,
     p_mime_type: verdict.type,
     p_byte_size: file.size,
-    p_width: verdict.width,
-    p_height: verdict.height,
+    // The database accepts NULL dimensions for documents; generated types do not say so.
+    p_width: verdict.width as number,
+    p_height: verdict.height as number,
     p_label: file.name,
   })
   if (created.error || !created.data) return { ok: false, stage: 'register', message: 'The upload could not be started.', cause: created.error }

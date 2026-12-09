@@ -64,6 +64,9 @@ export function must<T>(result: { data: T | null; error: unknown }): T {
 
 type Untyped = SupabaseClient
 
+/** Generated types mark every function argument as required text; these database functions accept SQL NULL. */
+const nullable = <T>(value: T | null) => value as T
+
 export interface SaveResult<T> {
   status: 'saved' | 'conflict'
   row: T | null
@@ -150,8 +153,8 @@ export function createAdminApi(client: TypedSupabaseClient) {
       return must(
         await client.rpc('admin_save_session', {
           p_conference_id: args.conferenceId,
-          p_session_id: args.sessionId,
-          p_expected_updated_at: args.expectedUpdatedAt,
+          p_session_id: nullable(args.sessionId),
+          p_expected_updated_at: nullable(args.expectedUpdatedAt),
           p_session: args.session as Json,
           p_speakers: args.speakers as Json,
         }),
@@ -282,7 +285,7 @@ export function createAdminApi(client: TypedSupabaseClient) {
           p_options: args.options as unknown as Json,
           p_token: args.token,
           p_idempotency_key: args.idempotencyKey,
-          p_file_label: args.fileLabel,
+          p_file_label: nullable(args.fileLabel),
           p_excluded_rows: args.excludedRows,
           p_approved_revocations: args.approvedRevocations,
           p_approved_reinstatements: args.approvedReinstatements,
@@ -291,7 +294,7 @@ export function createAdminApi(client: TypedSupabaseClient) {
     },
 
     async addRegistrant(conferenceId: string, email: string, fullName: string | null): Promise<RegistrantRow> {
-      return must(await client.rpc('admin_add_registrant', { p_conference_id: conferenceId, p_email: email, p_full_name: fullName }))
+      return must(await client.rpc('admin_add_registrant', { p_conference_id: conferenceId, p_email: email, p_full_name: nullable(fullName) }))
     },
 
     async updateRegistrant(id: string, expectedUpdatedAt: string, email: string, fullName: string | null): Promise<RegistrantRow> {
@@ -300,7 +303,7 @@ export function createAdminApi(client: TypedSupabaseClient) {
           p_registrant_id: id,
           p_expected_updated_at: expectedUpdatedAt,
           p_email: email,
-          p_full_name: fullName,
+          p_full_name: nullable(fullName),
         }),
       )
     },
@@ -311,7 +314,7 @@ export function createAdminApi(client: TypedSupabaseClient) {
           p_registrant_id: id,
           p_expected_updated_at: expectedUpdatedAt,
           p_action: action,
-          p_reason: reason,
+          p_reason: nullable(reason),
         }),
       ) as unknown as { registration_status: string; membership: 'none' | 'active' | 'revoked'; account_email_matches: boolean | null }
     },
