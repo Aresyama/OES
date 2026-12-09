@@ -46,6 +46,8 @@ describe('conference administration', () => {
     renderRoute('/admin/c/oes2027')
     const metric = (await screen.findByText('Verified attendees')).closest('div')!
     expect(within(metric).getByText('Unavailable')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Import registrations' })).toHaveAttribute('href', '/admin/c/oes2027/attendees/import')
+    expect(screen.getByText('No registrations have been imported yet.')).toBeInTheDocument()
   })
 
   it('creates a draft day scoped to the conference', async () => {
@@ -110,6 +112,47 @@ describe('conference administration', () => {
       }),
     )
     expect(await screen.findByRole('heading', { name: 'Schedule' })).toBeInTheDocument()
+  })
+
+  it('filters the schedule and duplicates a session as a new draft with its speakers', async () => {
+    const save = vi.fn(async (_name: string, _args: Record<string, unknown>) => ({ data: { ...(liveTables.sessions[0] as object), id: 'ses-copy' }, error: null }))
+    useAdmin({ rpc: (name, args) => (name === 'admin_save_session' ? save(name, args) : undefined) })
+    const user = userEvent.setup()
+    renderRoute('/admin/c/oes2027/schedule')
+    expect(await screen.findByText('2 of 2 sessions')).toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Track'), 'track-1')
+    expect(screen.getByText('1 of 2 sessions')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await user.selectOptions(screen.getByLabelText('Location'), 'none')
+    expect(screen.getByRole('link', { name: 'Sunrise Paddle' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Future of the Outdoor Economy/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    await user.click(screen.getByRole('link', { name: 'Duplicate The Future of the Outdoor Economy (live)' }))
+    expect(await screen.findByLabelText(/^Title/)).toHaveValue('Copy of The Future of the Outdoor Economy (live)')
+    await user.click(screen.getByLabelText('Save anyway; these overlaps are intentional'))
+    await user.click(screen.getByRole('button', { name: 'Create session' }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    expect(save).toHaveBeenCalledWith(
+      'admin_save_session',
+      expect.objectContaining({
+        p_session_id: null,
+        p_session: expect.objectContaining({ title: 'Copy of The Future of the Outdoor Economy (live)', room_id: 'room-1', schedule_status: 'scheduled' }),
+        p_speakers: [{ speaker_id: 'spk-1', optional_role: null }],
+      }),
+    )
+    expect(save.mock.calls[0][1].p_session).not.toHaveProperty('status')
+  })
+
+  it('previews drafts read-only, separate from the attendee app', async () => {
+    const draft = { ...(liveTables.sessions[1] as object), id: 'ses-draft', title: 'Unannounced workshop', status: 'draft' }
+    useAdmin({ tables: { sessions: [...liveTables.sessions, draft] } })
+    renderRoute('/admin/c/oes2027/preview')
+    expect(await screen.findByText('Unannounced workshop')).toBeInTheDocument()
+    expect(screen.getByText(/Draft preview: not visible to attendees/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Announcements' })).toBeInTheDocument()
+    expect(screen.getByText('Hello from the database.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /agenda/i })).not.toBeInTheDocument()
+    expect(await axeViolations()).toEqual([])
   })
 
   it('adds a registration with the email exactly as entered', async () => {

@@ -49,6 +49,13 @@ Details: docs/AUTHENTICATION.md.
 - `/admin`: sign-in, assignment check, authenticator-app (TOTP) MFA; administrator access requires aal2.
 - Live public content (Phase 006) and live personal agenda (Phase 007: `agenda_entries`, cross-device, eligibility-gated additions, owner cleanup after revocation); live attendee profiles and opt-in directory (Phase 008: separate directory and contact-email consent, optional onboarding, owner cleanup after revocation).
 
+## Approved and implemented (Phase 010: conference administration and operations)
+Details: docs/ADMINISTRATION.md, STORAGE.md, REGISTRATION_IMPORTS.md, ORGANIZER_GUIDE.md.
+- Organizer interface at `/admin` for MFA-verified, owner-assigned conference administrators (no self-service roles, no platform admin).
+- Conference settings and branding, additional registration links, publication; program days, types, tracks; schedule editor with time-zone handling, conflicts, cancel/restore and change announcements; speakers, venues and rooms, announcements, resources, sponsors, information; draft preview; activity log.
+- Private file storage with signed URLs for conference logo, speaker photos, sponsor logos and PDF resources.
+- Registration management and review-first DSE XLSX/CSV imports (no automatic revocation; approval for revocations and reinstatements).
+
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.
 - Passwordless email-code authentication via Supabase Auth.
@@ -64,7 +71,6 @@ Details: docs/AUTHENTICATION.md.
 - Attendee Directory: name, organization, title; optional bio, photo, interests, links.
 - Announcements: updates, schedule changes, reminders, urgent notices.
 - Conference Information: speakers, venues, maps, parking/transport, accessibility, sponsors, resources, registration link, organizer contact.
-- Admin: manage content, schedules, speakers, venues, announcements, resources, attendee eligibility.
 
 ## Out of scope
 Ticketing/payments, direct messaging, live chat, social feeds, AI matchmaking, gamification/leaderboards, live streaming, native apps, subscription billing, automated org onboarding, full SaaS admin.

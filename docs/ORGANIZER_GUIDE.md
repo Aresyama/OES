@@ -1,28 +1,92 @@
 # Organizer guide
 
-For conference organizers using MeetCairn administration. The development site contains fictional data only.
+For conference organizers using MeetCairn administration. Everything is done on the website; you never need SQL, dashboards or code. The development site contains fictional data only.
 
-## Signing in
-Open `/admin`, sign in with your email code, and enter the code from your authenticator app. Your account must be assigned to the conference by the project owner.
+## 1. Signing in
+1. Open the site and go to `/admin`. If you are signed in to the attendee app, the account dialog also links to administration.
+2. Enter your email address and the 6-digit code you receive.
+3. Enter the code from your authenticator app. The first time, you scan a QR code to set the app up.
 
-## Before publishing
-1. Settings: dates, time zone, welcome message, contact, registration links, logo and colors.
-2. Days, types and tracks, then venues and rooms, then speakers.
-3. Sessions: times are entered in the conference time zone. Overlaps in the same room or for the same speaker are flagged; you can save anyway if intentional.
-4. Information, resources and sponsors.
-5. Check Overview > Publication readiness and Draft preview. Publish items individually, then publish the conference in Settings.
+You can only sign in as an organizer if the project owner has assigned your account to the conference. If you see "Access denied", contact the project owner. Never share your sign-in codes or authenticator codes with anyone, including other organizers.
 
-## During the event
-- Changing the time or room of a published session marks it Rescheduled; you are offered a draft announcement. Nothing is sent until you publish it.
-- Cancel sessions instead of deleting them; attendees who saved them keep them with a Canceled label.
-- Urgent announcements need an expiration time and appear on everyone's home screen.
+## 2. Setting up the conference (Settings)
+- Name, short name, description and welcome message.
+- Dates and time zone. All session times are entered and shown in the conference time zone, not your device's time zone. Changing the time zone never moves existing sessions; dates that would leave existing days outside the conference are refused.
+- Contact details, the main registration link and any additional labeled registration links, and the evaluation link.
+- Logo (PNG, JPEG or WebP, up to 5 MB) and brand colors.
+- Publish, unpublish or archive the conference. Each asks for confirmation. Attendees see nothing until the conference itself is published.
 
-## Registrations
-- Import: Attendees > Import registrations. Choose the source, choose the .xlsx or .csv export, check the columns and status meanings, review the preview, approve any revocations or reinstatements, then import.
-- Add, edit, revoke (with a reason) or reinstate single registrations under Attendees.
-- People missing from a new file are never removed automatically.
+## 3. Building the program
+Work in this order, because sessions refer to the other items:
+1. **Program setup**: days, session types and tracks.
+2. **Locations**: venues (address and coordinates are optional, useful for outdoor sites) and their rooms.
+3. **Speakers**: name, title, organization, biography, links, photograph and featured status. Use the search box to find a speaker.
+4. **Schedule**: Add session. Choose the day, start and end time, type, optional track and room, and add speakers in order with optional roles. You can create a new speaker from the session form without losing your work.
+   - Overlaps in the same room or for the same speaker are listed. If the overlap is intentional, tick "Save anyway".
+   - When clocks change for daylight saving time, a time that does not exist is refused and a time that happens twice asks you which one you mean.
+   - Use the filters (day, type, track, location, publication, schedule status) and Clear filters to find sessions. Duplicate creates a new draft copy.
 
-## If something goes wrong
-- "Updated by another organizer": review the latest version and save again.
-- "Verification may have expired": reload the page and verify again.
-- Exceptional procedures (for example changing the email of a claimed registration) require the project owner.
+Items you cannot delete: anything used by a session, sessions that were ever published, and sessions someone saved to their agenda. Cancel those instead.
+
+## 4. Publishing and preview
+- New items start as drafts. Publish each item when it is ready. A published session only appears if its day, type, track, room and speakers are published too; the message tells you what is missing.
+- **Overview > Publication readiness** lists what still needs attention. Warnings do not stop you from publishing.
+- **Draft preview** shows everything, drafts included, with a "Draft preview" label. It is only visible to organizers. **Open attendee app** shows exactly what attendees see.
+
+## 5. During the event
+- **Moving a session** (time or room) after it was published marks it Rescheduled. Attendees who saved it keep it in their agenda with the new details.
+- **Canceling** keeps the session visible with a Canceled label. Restore brings it back.
+- After either change you are offered a draft announcement with the details filled in. Nothing is sent until you publish it.
+- **Unpublishing** hides a session; attendees who saved it will see it as no longer available.
+
+## 6. Announcements
+Title, message, priority (Information, Update, Urgent), publication time and expiration. Save as draft, publish now, or schedule a publication time. Urgent announcements need an expiration time and appear at the top of everyone's home screen. The app does not send push notifications, text messages or email, and it is not an emergency alert service. Announcements can be published from a phone.
+
+## 7. Files
+- Speaker photographs, sponsor logos and the conference logo: PNG, JPEG or WebP up to 5 MB. Presentation and resource documents: PDF up to 25 MB. SVG and other formats are refused.
+- Choose the file in the form, then save the form. Replacing a file keeps the old one until the new one is saved.
+- **Files** lists every uploaded file and where it is used. Unused files can be removed; files in use cannot.
+- Files are private. Attendees get temporary links (valid for up to an hour) only for files attached to published content. Files are not scanned for viruses; only upload files from trusted sources.
+
+## 8. Registrations
+Registration and payment stay in DSE. This app only decides who may use the attendee features.
+
+**Importing a DSE export** (Attendees > Import registrations):
+1. Choose or create the registration source (for example "DSE main registration").
+2. Choose the `.xlsx` or `.csv` file. You do not need to convert Excel files. The file never leaves your browser; only email, name, status and registration time are sent. Phone numbers are ignored.
+3. Check the columns and confirm what each status means (for example "Registered" means eligible). Unknown statuses are never treated as eligible.
+4. Review the preview: new, updated, unchanged, duplicate, invalid, excluded and "needs review" rows, with the row numbers from your file. Rows whose email column holds only a number (such as a summary line at the end of a DSE export) are excluded.
+5. Approve any proposed revocations or reinstatements individually, then confirm.
+6. The result shows what actually changed. Import history keeps the counts (never the file).
+
+Importing the same file again does not create duplicates. People missing from a newer file are never removed automatically, and someone you revoked by hand stays revoked even if a later file lists them.
+
+**Single registrations** (Attendees): add an approved person by hand (speakers, staff, volunteers, complimentary guests), correct a name, correct the email of a registration nobody has claimed yet, revoke access with a reason, or reinstate access. Revoking takes effect immediately; the person's saved agenda and profile are kept.
+
+The Attendees list shows three different things: the registration (from DSE or added by hand), whether that registration may use the app (eligible or revoked), and whether someone has signed in and claimed it (verified). None of these mean the person attended or paid.
+
+## 9. Helping an attendee who cannot get in
+- Ask which email address they registered with and which one they sign in with. They must match exactly (letter case does not matter, but dots and `+` parts do).
+- Search the Attendees list for their registration email. If it is missing, add them (if approved). If it is revoked, reinstate it if appropriate. If it was never claimed and the email is wrong, correct it.
+- Ask them to sign out and sign in again, then open the conference.
+- Never ask an attendee for their sign-in code or authenticator code.
+
+## 10. Activity
+**Activity** shows the latest 200 administrative changes (what changed and when, without personal details). **Import history** shows each import. These are records, not an undo button.
+
+## 11. Messages you may see
+- "This item was updated by another organizer": your changes are still in the form. Review the latest version and save again.
+- "You do not have administrator access to do this. Your verification may have expired…": reload the page and enter your authenticator code again.
+- A dependency message (for example "used by a session"): change or remove the session first.
+
+## 12. Needs the project owner (trusted technical support)
+- Adding or removing organizers.
+- Changing the email of a registration someone has already claimed, or moving an account between people.
+- Deleting a draft session that cannot be deleted from the website, or other database maintenance.
+- Organizer account recovery (lost authenticator app).
+
+## Known limitations
+- No bulk email, invitations or notifications.
+- No automatic virus scanning of uploaded files.
+- Signed file links already handed out keep working until they expire (up to an hour) after content is unpublished.
+- No undo or revision history; the activity log records changes but cannot reverse them.

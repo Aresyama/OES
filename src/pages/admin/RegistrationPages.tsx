@@ -73,6 +73,7 @@ export function AttendeesAdminPage() {
   const state = useAdminLoad(() => api.listRegistrants(conference.id), [api, conference.id])
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
+  const [sourceFilter, setSourceFilter] = useState('')
   const [dialog, setDialog] = useState<Dialogs>(null)
   const [flash, setFlash] = useFlash()
 
@@ -118,10 +119,11 @@ export function AttendeesAdminPage() {
               if (filter === 'manual') return r.access_source === 'manual'
               return true
             })
+            .filter((r) => !sourceFilter || observations.some((o) => o.registrant_id === r.id && o.source_id === sourceFilter))
           const shown = rows.slice(0, 200)
           return (
             <>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <SearchInput label="Search by email or name" hideLabel={false} value={query} onChange={(e) => setQuery(e.target.value)} />
                 <Select
                   label="Show"
@@ -135,6 +137,13 @@ export function AttendeesAdminPage() {
                     { value: 'unclaimed', label: 'Not yet verified' },
                     { value: 'manual', label: 'Added manually' },
                   ]}
+                />
+                <Select
+                  label="Registration source"
+                  value={sourceFilter}
+                  placeholder="All sources"
+                  onChange={(e) => setSourceFilter(e.target.value)}
+                  options={data.sources.map((s) => ({ value: s.id, label: s.name }))}
                 />
               </div>
               <p role="status" className="text-meta">

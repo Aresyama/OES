@@ -1,12 +1,15 @@
 # Development Status
 
-**Current phase:** 010, conference administration and operations: in progress (2026-12-09). Frontend and migrations complete locally; migrations not yet applied to the development project.
+**Current phase:** 010, conference administration and operations: implemented and deployed to the hosted development site (2026-12-09), awaiting the owner's organizer acceptance checklist (COMPLETION_REPORT_PHASE_010.md).
 
-## Phase 010 (in progress, 2026-12-09)
-- Migrations `20261209190000_phase010_admin_content_schema`, `20261209190100_phase010_conference_assets`, `20261209190200_phase010_registration_management`. The Supabase tool's confirmation prompt never reaches the owner, so they are applied by the owner in the SQL Editor (`/mnt/project-files/phase-010/APPLY_PHASE_010_MIGRATIONS.sql`, one transaction, also records the versions). Verified on a local PostgreSQL 16 with stubbed Auth and Storage schemas: suites 01 to 13 pass (new 11: 54, 12: 51, 13: 67). Two empty placeholder migrations (20261209180603, 20261209185615) were recorded on dev by mistake; matching comment-only files keep the history aligned.
-- Administration interface under `/admin/c/:slug` (lazy-loaded): overview and readiness, settings, schedule and session editor, program setup, speakers, locations, announcements, resources, sponsors, information, files, draft preview, activity, attendees, import wizard and history. Docs: ADMINISTRATION.md, STORAGE.md, REGISTRATION_IMPORTS.md, ORGANIZER_GUIDE.md.
+## Phase 010 (2026-12-09)
+- Migrations `20261209190000_phase010_admin_content_schema`, `20261209190100_phase010_conference_assets`, `20261209190200_phase010_registration_management` applied to the development project by the owner in the SQL Editor (the Supabase tool's confirmation prompt cannot be answered here; the script ran in one transaction and recorded the versions). `20261209193934_phase010_conference_logo_fk_index` applied through the Supabase tool. Two empty placeholder migrations (20261209180603, 20261209185615) were recorded on dev by mistake; matching files keep the history aligned. Types regenerated.
+- Database suites on the development project, all passing: 01: 29, 02: 20, 03: 16, 04: 28, 05: 38, 06: 26, 07: 45, 08: 9, 09: 38, 10: 27, 11: 54, 12: 51, 13: 67 (owner ran the combined script in the SQL Editor; suite 04 rescoped to synthetic accounts after a real dev listing made three assertions fail, then re-run). Advisors: no new security findings; the performance foreign-key finding fixed; unused-index INFO only.
+- Administration interface under `/admin/c/:slug` (lazy-loaded): overview (metrics, quick actions, latest import) and readiness, settings, schedule and session editor, program setup, speakers, locations, announcements, resources, sponsors, information, files, draft preview, activity, attendees, import wizard and history. Docs: ADMINISTRATION.md, STORAGE.md, REGISTRATION_IMPORTS.md, ORGANIZER_GUIDE.md.
 - Attendee app: uploaded files delivered through 1-hour signed URLs; additional registration links on Home.
-- `npm run check`: 23 files, 367 tests. Browser checks (live build, intercepted Supabase, 375 and 1280 px, 17 admin screens): 0 axe violations, no horizontal scrolling, no console errors, touch targets at least 44 px.
+- `npm run check`: 23 files, 370 tests. Browser checks (live build, intercepted Supabase, 375 and 1280 px, 17 admin screens): 0 axe violations, no horizontal scrolling, no console errors, touch targets at least 44 px.
+
+- Hosted development site deployed from `development` (Cloudflare Pages check passed). Organizer acceptance on the hosted site is pending (checklist in the completion report). The Phase 008 two-account directory test still needs a second eligible development account.
 
 ## Phase 009 (2026-12-05)
 - Directory privacy: a failed directory or detail refresh hides earlier listings immediately (Retry); they return only after a successful load. Replaces the Phase 008 5-minute stale window.
@@ -93,7 +96,7 @@
 None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a local build.
 
 ## Owner decisions needed (for launch)
-- DSE export details for the future import (which registration link is final, meaning of registration statuses).
+- DSE status meanings for the real export (configured per source in the import wizard) and which registration link is final.
 - Email capacity: owner plans to upgrade Resend for the event month; Supabase per-IP sign-in limits for shared venue Wi-Fi still need raising for the event (see AUTHENTICATION.md).
 - CAPTCHA for production sign-in: owner prefers no additional vendor; Cloudflare Turnstile (existing Cloudflare account) recommended for the production-hardening phase.
 - Whether schedule content is public before sign-in (currently yes, also in RLS).
@@ -101,4 +104,4 @@ None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a l
 - Production hosting under app.meetcairn.app and university privacy, accessibility and security review.
 
 ## Recommended next task
-Phase 008: attendee profiles and directory, after the owner's Phase 007 acceptance tests.
+Owner acceptance of Phase 010 with the organizer checklist; next phase only with a new specification.

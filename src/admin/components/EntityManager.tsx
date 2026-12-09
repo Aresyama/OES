@@ -2,6 +2,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useFlash } from '../useFlash'
 import { useState, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
+import { SearchInput } from '../../components/ui/SearchInput'
 import { EmptyState } from '../../components/ui/States'
 import type { ManagedTable } from '../api'
 import { useAdminConference, useAdminLoad, useAdminSession } from '../context'
@@ -36,6 +37,8 @@ export interface EntityConfig<T extends BaseRow> {
   publishNote?: string
   emptyText?: string
   sort?: (a: T, b: T) => number
+  /** Extra text matched by the list search (the label is always matched). */
+  searchText?: (row: T) => string
 }
 
 type Editing<T> = { mode: 'create' } | { mode: 'edit'; row: T; keep?: FormValues | null }
@@ -56,8 +59,11 @@ export function EntityManager<T extends BaseRow>({ config, intro }: { config: En
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [conflictNotice, setConflictNotice] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
 
   const rows = state.data ? (config.sort ? [...state.data].sort(config.sort) : state.data) : []
+  const q = query.trim().toLowerCase()
+  const visible = q ? rows.filter((row) => `${config.label(row)} ${config.searchText?.(row) ?? ''}`.toLowerCase().includes(q)) : rows
   const fields = typeof config.fields === 'function' ? config.fields(rows) : config.fields
 
   const save = async (values: FormValues): Promise<string | null> => {
@@ -161,8 +167,15 @@ export function EntityManager<T extends BaseRow>({ config, intro }: { config: En
           rows.length === 0 ? (
             <EmptyState title={`No ${config.plural.toLowerCase()} yet`} description={config.emptyText} />
           ) : (
+            <>
+            <div className="flex flex-col gap-1 sm:max-w-sm">
+              <SearchInput label={`Search ${config.plural.toLowerCase()}`} hideLabel={false} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <p role="status" className="text-meta">
+                {visible.length} of {rows.length} {config.plural.toLowerCase()}
+              </p>
+            </div>
             <ul className="flex flex-col gap-2" aria-label={config.plural}>
-              {rows.map((row) => (
+              {visible.map((row) => (
                 <li key={row.id} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-col gap-1">
                     <p className="text-card-heading break-words">{config.label(row)}</p>
@@ -203,6 +216,7 @@ export function EntityManager<T extends BaseRow>({ config, intro }: { config: En
                 </li>
               ))}
             </ul>
+            </>
           )
         }
       </LoadGate>

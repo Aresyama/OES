@@ -4,7 +4,7 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 
 ## Principles
 - Authorization lives in Postgres (grants + Row Level Security), never only in the UI.
-- Default deny: RLS is enabled on all 22 `public` tables, and table and column privileges are granted explicitly (Supabase's default grants on new tables are revoked in each migration).
+- Default deny: RLS is enabled on all 26 `public` tables, and table and column privileges are granted explicitly (Supabase's default grants on new tables are revoked in each migration).
 - Identity comes only from the verified JWT: `auth.uid()` and the `aal` claim. `user_metadata` and other user-editable claims are never used.
 - Prototype mode (fictional data, simulated sign-in) never reaches the database: the demo user is a client-side placeholder with no JWT and grants nothing.
 
@@ -14,7 +14,7 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 | Public visitor | `anon` | Read published content of published conferences |
 | Signed-in user | `authenticated`, no active membership | Public content; own `user_profiles` row; own memberships and admin assignments (read only) |
 | Eligible attendee | Active, verified membership linked to an eligible registrant of a published conference, AND a confirmed Auth identity whose current email matches the registration (Phase 005) | Own attendee profile and agenda; directory of the same conference |
-| Conference admin | Row in `conference_admins` **and** JWT `aal = aal2` | Read and write all content of that conference (including drafts), manage its registrants, read its memberships and audit log |
+| Conference admin | Row in `conference_admins` **and** JWT `aal = aal2` | Read and write all content of that conference (including drafts), manage its files and registrants through trusted functions, read its memberships, import history and audit log |
 | Trusted operator | `service_role` / SQL editor (server-side only) | Provisioning: organizations, conferences, admin assignments, memberships |
 
 Being an admin does not make someone an attendee, and grants no access to attendee profiles, the directory or personal agendas. Admin rights never extend to other conferences of the same organization.
@@ -42,6 +42,9 @@ Being an admin does not make someone an attendee, and grants no access to attend
 - **Agendas:** owner reads and deletes (also after revocation, for cleanup); insert requires current eligibility and a published, non-canceled session of the same conference (Phase 007 migration `20261205183304`); no updates; admins have no access, and an admin assignment or MFA never grants attendee eligibility.
 - **Audit log:** conference admins (aal2) read their conference's entries; no client writes.
 - `resources.storage_path` is excluded from client column grants.
+- **Registrants (Phase 010):** direct client inserts and updates are revoked; administrators change registrations only through `SECURITY DEFINER` functions that re-check `is_conference_admin` and apply the import rules (no automatic revocation, unknown statuses never grant, revocations and reinstatements only when approved, emails never merged or rewritten).
+- **Registration sources, batches, observations (Phase 010):** admins (aal2) of the conference read them; sources are insertable and updatable by admins (name, status meanings, notes only); batches and observations are written only by the commit function.
+- **Files (Phase 010):** `conference_assets` is admin-read-only; rows are written by functions. Storage bucket `conference-assets` is private. Storage policies: insert only to the exact path of a pending asset of a conference the caller administers (no overwrite); select (needed to sign URLs) for that conference's admins, and for anyone else only while the file is ready and referenced by published content of a published conference; delete only by admins and only when unused. No listing for the public and no arbitrary-path signing endpoint.
 
 ## Attendee directory projection
 `attendee_directory` is a table maintained only by the `private.sync_attendee_directory` trigger on `attendee_profiles` (same transaction). A row exists only while `directory_opt_in` is true. `public_email` is copied only while `show_public_email` is true. Withdrawal, email withdrawal and profile deletion update or remove the row immediately. Read access additionally requires the viewer's and the listed attendee's current eligibility (`private.is_listed_attendee_eligible`), so a stale row of a revoked attendee is never shown. Direct id queries go through the same policy. `directory_consent_at` is set and cleared by `private.maintain_directory_consent`, which also turns `show_public_email` off whenever `directory_opt_in` is false or `public_email` is null (Phase 008), so email sharing never survives a withdrawal. Since Phase 009 it also turns sharing off whenever the contact email changes, so a replacement address is never published without a new consent, and `photo_url` is neither client-writable on profiles nor client-readable in the directory. The client reads only the approved columns (no `photo_url`, `updated_at`), and every directory load re-confirms the viewer's eligibility with `verify_conference_membership`. A failed refresh hides previously loaded listings and details until a later load succeeds.
@@ -65,7 +68,9 @@ All privileged logic lives in the `private` schema (not exposed through the Data
 | `is_email`, `is_http_url`, `is_hex_color`, `is_slug` | immutable invoker | authenticated, service_role | Pure validators used by CHECK constraints |
 | Trigger functions (validation, directory sync, consent, audit, `updated_at`, conference-change guard) | definer where they must read or write protected tables | nobody (`execute` revoked) | Fire only as triggers |
 
-Audited events: `conference.created`, `conference.status_changed`, `conference.dates_changed`, `session.created`, `session.schedule_changed`, `session.deleted`, `announcement.published`, `announcement.saved_draft`, `announcement.deleted`, `registrant.added`, `registrant.eligibility_changed`, `registrant.email_changed`, `registrant.removed`, `membership.created`, `membership.status_changed`, `membership.deleted`, `admin.assigned`, `admin.removed`.
+Phase 010 functions: `admin_save_session` is `SECURITY INVOKER` (RLS applies). Asset and registration functions are `SECURITY DEFINER` bodies in `private` behind thin `public` wrappers, executable by `authenticated` only; each checks `private.is_conference_admin(conference)` first and never accepts a user id.
+
+Audited events: `conference.created`, `conference.status_changed`, `conference.dates_changed`, `session.created`, `session.schedule_changed`, `session.deleted`, `announcement.published`, `announcement.saved_draft`, `announcement.deleted`, `registrant.added`, `registrant.eligibility_changed`, `registrant.email_changed`, `registrant.removed`, `membership.created`, `membership.status_changed`, `membership.deleted`, `admin.assigned`, `admin.removed`. Phase 010 adds `conference.settings_changed`; `session.updated`, `session.speaker_assigned`, `session.speaker_removed`, `session.speakers_reordered`; `<entity>.created|updated|published|unpublished|deleted` for days, session types, tracks, venues, rooms, speakers, resources, sponsors and information items; `asset.upload_started`, `asset.uploaded`, `asset.removed`; `registrant.name_changed`; `registration_import.completed` (counts only); and registration source changes.
 
 ## Testing
 pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`). Each file runs in one transaction and ends in `ROLLBACK`, inserting synthetic, email-confirmed `auth.users` (`@example.test`) and switching identity with `set role anon|authenticated` plus `request.jwt.claims` (including `aal`). Only the integrity suite runs as the table owner, on purpose, to test constraints themselves.
@@ -76,10 +81,17 @@ pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`)
 | `02_eligibility.sql` | 20 |
 | `03_agendas.sql` | 16 |
 | `04_privacy.sql` | 28 |
-| `05_admin.sql` | 35 |
+| `05_admin.sql` | 38 |
 | `06_integrity.sql` | 26 |
 | `07_membership_verification.sql` (Phase 005) | 45 |
 | `08_agenda_status.sql` (Phase 007) | 9 |
+| `09_directory_profiles.sql` (Phase 008) | 38 |
+| `10_photos_email_consent.sql` (Phase 009) | 27 |
+| `11_admin_content.sql` (Phase 010) | 54 |
+| `12_storage_assets.sql` (Phase 010) | 51 |
+| `13_registration_imports.sql` (Phase 010) | 67 |
+
+Suite 05 now has 38 assertions. Suites must not assume the development database is empty: it holds a real owner registration and directory listing, so assertions are scoped to the synthetic `@example.test` accounts.
 
 How to run:
 - **Without Docker** (current setup): `node scripts/bundle-db-tests.mjs supabase/tests/01_public_content.sql` produces a single script that collects every TAP line into one result set; paste it into the development project's SQL editor (or Supabase MCP `execute_sql`). It always rolls back. Requires the development seed.
@@ -93,4 +105,6 @@ How to run:
 - The directory projection keeps rows for revoked attendees (hidden by policy) until they are edited or deleted.
 - Archived conferences are hidden from attendees entirely, including their own agendas' sessions.
 - Draft speakers and rooms of a published conference are hidden, but their existence can be inferred from gaps (for example `display_order`); no sensitive data is exposed.
+- Phase 010: no malware scanning; file contents are checked in the browser (signature, size, decodability) and the stored object's size and type are compared on the server. A server-side content-signature check would need an Edge Function (not deployed).
+- Phase 010: database suites that contain top-level deletes (suite 05) must be run by the owner in the SQL Editor; the Supabase tool's confirmation prompt cannot be answered in the hosted assistant.
 - Advisors and tests cover the database only; Auth settings (OTP lifetime, rate limits, redirect URLs), Storage and the Data API's exposed schemas must be reviewed when those are configured.

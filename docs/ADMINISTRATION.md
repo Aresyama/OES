@@ -13,10 +13,10 @@ Organizer interface for one or more assigned conferences. Live mode only; the pr
 | --- | --- |
 | (overview) | Metrics (shown as "Unavailable", never zero, when a count fails), publication readiness, recent activity |
 | `settings` | Identity, dates, time zone, branding and logo, contact, main and additional registration links, publish/unpublish/archive |
-| `preview` | Published versus draft items; link to the attendee app |
-| `schedule`, `schedule/:id`, `schedule/new` | Filtered session list; editor with conference-time-zone entry, daylight-saving handling, room and speaker conflict warnings (explicit "save anyway"), ordered speakers with roles, inline speaker creation, cancel/restore, change announcements |
+| `preview` | Read-only draft preview of schedule, session details, speakers, locations, announcements and information (drafts included, persistent label); no agenda or directory access; separate link to the published attendee app |
+| `schedule`, `schedule/:id`, `schedule/new` (`?from=` duplicates as a new draft) | Session list with search and day, type, track, location, publication and schedule-status filters; editor with conference-time-zone entry, daylight-saving handling, room and speaker conflict warnings (explicit "save anyway"), ordered speakers with roles, inline speaker creation, cancel/restore, change announcements |
 | `program` | Days, session types, tracks |
-| `speakers`, `locations` | Speakers (photos), venues and rooms |
+| `speakers`, `locations` | Speakers (photos), venues and rooms. Every content list has a search box |
 | `announcements`, `resources`, `sponsors`, `info` | Content; scheduled publication and expiry for announcements; PDFs for resources; logos for sponsors |
 | `files` | Uploaded files with usage; unused files can be removed |
 | `attendees`, `attendees/import`, `attendees/history` | Registrations, import wizard, import history and sources (see REGISTRATION_IMPORTS.md) |

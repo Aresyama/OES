@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Plus, Trash2, TriangleAlert } from 'lucide-react'
 import { useFlash } from '../../admin/useFlash'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import type { ProgramData, SessionRow, SpeakerRow } from '../../admin/api'
 import { ConfirmDialog, ErrorAlert, Flash, LoadGate, PageIntro, PublicationBadge, UnsavedChangesGuard } from '../../admin/components/common'
 import { useAdminConference, useAdminLoad, useAdminSession } from '../../admin/context'
@@ -34,9 +34,8 @@ export function ScheduleAdminPage() {
   const { conference } = useAdminConference()
   useDocumentTitle('Schedule', `${conference.short_name} administration`)
   const state = useAdminLoad(() => api.loadProgram(conference.id), [api, conference.id])
-  const [day, setDay] = useState('')
-  const [status, setStatus] = useState('')
-  const [query, setQuery] = useState('')
+  const [filters, setFilters] = useState(noFilters)
+  const setFilter = (key: keyof ScheduleFilters, value: string) => setFilters((f) => ({ ...f, [key]: value }))
   const [pending, setPending] = useState<RowAction | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,34 +98,69 @@ export function ScheduleAdminPage() {
       {announce && <AnnouncementOffer draft={announce} onDone={(message) => { setAnnounce(null); if (message) setFlash(message) }} />}
       <LoadGate state={state} label="schedule">
         {(program) => {
-          const q = query.trim().toLowerCase()
-          const sessions = program.sessions
-            .filter((s) => !day || s.day_id === day)
-            .filter((s) => !status || s.status === status || s.schedule_status === status)
-            .filter((s) => !q || s.title.toLowerCase().includes(q))
+          const sessions = filterSessions(program, filters)
+          const filtered = JSON.stringify(filters) !== JSON.stringify(noFilters)
           return (
             <>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <SearchInput label="Search sessions" hideLabel={false} value={filters.query} onChange={(e) => setFilter('query', e.target.value)} />
                 <Select
                   label="Day"
-                  value={day}
-                  onChange={(e) => setDay(e.target.value)}
+                  value={filters.day}
+                  onChange={(e) => setFilter('day', e.target.value)}
                   placeholder="All days"
                   options={program.days.map((d) => ({ value: d.id, label: `Day ${d.day_number}` }))}
                 />
                 <Select
-                  label="Status"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                  placeholder="Any status"
+                  label="Type"
+                  value={filters.type}
+                  onChange={(e) => setFilter('type', e.target.value)}
+                  placeholder="All types"
+                  options={program.types.map((t) => ({ value: t.id, label: t.name }))}
+                />
+                <Select
+                  label="Track"
+                  value={filters.track}
+                  onChange={(e) => setFilter('track', e.target.value)}
+                  placeholder="All tracks"
+                  options={program.tracks.map((t) => ({ value: t.id, label: t.name }))}
+                />
+                <Select
+                  label="Location"
+                  value={filters.location}
+                  onChange={(e) => setFilter('location', e.target.value)}
+                  placeholder="All locations"
+                  options={[
+                    { value: 'none', label: 'No room' },
+                    ...program.rooms.map((r) => ({ value: r.id, label: locationLabel(r.id, program.rooms, program.venues) ?? r.name })),
+                  ]}
+                />
+                <Select
+                  label="Publication"
+                  value={filters.publication}
+                  onChange={(e) => setFilter('publication', e.target.value)}
+                  placeholder="Draft and published"
                   options={[
                     { value: 'draft', label: 'Draft' },
                     { value: 'published', label: 'Published' },
+                  ]}
+                />
+                <Select
+                  label="Schedule status"
+                  value={filters.schedule}
+                  onChange={(e) => setFilter('schedule', e.target.value)}
+                  placeholder="Any schedule status"
+                  options={[
+                    { value: 'scheduled', label: 'Scheduled' },
                     { value: 'rescheduled', label: 'Rescheduled' },
                     { value: 'canceled', label: 'Canceled' },
                   ]}
                 />
-                <SearchInput label="Search sessions" hideLabel={false} value={query} onChange={(e) => setQuery(e.target.value)} />
+                <div className="flex items-end">
+                  <Button variant="secondary" onClick={() => setFilters(noFilters)} disabled={!filtered}>
+                    Clear filters
+                  </Button>
+                </div>
               </div>
               <p role="status" className="text-meta">
                 {sessions.length} of {program.sessions.length} sessions
@@ -219,6 +253,9 @@ function SessionListItem({
         <ButtonLink to={sessionEditorPath(slug, session.id)} variant="secondary" size="sm">
           Edit <span className="sr-only">{session.title}</span>
         </ButtonLink>
+        <ButtonLink to={`${sessionEditorPath(slug, 'new')}?from=${session.id}`} variant="ghost" size="sm">
+          Duplicate <span className="sr-only">{session.title}</span>
+        </ButtonLink>
         <Button variant="secondary" size="sm" onClick={() => onAction(session.status === 'published' ? 'unpublish' : 'publish')}>
           {session.status === 'published' ? 'Unpublish' : 'Publish'}
           {' '}<span className="sr-only">{session.title}</span>
@@ -232,6 +269,32 @@ function SessionListItem({
         </Button>
       </div>
     </li>
+  )
+}
+
+interface ScheduleFilters {
+  query: string
+  day: string
+  type: string
+  track: string
+  location: string
+  publication: string
+  schedule: string
+}
+
+const noFilters: ScheduleFilters = { query: '', day: '', type: '', track: '', location: '', publication: '', schedule: '' }
+
+function filterSessions(program: ProgramData, f: ScheduleFilters) {
+  const q = f.query.trim().toLowerCase()
+  return program.sessions.filter(
+    (s) =>
+      (!f.day || s.day_id === f.day) &&
+      (!f.type || s.type_id === f.type) &&
+      (!f.track || s.track_id === f.track) &&
+      (!f.location || (f.location === 'none' ? !s.room_id : s.room_id === f.location)) &&
+      (!f.publication || (f.publication === 'published' ? s.status === 'published' : s.status !== 'published')) &&
+      (!f.schedule || s.schedule_status === f.schedule) &&
+      (!q || s.title.toLowerCase().includes(q)),
   )
 }
 
@@ -296,10 +359,10 @@ interface SessionForm {
   speakers: Array<{ speaker_id: string; optional_role: string }>
 }
 
-function formFromSession(session: SessionRow | null, program: ProgramData, timeZone: string): SessionForm {
+function formFromSession(session: SessionRow | null, program: ProgramData, timeZone: string, copy = false): SessionForm {
   const links = session ? program.links.filter((l) => l.session_id === session.id).sort((a, b) => a.display_order - b.display_order) : []
   return {
-    title: session?.title ?? '',
+    title: session ? (copy ? `Copy of ${session.title}` : session.title) : '',
     short_description: session?.short_description ?? '',
     description: session?.description ?? '',
     day_id: session?.day_id ?? program.days[0]?.id ?? '',
@@ -311,7 +374,7 @@ function formFromSession(session: SessionRow | null, program: ProgramData, timeZ
     notice: session?.notice ?? '',
     featured: session?.featured ?? false,
     display_order: String(session?.display_order ?? 0),
-    schedule_status: session?.schedule_status ?? 'scheduled',
+    schedule_status: session && !copy ? session.schedule_status : 'scheduled',
     speakers: links.map((l) => ({ speaker_id: l.speaker_id, optional_role: l.optional_role ?? '' })),
   }
 }
@@ -329,6 +392,8 @@ function resolve(date: string | undefined, time: string, tz: string): Resolved {
 
 export function SessionEditorPage() {
   const { sessionId = 'new' } = useParams()
+  const [searchParams] = useSearchParams()
+  const from = sessionId === 'new' ? searchParams.get('from') : null
   const { api } = useAdminSession()
   const { conference } = useAdminConference()
   useDocumentTitle(sessionId === 'new' ? 'New session' : 'Edit session', `${conference.short_name} administration`)
@@ -342,8 +407,9 @@ export function SessionEditorPage() {
         }
         return (
           <SessionEditor
-            key={session ? `${session.id}:${session.updated_at}` : 'new'}
+            key={session ? `${session.id}:${session.updated_at}` : `new:${from ?? ''}`}
             session={session}
+            copyOf={session ? null : (program.sessions.find((s) => s.id === from) ?? null)}
             program={program}
             reload={state.reload}
             onProgram={(update) => state.setData(update)}
@@ -356,11 +422,13 @@ export function SessionEditorPage() {
 
 function SessionEditor({
   session,
+  copyOf,
   program,
   reload,
   onProgram,
 }: {
   session: SessionRow | null
+  copyOf: SessionRow | null
   program: ProgramData
   reload: () => Promise<void>
   onProgram: (update: (p: ProgramData) => ProgramData) => void
@@ -369,7 +437,7 @@ function SessionEditor({
   const { conference } = useAdminConference()
   const navigate = useNavigate()
   const tz = conference.time_zone
-  const initial = useMemo(() => formFromSession(session, program, tz), [session, program, tz])
+  const initial = useMemo(() => (copyOf ? formFromSession(copyOf, program, tz, true) : formFromSession(session, program, tz)), [session, copyOf, program, tz])
   const [form, setForm] = useState<SessionForm>(initial)
   const [startChoice, setStartChoice] = useState<0 | 1 | null>(null)
   const [endChoice, setEndChoice] = useState<0 | 1 | null>(null)

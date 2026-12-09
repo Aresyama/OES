@@ -35,6 +35,11 @@ src/
                                AttendeeProfileView, SponsorCard/ResourceCard, ListLinkRow, SignInRequired
   components/layout/           AppShell, ConferenceLayout, ConferenceHeader, Desktop/BottomNavigation,
                                PrototypeBanner, AccountButton, ConferenceMark
+  admin/                       Phase 010 organizer logic: api.ts (only Supabase boundary for admin), errors,
+                               forms, zonedTime, schedule rules, readiness, uploads, import/ (xlsx, csv,
+                               mapping), components/ (EntityManager, RecordForm, AssetField, common)
+  pages/admin/                 AdminRoot (sign-in, assignment, MFA gate), AdminConferenceLayout, Conference,
+                               Content, Schedule and Registration pages; adminPages.ts is the lazy entry
   pages/attendee/              Home, Schedule, SessionDetail, MyAgenda, Attendees, AttendeeDetail,
                                Profile, More, SpeakerPages, InfoPages (venues, announcements, info,
                                sponsors, resources, help), NotFound
@@ -57,7 +62,7 @@ src/
 | `/c/:slug/announcements`, `/announcements/:announcementId` | Announcements |
 | `/c/:slug/info`, `/sponsors`, `/resources`, `/help` | Supporting sections |
 | `/c/:slug/*`, `/c/<unknown>`, `*` | Not-found states |
-| `/admin/*` | Admin placeholder (no auth, no functionality) |
+| `/admin`, `/admin/c/:slug/*` | Conference administration (live mode, lazy bundle; see ADMINISTRATION.md). Prototype builds show an inert placeholder |
 
 Path helpers: `conferencePath(slug, section)` and `entityPath.session|speaker|venue|announcement|attendee(slug, id)`.
 
@@ -126,6 +131,15 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 - **Availability:** canceled sessions stay in the agenda with a label and a Remove control but are excluded from conflicts, recommendations and export; saved entries whose session is no longer public appear as a generic "No longer available" item with Remove, never with draft details.
 - **Feature gates** (`src/config/features.ts`): `agendaConnected`, `directoryConnected`, `profilesConnected` (all on in both modes since Phase 008).
 
+## Conference administration (Phase 010)
+- **Gate:** `AdminRoot` requires a session, a `conference_admins` row and `aal2`; it only mirrors authorization, which RLS and the trusted functions enforce.
+- **Data:** admin screens call `src/admin/api.ts` directly (no shared cache with the attendee data source) and keep everything in component memory; `useAdminLoad` reloads after each confirmed write. Updates match `updated_at` (optimistic concurrency); coupled writes use RPCs (`admin_save_session`, asset and registration functions). Error HINT reasons map to organizer messages in `src/admin/errors.ts`.
+- **Generic screens:** `EntityManager` + `RecordForm` drive list/create/edit/publish/delete for program, speakers, locations, announcements, resources, sponsors and information from field definitions (`src/admin/forms.ts`). Schedule, settings, files and registrations have dedicated pages.
+- **Time:** organizers enter wall-clock times in the conference time zone; `src/admin/zonedTime.ts` converts them (nonexistent and repeated daylight-saving times are flagged).
+- **Files:** `src/admin/uploads.ts` validates in the browser, registers, uploads to the exact pending path and finalizes; the attendee data source signs referenced files with `createSignedUrls` (1 hour, cached in memory in `src/lib/assetUrls.ts`). See STORAGE.md.
+- **Imports:** XLSX/CSV parsed in the browser (`src/admin/import/`), only five mapped fields sent to `admin_preview_registration_import`, then `admin_commit_registration_import` with the preview token. See REGISTRATION_IMPORTS.md.
+- **Bundle:** live routes load admin screens with React Router `lazy`; attendees never download them.
+
 ## Integration boundary (next phases)
 - Phase 008: `ProfileContext` (status, profile, `saveDetails`, `setDirectoryConsent`, `setEmailConsent`, `deleteProfile`) is provided by `LiveProfileProvider`/`useLiveProfile` (Supabase) or the demo provider (browser storage, fictional). `DirectoryContext` comes from `DirectoryProvider` over `ConferenceDataSource.listDirectory`/`getDirectoryProfile` in both modes. In live mode they mount inside `ConferenceAccessProvider` and above `LiveAccountProvider`; all state is keyed by conference and user and held in memory only.
 - Pages and components consume hooks only and should not need rewriting.
@@ -134,4 +148,4 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 Vitest (jsdom) + Testing Library + axe-core; real-browser verification with Playwright + axe (manual, not a project dependency). `npm run check` = typecheck, lint, tests, build.
 
 ## Development tooling
-Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx` holds the Phase 004 schema and the fictional development seed; production `azmszfrkufuforbgnpjn` is untouched (no MCP, auto-deploy off). Live builds connect only to the development project. Database tests: `supabase/tests/` (see SECURITY_MODEL.md); `scripts/bundle-db-tests.mjs` bundles a suite for the SQL editor when no local stack is available.
+Supabase plugin (project scope). Development project `njrhqkhmeipbuqptesyx` holds the Phase 004 schema and the fictional development seed; production `azmszfrkufuforbgnpjn` is untouched (no MCP, auto-deploy off). Live builds connect only to the development project. Database tests: `supabase/tests/` (see SECURITY_MODEL.md); `scripts/bundle-db-tests.mjs` bundles a suite for the SQL editor when no local stack is available. `scripts/admin-browser-check.mjs` runs Playwright + axe over the admin screens of a local live build with intercepted Supabase requests.

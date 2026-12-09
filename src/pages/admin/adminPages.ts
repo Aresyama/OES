@@ -1,7 +1,8 @@
 /** Administration screens, loaded on demand so attendees never download them. */
 export { AdminConferenceLayout, AdminHomePage } from './AdminConferenceLayout'
 export { AdminRoot } from './AdminRoot'
-export { ActivityPage, DraftPreviewPage, FilesPage, OverviewPage, SettingsPage } from './ConferencePages'
+export { ActivityPage, FilesPage, OverviewPage, SettingsPage } from './ConferencePages'
+export { DraftPreviewPage } from './PreviewPage'
 export {
   AnnouncementsAdminPage,
   InfoAdminPage,

@@ -124,6 +124,7 @@ const speakerConfig: EntityConfig<SpeakerRow> = {
   publishable: true,
   fields: speakerFields,
   label: speakerName,
+  searchText: (row) => [row.organization, row.professional_title].filter(Boolean).join(' '),
   meta: (row) => (
     <>
       {[row.professional_title, row.organization].filter(Boolean).join(', ')}

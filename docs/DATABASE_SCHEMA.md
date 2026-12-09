@@ -21,6 +21,9 @@ organizations 1─* conferences 1─* conference_days 1─* sessions *─* speak
                               ├─* conference_admins *─1 auth.users
                               ├─* attendee_profiles 1─0..1 attendee_directory (projection)
                               ├─* agenda_entries *─1 sessions
+                              ├─* conference_assets (logo, speaker photos, sponsor logos, documents)
+                              ├─* registration_sources 1─* registration_import_batches
+                              │       └─* registration_source_observations *─1 conference_registrants
                               └─* audit_log
 auth.users 1─0..1 user_profiles
 ```
@@ -51,6 +54,12 @@ auth.users 1─0..1 user_profiles
 | `attendee_directory` | Read-only projection of opted-in profiles | maintained only by trigger; `public_email` present only when the owner chose to show it |
 | `agenda_entries` | Personal agenda | PK `(conference_id, user_id, session_id)`; composite FK to session; overlaps allowed |
 | `audit_log` | Administrative change history | action, entity, actor, `safe_metadata` (no emails, tokens or profiles); written only by triggers |
+| `conference_assets` (Phase 010) | Metadata for files in the private `conference-assets` bucket | `kind` conference_logo/speaker_photo/sponsor_logo/document; `storage_path` = `<conference_id>/<id>`; type, size, dimensions, label; `status` pending/ready. Referenced by `conferences.logo_asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`, `resources.asset_id` (composite FKs, `on delete restrict`) |
+| `registration_sources` (Phase 010) | Named registration sources (for example a DSE export) | name unique per conference; `status_mappings` (status → eligible/revoke/ignore) |
+| `registration_import_batches` (Phase 010) | One committed import | source, idempotency key, file label, rows read, `counts` (numbers only) |
+| `registration_source_observations` (Phase 010) | Last status a source reported for a registrant | PK `(source_id, registrant_id)`; first and last batch |
+
+Phase 010 columns: `conferences.registration_links` (labeled additional links, validated) and `logo_asset_id`; `sessions.first_published_at`; `conference_registrants.full_name`, `access_source`, `revoked_reason`, `decided_at`, `decided_by`, `source_registered_at`; `resources.asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`.
 
 Generated TypeScript types: `src/types/database.generated.ts` (kept separate from the frontend domain models in `src/data/types.ts`; a drift test fails when migrations add or drop a table without regenerating).
 
@@ -68,6 +77,14 @@ Phase 008: `show_public_email` is forced false by the consent trigger unless `di
 Phase 009 (`20261205212238_disable_profile_photos_renew_email_consent`): the trigger also forces `show_public_email` false on any update that changes `public_email` (including clearing it), so a new address needs a separate consent write. Client roles can no longer insert or update `attendee_profiles.photo_url` or select `attendee_directory.photo_url` (columns and any data kept; photographs are disabled until secure storage exists).
 
 RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` and `withdraw_directory_consent(p_conference_id) returns void`, both `authenticated` only.
+
+## Administration rules (Phase 010)
+- Sessions: once published, a session can be canceled but never deleted; a session saved in any agenda is never deleted; moving the time or room of a previously published session marks it Rescheduled; ids never change. `admin_save_session` saves a session and its ordered speakers atomically with an `updated_at` concurrency check.
+- Records used by sessions (days, types, tracks, rooms, venues, speakers) cannot be deleted, and records used by published sessions cannot be unpublished (triggers).
+- Announcements: "publish now" uses the database clock; published urgent notices need an expiration.
+- Registrations: clients have no direct write privilege; `admin_add_registrant`, `admin_update_registrant`, `admin_set_registrant_access`, `admin_preview_registration_import` and `admin_commit_registration_import` are the only write paths (details in REGISTRATION_IMPORTS.md).
+- Files: `admin_create_asset`, `admin_finalize_asset`, `admin_forget_asset`, `admin_list_assets` (details in STORAGE.md).
+- Machine-readable error reasons are returned in the error HINT.
 
 ## Privacy boundaries
 - Registrant emails and memberships are never readable by attendees.
@@ -89,6 +106,12 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 | `20261205013141_rpc_invoker_wrappers.sql` | privileged RPC bodies moved to `private`; public `SECURITY INVOKER` wrappers |
 | `20261205183304_agenda_excludes_canceled_sessions.sql` | agenda insert policy also requires `schedule_status <> 'canceled'` (existing entries kept) |
 | `20261205203052_email_consent_requires_directory.sql` | consent trigger turns email sharing off without directory participation or a contact email |
+| `20261205212238_disable_profile_photos_renew_email_consent.sql` | photo columns closed to clients; email change renews consent (Phase 009) |
+| `20261209180603_phase010_admin_content.sql`, `20261209185615_phase010_a_admin_content.sql` | empty placeholders recorded on dev by mistake (no schema effect) |
+| `20261209190000_phase010_admin_content_schema.sql` | registration links, session publication history and guards, dependency guards, announcement rules, `admin_save_session`, content audit (Phase 010) |
+| `20261209190100_phase010_conference_assets.sql` | `conference_assets`, private bucket and Storage policies, asset references and RPCs |
+| `20261209190200_phase010_registration_management.sql` | registrant metadata, sources, import batches and observations, registration RPCs; direct registrant writes revoked |
+| `20261209193934_phase010_conference_logo_fk_index.sql` | covering index for the conference logo foreign key (performance advisor) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

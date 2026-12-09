@@ -13,6 +13,7 @@ A new file becomes visible only after the surrounding form is saved.
 
 ## Delivery
 - Never public by path. Attendees and administrators receive signed URLs (1 hour) from `createSignedUrls`; the Storage select policy signs only files referenced by published content of a published conference (or any file for that conference's administrators). There is no arbitrary-path signing endpoint.
+- Signed URL limits: a URL works for anyone who has it until it expires (up to 1 hour). Unpublishing content or removing a file stops new URLs from being issued, but does not revoke URLs already handed out; a removed object stops resolving immediately.
 - Signed URLs are cached in memory only (`src/lib/assetUrls.ts`); a file that cannot be signed is omitted and the screen falls back to its no-image state.
 - CSP `img-src` allows the development Supabase origin for signed image URLs.
 

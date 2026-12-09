@@ -2,12 +2,12 @@
 
 *Find your way through every event.* MeetCairn is a mobile-first conference and event companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info), built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. Repository, Supabase and Cloudflare project names keep their original identifiers.
 
-Current phase: **005**: real Supabase email-code sign-in, secure conference membership verification and administrator MFA. Builds run in **live mode** (Supabase); `npm run dev` runs the **prototype** (fictional content, simulated sign-in). See `docs/DEVELOPMENT_STATUS.md` and `docs/AUTHENTICATION.md`.
+Current phase: **010**: conference administration (schedule, content, secure files, registration imports) for MFA-verified organizers at `/admin`. Builds run in **live mode** (Supabase); `npm run dev` runs the **prototype** (fictional content, simulated sign-in). See `docs/DEVELOPMENT_STATUS.md` and `docs/AUTHENTICATION.md`.
 
 > The prototype is not authorized for public launch. Sample dates, sessions, speakers, venues and attendees are fictional.
 
 ## Technology
-React, TypeScript, Vite, Tailwind CSS v4, Inter (self-hosted), React Router, Lucide React, Supabase (planned backend), Vitest + React Testing Library + axe-core, oxlint. Static hosting on Cloudflare Pages or similar.
+React, TypeScript, Vite, Tailwind CSS v4, Inter (self-hosted), React Router, Lucide React, Supabase (Postgres, Auth, Storage, RLS), Vitest + React Testing Library + axe-core, oxlint. Static hosting on Cloudflare Pages or similar.
 
 ## Local development
 Requires Node.js 20.19+ (22 LTS recommended).
@@ -86,3 +86,7 @@ Branch `development` deploys automatically to Cloudflare Pages (access-restricte
 - `docs/DATABASE_SCHEMA.md`: tables, relationships, migrations, seed
 - `docs/SECURITY_MODEL.md`: roles, RLS, helper functions, database tests
 - `docs/AUTHENTICATION.md`: MeetCairn identity, sign-in, membership verification, administrator MFA, email limits
+- `docs/ADMINISTRATION.md`: organizer interface, access and behavior
+- `docs/STORAGE.md`: private file storage and signed URLs
+- `docs/REGISTRATION_IMPORTS.md`: registration management and DSE spreadsheet imports
+- `docs/ORGANIZER_GUIDE.md`: plain-language guide for conference organizers

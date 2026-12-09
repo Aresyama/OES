@@ -3,13 +3,13 @@ import { useFlash } from '../../admin/useFlash'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import type { AssetListItem, AuditRow, ConferenceRow, InformationRow, ResourceRow } from '../../admin/api'
-import { ConfirmDialog, ErrorAlert, Flash, LoadGate, PageIntro, PublicationBadge } from '../../admin/components/common'
+import { ConfirmDialog, Flash, LoadGate, PageIntro, PublicationBadge } from '../../admin/components/common'
 import { RecordForm } from '../../admin/components/RecordForm'
 import { fromFormValues, toFormValues, type FieldDef, type FormValues } from '../../admin/forms'
 import { useAdminConference, useAdminLoad, useAdminSession } from '../../admin/context'
 import { classifyAdminError, CONFLICT_MESSAGE } from '../../admin/errors'
 import { formatBytes, kindLabels, type AssetKind } from '../../admin/fileChecks'
-import { adminPath, type AdminSection } from '../../admin/paths'
+import { adminPath, sessionEditorPath, type AdminSection } from '../../admin/paths'
 import { readinessChecks, type ReadinessItem } from '../../admin/readiness'
 import { isHttpUrl } from '../../admin/validation'
 import { isValidTimeZone, supportedTimeZones } from '../../admin/zonedTime'
@@ -43,7 +43,8 @@ export function OverviewPage() {
       api.count('conference_memberships', conference.id, { status: 'active' }),
       api.listAudit(conference.id, 8),
     ])
-    return { program, info, resources, announcements, registrants, revoked, members, audit, now: Date.now() }
+    const latestImport = await api.listBatches(conference.id).then((rows) => rows[0] ?? null, () => undefined)
+    return { program, info, resources, announcements, registrants, revoked, members, audit, latestImport, now: Date.now() }
   }, [api, conference])
 
   return (
@@ -84,6 +85,37 @@ export function OverviewPage() {
                     </div>
                   ))}
                 </dl>
+              </section>
+              <section aria-labelledby="overview-actions" className="flex flex-col gap-3">
+                <h2 id="overview-actions" className="text-section-heading">
+                  Quick actions
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink to={sessionEditorPath(conference.slug, 'new')} variant="secondary" size="sm">Add session</ButtonLink>
+                  <ButtonLink to={adminPath(conference.slug, 'speakers')} variant="secondary" size="sm">Add speaker</ButtonLink>
+                  <ButtonLink to={adminPath(conference.slug, 'locations')} variant="secondary" size="sm">Add location</ButtonLink>
+                  <ButtonLink to={adminPath(conference.slug, 'announcements')} variant="secondary" size="sm">Create announcement</ButtonLink>
+                  <ButtonLink to={adminPath(conference.slug, 'importRegistrations')} variant="secondary" size="sm">Import registrations</ButtonLink>
+                  <ButtonLink to={adminPath(conference.slug, 'settings')} variant="secondary" size="sm">Conference settings</ButtonLink>
+                  <ButtonLink to={conferencePath(conference.slug)} target="_blank" rel="noreferrer" variant="secondary" size="sm">
+                    View attendee app <span className="sr-only">(new tab)</span>
+                  </ButtonLink>
+                </div>
+              </section>
+              <section aria-labelledby="overview-import" className="flex flex-col gap-2">
+                <h2 id="overview-import" className="text-section-heading">
+                  Latest registration import
+                </h2>
+                <p className="text-body">
+                  {data.latestImport === undefined
+                    ? 'Unavailable'
+                    : data.latestImport === null
+                      ? 'No registrations have been imported yet.'
+                      : `${data.latestImport.completed_at ? formatDateTime(data.latestImport.completed_at, conference.time_zone) : 'Not completed'} · ${data.latestImport.rows_read.toLocaleString('en-US')} rows read`}
+                </p>
+                <Link to={adminPath(conference.slug, 'importHistory')} className="min-h-11 content-center self-start font-semibold underline underline-offset-4">
+                  View import history
+                </Link>
               </section>
               <Readiness conference={conference} checks={checks} />
               <section aria-labelledby="overview-activity" className="flex flex-col gap-2">
@@ -517,64 +549,3 @@ export function FilesPage() {
 
 /* --------------------------------------------------------- Draft preview */
 
-export function DraftPreviewPage() {
-  useTitle('Draft preview')
-  const { api } = useAdminSession()
-  const { conference } = useAdminConference()
-  const state = useAdminLoad(() => api.loadProgram(conference.id), [api, conference.id])
-  return (
-    <>
-      <PageIntro
-        title="Draft preview"
-        description="Shows what is published and what is still in draft. Only published items are visible in the attendee app; drafts are never shown to attendees."
-        action={
-          <ButtonLink to={conferencePath(conference.slug)} target="_blank" rel="noreferrer" variant="secondary">
-            Open attendee app <span className="sr-only">(new tab)</span>
-          </ButtonLink>
-        }
-      />
-      {conference.status !== 'published' && (
-        <ErrorAlert error="The conference itself is not published, so attendees cannot see any of its content yet." />
-      )}
-      <LoadGate state={state} label="preview">
-        {(program) => {
-          const groups: Array<[string, Array<{ id: string; label: string; status: string }>]> = [
-            ['Days', program.days.map((d) => ({ id: d.id, label: `Day ${d.day_number} (${d.date})`, status: d.status }))],
-            ['Sessions', program.sessions.map((s) => ({ id: s.id, label: s.title, status: s.status }))],
-            ['Speakers', program.speakers.map((s) => ({ id: s.id, label: `${s.first_name} ${s.last_name}`.trim(), status: s.status }))],
-            ['Venues', program.venues.map((v) => ({ id: v.id, label: v.name, status: v.status }))],
-            ['Rooms', program.rooms.map((r) => ({ id: r.id, label: r.name, status: r.status }))],
-          ]
-          return (
-            <div className="grid gap-4 md:grid-cols-2">
-              {groups.map(([title, items]) => {
-                const drafts = items.filter((i) => i.status !== 'published')
-                return (
-                  <section key={title} aria-labelledby={`preview-${title}`} className="flex flex-col gap-2 rounded-card border border-border bg-surface p-4">
-                    <h2 id={`preview-${title}`} className="text-section-heading">
-                      {title}
-                    </h2>
-                    <p className="text-meta">
-                      {items.length - drafts.length} published · {drafts.length} draft
-                    </p>
-                    {drafts.length > 0 && (
-                      <ul className="flex flex-col gap-1">
-                        {drafts.slice(0, 20).map((d) => (
-                          <li key={d.id} className="flex items-center justify-between gap-2 text-body">
-                            <span className="break-words">{d.label}</span>
-                            <PublicationBadge status={d.status} />
-                          </li>
-                        ))}
-                        {drafts.length > 20 && <li className="text-meta">and {drafts.length - 20} more</li>}
-                      </ul>
-                    )}
-                  </section>
-                )
-              })}
-            </div>
-          )
-        }}
-      </LoadGate>
-    </>
-  )
-}
