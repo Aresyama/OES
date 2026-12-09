@@ -144,11 +144,12 @@ export const useContentStatus = () => useRequired(ContentStatusContext, 'Content
  * - checking: access or the first directory load is in progress.
  * - ineligible: signed in without a verified registration.
  * - revoked: directory access ended during this session.
+ * - closed: the organizers closed directory browsing for this conference.
  * - ready: profiles loaded for an eligible viewer.
  * - error: the last load or refresh failed, or access could not be confirmed. Earlier
  *   results are hidden (never shown as empty or stale) until a load succeeds.
  */
-export type DirectoryStatus = 'guest' | 'checking' | 'ineligible' | 'revoked' | 'ready' | 'error'
+export type DirectoryStatus = 'guest' | 'checking' | 'ineligible' | 'revoked' | 'closed' | 'ready' | 'error'
 
 export type DirectoryLookup =
   | { status: 'ok'; profile: AttendeeProfile }

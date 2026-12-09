@@ -60,6 +60,19 @@ export function DirectoryAccessState() {
           }
         />
       )
+    case 'closed':
+      return (
+        <EmptyState
+          icon={<Users size={24} />}
+          title={copy.closedTitle}
+          description={copy.closedText}
+          action={
+            <Link to={conferencePath(conference.slug, 'profile')} className="font-semibold text-brand underline underline-offset-4">
+              Go to My Profile
+            </Link>
+          }
+        />
+      )
     case 'error':
       // A failed refresh hides earlier listings; they return only after a successful load.
       return (

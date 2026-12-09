@@ -4,9 +4,12 @@ import { classifyAdminError, type AdminError } from './errors'
 
 export interface AdminAssignment {
   conferenceId: string
+  organizationId: string | null
   slug: string | null
   name: string | null
   status: string | null
+  startDate: string | null
+  endDate: string | null
 }
 
 export interface AdminSessionValue {
@@ -14,6 +17,10 @@ export interface AdminSessionValue {
   userId: string
   email: string | null
   assignments: AdminAssignment[]
+  /** Organizations in which this account may create conferences (trusted grant). */
+  creatorOrganizations: string[]
+  /** Reloads assignments, for example after creating a conference. */
+  reloadAssignments: () => Promise<void>
   signOut: () => void
 }
 

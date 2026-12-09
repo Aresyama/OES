@@ -1,6 +1,12 @@
 # Development Status
 
-**Current phase:** 010, conference administration and operations: complete and accepted by the owner (2026-12-09). Next phase only with a new specification.
+**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented and verified locally; migration on the development project, hosted deployment and owner acceptance pending. Do not start Phase 013 without its specification.
+
+## Phase 012 (2026-12-09)
+- Migration `20261209230000_phase012_conference_lifecycle`: conference-creation authority (`conference_creators`), idempotent atomic `create_next_conference`, `conferences.directory_open` enforced in the directory policy, revocation resets directory participation, `my_conference_data`. Applied on dev by the owner: pending (SQL Editor script in project files `phase-012/`).
+- Admin: conference list with dates and status, keyed conference layout, lifecycle consequences before publish / return to draft / archive, directory open/close, Create next conference wizard (`settings/create-next`). Attendee: directory closed message; `/account/data` for owner cleanup after access ends.
+- Tests: `npm run check` 25 files, 391 tests. Database suites 01–14 on local PostgreSQL 16: 546 assertions pass (new suite 14: 98). On dev: pending. Details and acceptance steps: COMPLETION_REPORT_PHASE_012.md. Docs: CONFERENCE_LIFECYCLE.md, DEMONSTRATION_GUIDE.md.
+- No creation authority granted and no separate demonstration conference created (owner decisions).
 
 ## Phase 010 (2026-12-09)
 - Migrations `20261209190000_phase010_admin_content_schema`, `20261209190100_phase010_conference_assets`, `20261209190200_phase010_registration_management` applied to the development project by the owner in the SQL Editor (the Supabase tool's confirmation prompt cannot be answered here; the script ran in one transaction and recorded the versions). `20261209193934_phase010_conference_logo_fk_index` applied through the Supabase tool. Two empty placeholder migrations (20261209180603, 20261209185615) were recorded on dev by mistake; matching files keep the history aligned. Types regenerated.

@@ -63,6 +63,7 @@ src/
 | `/c/:slug/info`, `/sponsors`, `/resources`, `/help` | Supporting sections |
 | `/c/:slug/*`, `/c/<unknown>`, `*` | Not-found states |
 | `/admin`, `/admin/c/:slug/*` | Conference administration (live mode, lazy bundle; see ADMINISTRATION.md). Prototype builds show an inert placeholder |
+| `/account/data` | Live only, lazy: the signed-in account's own profiles, listings and agendas in every conference, with withdrawal and deletion (Phase 012) |
 
 Path helpers: `conferencePath(slug, section)` and `entityPath.session|speaker|venue|announcement|attendee(slug, id)`.
 
@@ -139,6 +140,11 @@ Schema, RLS and tests: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) and [SECURITY_MO
 - **Files:** `src/admin/uploads.ts` validates in the browser, registers, uploads to the exact pending path and finalizes; the attendee data source signs referenced files with `createSignedUrls` (1 hour, cached in memory in `src/lib/assetUrls.ts`). See STORAGE.md.
 - **Imports:** XLSX/CSV parsed in the browser (`src/admin/import/`), only five mapped fields sent to `admin_preview_registration_import`, then `admin_commit_registration_import` with the preview token. See REGISTRATION_IMPORTS.md.
 - **Bundle:** live routes load admin screens with React Router `lazy`; attendees never download them.
+
+## Conference lifecycle (Phase 012)
+- Conference selection lists assignments with dates and status; the conference layout is keyed by conference id. `AdminRoot` also loads the account's `conference_creators` organizations (failure only hides the creation option).
+- Create next conference: `src/pages/admin/LifecyclePages.tsx` (wizard, directory and next-conference settings sections) over `api.createNextConference` (one RPC; idempotency key regenerated whenever details change, kept across retries). Rules and copy in `src/admin/lifecycle.ts`.
+- Directory availability: `ConferenceDataSource` directory results gain `closed`; the live source reads `conferences.directory_open` with every load; `DirectoryProvider` clears listings and reports status `closed`. See CONFERENCE_LIFECYCLE.md.
 
 ## Integration boundary (next phases)
 - Phase 008: `ProfileContext` (status, profile, `saveDetails`, `setDirectoryConsent`, `setEmailConsent`, `deleteProfile`) is provided by `LiveProfileProvider`/`useLiveProfile` (Supabase) or the demo provider (browser storage, fictional). `DirectoryContext` comes from `DirectoryProvider` over `ConferenceDataSource.listDirectory`/`getDirectoryProfile` in both modes. In live mode they mount inside `ConferenceAccessProvider` and above `LiveAccountProvider`; all state is keyed by conference and user and held in memory only.

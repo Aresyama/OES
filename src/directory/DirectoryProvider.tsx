@@ -33,9 +33,11 @@ interface State {
   failed: boolean
   /** Access ended during this session (denied by the database or lost eligibility). */
   revoked: boolean
+  /** The organizers closed the directory; listings are cleared. */
+  closed: boolean
 }
 
-const empty = (key: string, revoked = false): State => ({ key, profiles: null, lastSuccess: 0, failed: false, revoked })
+const empty = (key: string, revoked = false): State => ({ key, profiles: null, lastSuccess: 0, failed: false, revoked, closed: false })
 
 /**
  * Directory listings for the current viewer, held in memory only and keyed by
@@ -112,14 +114,18 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
       .listDirectory(conferenceId, viewerRef.current)
       .then(
         (result) => {
+          if (result.status === 'closed') {
+            finish(() => ({ ...empty(key), closed: true }))
+            return
+          }
           if (result.status !== 'ok') {
             finish(() => empty(key, true))
             onDeniedRef.current()
             return
           }
-          finish(() => ({ key, profiles: result.profiles, lastSuccess: Date.now(), failed: false, revoked: false }))
+          finish(() => ({ key, profiles: result.profiles, lastSuccess: Date.now(), failed: false, revoked: false, closed: false }))
         },
-        () => finish((prev) => ({ ...prev, profiles: null, failed: true })),
+        () => finish((prev) => ({ ...prev, profiles: null, failed: true, closed: false })),
       )
   }, [source, conferenceId, userId, key, eligible])
 
@@ -177,6 +183,10 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
         const result = await source().getDirectoryProfile(conferenceId, profileId, viewerRef.current)
         // Pages call this from their own effects, which run before this provider's.
         if (!stillCurrent()) return { status: 'denied' }
+        if (result.status === 'closed') {
+          setState({ ...empty(key), closed: true })
+          return { status: 'denied' }
+        }
         if (result.status !== 'ok') {
           setState(empty(key, true))
           onDeniedRef.current()
@@ -200,11 +210,13 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
           ? current.revoked
             ? 'revoked'
             : 'ineligible'
-          : current.profiles
-            ? 'ready'
-            : current.failed
-              ? 'error'
-              : 'checking'
+          : current.closed
+            ? 'closed'
+            : current.profiles
+              ? 'ready'
+              : current.failed
+                ? 'error'
+                : 'checking'
 
   const value = useMemo<DirectoryValue>(
     () => ({

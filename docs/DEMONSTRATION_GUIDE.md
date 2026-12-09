@@ -1,0 +1,38 @@
+# Demonstration guide
+
+How to show MeetCairn to approved stakeholders (for example Gen and Calder) using the protected development site. All conference content there is **fictional**; never show real attendee information, credentials or registration exports.
+
+- Site: https://development.oes-dev.pages.dev (Cloudflare Access, then MeetCairn sign-in). No production deployment, public endpoint or extra hosting is used for demonstrations.
+- Data: Supabase development project `njrhqkhmeipbuqptesyx`, fictional conference "Outdoor Economy Summit 2027" (`/c/oes2027`), clearly labeled "Development environment: fictional data only".
+
+## 1. Giving a reviewer access
+1. **Cloudflare Access** (owner): Cloudflare Zero Trust > Access > Applications > "oes-dev - Cloudflare Pages" > Policies > edit the Allow rule and add the reviewer's email address. Never add "Everyone". The reviewer then receives a one-time PIN by email when they open the site.
+2. **Ordinary attendee testing** (no administrative privileges): in `/admin/c/oes2027/attendees`, choose **Add registration**, enter the reviewer's email and name (access source: manual). The reviewer signs in with that same email on the site and becomes a verified attendee. Revoke the registration afterwards if access should end.
+3. **Administrator testing** (only with the owner's explicit authorization): assign the reviewer to a conference as described in [CONFERENCE_LIFECYCLE.md](CONFERENCE_LIFECYCLE.md#adding-an-administrator-trusted-technical-support). They must set up their own authenticator app at `/admin`; accounts and authenticator devices are never shared. Remove the assignment after the demonstration if it is no longer needed.
+
+## 2. Keeping the demonstration program current (no code)
+- Use the administration portal: Schedule, Speakers, Venues and rooms, Announcements, Resources, Conference information.
+- Keep fictional content clearly fictional (example.test addresses, "Example" organizations).
+- Do not change the owner's own test profile, agenda, registration or acceptance-test records for a demonstration. Use a separate reviewer registration instead.
+- Expired announcements disappear automatically; publish a fresh one before a demonstration if the home page should show one.
+
+Review of the current demonstration data (2026-12-09): 3 published days with 14, 10 and 7 published sessions; 7 published speakers; 3 venues and 8 rooms; 2 live announcements; 6 published information items; 3 sponsors; 5 resources (1 available, 4 "coming soon"); 1 canceled and 1 draft session left from acceptance testing. Not set: conference logo, registration link and organizer contact (they show as "to be announced", which is correct until official values exist). Optional before a demonstration: publish one more available example resource and a current announcement.
+
+## 3. Walkthrough (about 15 minutes)
+1. **Conference homepage** `/c/oes2027`: welcome, dates, urgent announcements, quick links.
+2. **Schedule**: switch days, filter by type, track and location, search.
+3. **Session and speaker details**: open a session, then its speaker; show the venue and room.
+4. **Real authentication**: Account > Sign in with an approved reviewer email, enter the emailed code.
+5. **Personal agenda**: save two sessions, open My Agenda, show conflict marking and calendar export.
+6. **Optional attendee directory**: My Profile > include in directory (explain it is off by default and revocable), then Attendees.
+7. **Administration portal** (organizer account with authenticator): `/admin`, choose the conference, show the Overview readiness list.
+8. **Session rescheduling**: Schedule > open the session saved in step 5 > change its time > save; accept the offered draft announcement.
+9. **Preservation of the saved agenda**: back in the attendee app, My Agenda still contains the session with its new time and a Rescheduled label.
+10. **Announcement publication**: publish the draft announcement; it appears on the attendee home page after refresh.
+11. **DSE Excel import preview**: Attendees > Import registrations > choose a **synthetic** `.xlsx` file > map columns and statuses > show the preview. Cancel instead of committing unless the file is disposable test data.
+
+Optional: Settings > Create next conference (fictional future dates and a test web address), then archive that test conference afterwards.
+
+## 4. Before and after
+- Before: confirm the reviewer is in the Cloudflare Access policy and, for attendee testing, registered; publish a current announcement.
+- After: revoke temporary registrations and administrator assignments that are no longer needed; archive any disposable test conference; never archive or unpublish `oes2027`.

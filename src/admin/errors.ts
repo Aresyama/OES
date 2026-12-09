@@ -46,6 +46,16 @@ const hintMessages: Record<string, string> = {
   invalid_approval: 'Only proposed revocations and reinstatements can be approved.',
   source_not_found: 'The registration source no longer exists.',
   not_found: 'This item no longer exists. It may have been removed by another organizer.',
+  slug_taken: 'This web address is already used by another conference. Choose a different one.',
+  invalid_slug: 'Use lowercase letters, numbers and single hyphens for the web address.',
+  invalid_name: 'Enter a conference name (up to 200 characters).',
+  invalid_short_name: 'Enter a short name (up to 100 characters).',
+  invalid_dates: 'Enter a start date and an end date on or after it, at most 14 days later.',
+  invalid_time_zone: 'Choose a valid time zone.',
+  rooms_need_venues: 'Rooms can only be copied together with their venues.',
+  idempotency_mismatch: 'The details changed after this request was sent. Review the details and confirm again.',
+  not_authorized:
+    'Your account is not authorized to create conferences from this conference. Creation needs a separate grant from the project owner and a verified sign-in.',
 }
 
 const constraintMessages: Array<[RegExp, string]> = [
@@ -90,6 +100,7 @@ export function classifyAdminError(raw: unknown): AdminError {
   if (code === 'PGRST301' || code === 'PGRST303' || /JWT expired|invalid JWT/i.test(message)) {
     return { kind: 'session', message: 'Your sign-in has expired. Sign in again and complete verification.', hint }
   }
+  if (hint === 'not_authorized') return { kind: 'denied', message: hintMessages.not_authorized, hint }
   if (code === '42501' || Number(error.status) === 403 || /row-level security|permission denied|Unauthorized/i.test(message)) {
     return {
       kind: 'denied',

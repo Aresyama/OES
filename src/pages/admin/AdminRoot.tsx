@@ -61,25 +61,43 @@ export function AdminRoot() {
   useDocumentTitle('Administration', appConfig.productName)
   const userId = auth.user?.id ?? null
   const api = useMemo(() => createAdminApi(auth.client), [auth.client])
-  const assignments = useAdminLoad(async (): Promise<AdminAssignment[] | null> => {
+  const assignments = useAdminLoad(async (): Promise<{ assignments: AdminAssignment[]; creatorOrganizations: string[] } | null> => {
     if (!userId) return null
-    const rows = await api.listAssignments(userId)
-    return rows.map((row) => ({
-      conferenceId: row.conference_id,
-      slug: row.conferences?.slug ?? null,
-      name: row.conferences?.name ?? null,
-      status: row.conferences?.status ?? null,
-    }))
+    const [rows, creatorOrganizations] = await Promise.all([
+      api.listAssignments(userId),
+      // Creation authority only adds an option; failing to read it never blocks administration.
+      api.listCreatorOrganizations(userId).catch(() => [] as string[]),
+    ])
+    return {
+      creatorOrganizations,
+      assignments: rows.map((row) => ({
+        conferenceId: row.conference_id,
+        organizationId: row.conferences?.organization_id ?? null,
+        slug: row.conferences?.slug ?? null,
+        name: row.conferences?.name ?? null,
+        status: row.conferences?.status ?? null,
+        startDate: row.conferences?.start_date ?? null,
+        endDate: row.conferences?.end_date ?? null,
+      })),
+    }
   }, [api, userId])
 
   const signOut = () => void auth.signOut()
   const session = useMemo(
     () =>
       userId && assignments.data
-        ? { api, userId, email: auth.user?.email ?? null, assignments: assignments.data, signOut }
+        ? {
+            api,
+            userId,
+            email: auth.user?.email ?? null,
+            assignments: assignments.data.assignments,
+            creatorOrganizations: assignments.data.creatorOrganizations,
+            reloadAssignments: assignments.reload,
+            signOut,
+          }
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [api, userId, auth.user?.email, assignments.data],
+    [api, userId, auth.user?.email, assignments.data, assignments.reload],
   )
 
   if (auth.status === 'initializing') {

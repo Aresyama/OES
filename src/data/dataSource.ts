@@ -14,10 +14,13 @@ export type DirectoryViewer =
 export type DirectoryResult =
   | { status: 'ok'; profiles: AttendeeProfile[] }
   | { status: 'requires-verified-attendee' }
+  /** The organizers closed directory browsing for this conference (enforced by the database). */
+  | { status: 'closed' }
 
 export type DirectoryProfileResult =
   | { status: 'ok'; profile: AttendeeProfile | null }
   | { status: 'requires-verified-attendee' }
+  | { status: 'closed' }
 
 export interface ConferenceDataSource {
   loadContent(conferenceId: string): Promise<ConferenceContent>

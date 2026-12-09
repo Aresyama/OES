@@ -1,6 +1,7 @@
 export const adminSections = {
   overview: '',
   settings: 'settings',
+  createNext: 'settings/create-next',
   schedule: 'schedule',
   program: 'program',
   speakers: 'speakers',

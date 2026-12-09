@@ -98,6 +98,12 @@ export function createSupabaseDataSource(
   isSample: boolean,
   now: () => Date = () => new Date(),
 ): ConferenceDataSource {
+  /** True while the organizers keep the directory open; read fresh with every directory load. */
+  const directoryAvailability = async (conferenceId: string): Promise<boolean> => {
+    const { data, error } = await client.from('conferences').select('directory_open').eq('id', conferenceId).maybeSingle()
+    if (error) throw new LiveDataError('conferences')
+    return data?.directory_open === true
+  }
   return {
     async loadContent(conferenceId): Promise<ConferenceContent> {
       const at = now().toISOString()
@@ -177,18 +183,21 @@ export function createSupabaseDataSource(
       // Eligibility is re-confirmed with every load: Row Level Security returns
       // no rows (not an error) to a viewer whose access was revoked, which must
       // not be presented as an empty directory.
-      const [membership, listing] = await Promise.all([
+      const [membership, listing, availability] = await Promise.all([
         client.rpc('verify_conference_membership', { p_conference_id: conferenceId }),
         client.from('attendee_directory').select(DIRECTORY_COLUMNS).eq('conference_id', conferenceId),
+        directoryAvailability(conferenceId),
       ])
       if (membership.error) throw new LiveDataError('conference_memberships')
       if (membership.data !== 'verified') return { status: 'requires-verified-attendee' }
+      // Closed directories return no rows (RLS); say so instead of showing an empty directory.
+      if (!availability) return { status: 'closed' }
       return { status: 'ok', profiles: rows('attendee_directory', listing).map(toDirectoryProfile) }
     },
     async getDirectoryProfile(conferenceId, profileId, viewer) {
       if (viewer.kind !== 'attendee') return { status: 'requires-verified-attendee' }
       if (!UUID.test(profileId)) return { status: 'ok', profile: null }
-      const [membership, listing] = await Promise.all([
+      const [membership, listing, availability] = await Promise.all([
         client.rpc('verify_conference_membership', { p_conference_id: conferenceId }),
         client
           .from('attendee_directory')
@@ -196,9 +205,11 @@ export function createSupabaseDataSource(
           .eq('conference_id', conferenceId)
           .eq('attendee_profile_id', profileId)
           .maybeSingle(),
+        directoryAvailability(conferenceId),
       ])
       if (membership.error) throw new LiveDataError('conference_memberships')
       if (membership.data !== 'verified') return { status: 'requires-verified-attendee' }
+      if (!availability) return { status: 'closed' }
       if (listing.error) throw new LiveDataError('attendee_directory')
       return { status: 'ok', profile: listing.data ? toDirectoryProfile(listing.data) : null }
     },

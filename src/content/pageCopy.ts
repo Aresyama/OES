@@ -40,6 +40,8 @@ export const pageCopy = {
     revokedTitle: 'Directory access is no longer available',
     revokedText:
       'This account no longer has verified access to this conference, so the attendee directory is not available. You can still manage your own profile in My Profile.',
+    closedTitle: 'The attendee directory is currently closed for this conference.',
+    closedText: 'Your schedule, saved agenda and conference resources are still available. You can manage your own profile and directory choice in My Profile.',
     errorTitle: "We couldn't load the attendee directory",
     errorText: 'Please check your connection and try again.',
     refreshErrorTitle: "We couldn't refresh the attendee directory",

@@ -16,6 +16,7 @@ export const liveConferenceRow = {
   logo_url: null,
   logo_asset_id: null,
   registration_links: [],
+  directory_open: true,
   primary_color: '#173C34',
   secondary_color: '#286052',
   accent_color: '#D5A052',

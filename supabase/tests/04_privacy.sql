@@ -87,10 +87,14 @@ select is_empty($$ select 1 from public.attendee_directory $$, 'admins have no s
 select is_empty($$ select 1 from public.attendee_profiles $$, 'admins cannot read attendee profiles');
 
 -- Revoked registrant whose listing still exists: hidden from eligible viewers.
+-- Since Phase 012 revocation also withdraws directory participation; a stale
+-- listing is recreated here directly to test the policy on its own.
 reset role;
 update public.attendee_profiles set directory_opt_in = true where user_id = pg_temp.k('test-user:att2');
+update public.attendee_profiles set directory_opt_in = true
+  where user_id in (pg_temp.k('test-user:rev'), pg_temp.k('test-user:mrev'));
 select isnt_empty($$ select 1 from public.attendee_directory where last_name = 'Registrant' $$,
-  'the revoked registrant still has a projection row');
+  'a stale projection row of the revoked registrant exists for this check');
 select pg_temp.act_as('att2');
 select results_eq($$ select last_name from public.attendee_directory where attendee_profile_id in (select id from test_listing_ids) order by last_name $$,
   array['Attendee'::text],

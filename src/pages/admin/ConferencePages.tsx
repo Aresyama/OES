@@ -10,6 +10,7 @@ import { useAdminConference, useAdminLoad, useAdminSession } from '../../admin/c
 import { classifyAdminError, CONFLICT_MESSAGE } from '../../admin/errors'
 import { formatBytes, kindLabels, type AssetKind } from '../../admin/fileChecks'
 import { adminPath, sessionEditorPath, type AdminSection } from '../../admin/paths'
+import { lifecycleCopy } from '../../admin/lifecycle'
 import { readinessChecks, type ReadinessItem } from '../../admin/readiness'
 import { isHttpUrl } from '../../admin/validation'
 import { isValidTimeZone, supportedTimeZones } from '../../admin/zonedTime'
@@ -20,6 +21,7 @@ import { TextInput } from '../../components/ui/TextInput'
 import { conferencePath } from '../../conference/paths'
 import { formatDateTime } from '../../lib/time'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { ConsequenceList, DirectoryAvailabilitySection, NextConferenceSection } from './LifecyclePages'
 
 function useTitle(title: string) {
   const { conference } = useAdminConference()
@@ -256,7 +258,7 @@ export function SettingsPage() {
         return
       }
       setConference(result.row!)
-      setFlash(statusAction === 'published' ? 'Conference published.' : statusAction === 'archived' ? 'Conference archived.' : 'Conference moved to draft.')
+      setFlash(statusAction === 'published' ? 'Conference published.' : statusAction === 'archived' ? 'Conference archived.' : 'Conference returned to draft.')
       setStatusAction(null)
     } catch (error) {
       setStatusError(classifyAdminError(error).message)
@@ -283,17 +285,23 @@ export function SettingsPage() {
           {conference.published_at && <span className="text-meta"> · first published {formatDateTime(conference.published_at, conference.time_zone)}</span>}
         </p>
         <p className="text-meta">
-          Publishing makes the conference and its published content visible to everyone at{' '}
+          Attendee address:{' '}
           <a href={conferencePath(conference.slug)} target="_blank" rel="noreferrer" className="underline underline-offset-4">
             {conferencePath(conference.slug)}
           </a>
-          . Content stays in draft until you publish each item.
+          . Before, during and after the conference, the attendee app adjusts automatically from the conference dates; the status here
+          only changes when you change it.
         </p>
+        <ul className="list-disc space-y-1 pl-5 text-meta">
+          <li>Published: visible to everyone; content stays in draft until you publish each item.</li>
+          <li>Draft: hidden from visitors and attendees. Nothing is deleted.</li>
+          <li>Archived: hidden like a draft and marked as finished. Nothing is deleted; administrators keep access.</li>
+        </ul>
         <div className="flex flex-wrap gap-2">
           {conference.status !== 'published' && <Button onClick={() => setStatusAction('published')}>Publish conference</Button>}
-          {conference.status === 'published' && (
+          {conference.status !== 'draft' && (
             <Button variant="secondary" onClick={() => setStatusAction('draft')}>
-              Unpublish
+              {conference.status === 'archived' ? 'Return to draft' : 'Unpublish (return to draft)'}
             </Button>
           )}
           {conference.status !== 'archived' && (
@@ -303,6 +311,8 @@ export function SettingsPage() {
           )}
         </div>
       </section>
+      <DirectoryAvailabilitySection />
+      <NextConferenceSection />
       <RecordForm
         key={conference.updated_at}
         title="Conference details"
@@ -362,21 +372,18 @@ export function SettingsPage() {
       </RecordForm>
       <ConfirmDialog
         open={statusAction !== null}
-        title={statusAction === 'published' ? 'Publish the conference?' : statusAction === 'archived' ? 'Archive the conference?' : 'Unpublish the conference?'}
-        description={
-          statusAction === 'published'
-            ? 'The conference and every published item become publicly visible. Check the readiness list on the Overview first.'
-            : statusAction === 'archived'
-              ? 'The conference is hidden from attendees. You can still view and edit it here.'
-              : 'The conference and all its content are hidden from attendees until you publish it again.'
-        }
-        confirmLabel={statusAction === 'published' ? 'Publish' : statusAction === 'archived' ? 'Archive' : 'Unpublish'}
+        title={statusAction ? lifecycleCopy[statusAction].title : ''}
+        description="What happens:"
+        confirmLabel={statusAction ? lifecycleCopy[statusAction].confirm : ''}
         tone={statusAction === 'published' ? 'default' : 'danger'}
         busy={busy}
         error={statusError}
         onConfirm={() => void changeStatus()}
         onCancel={() => setStatusAction(null)}
-      />
+      >
+        {statusAction && <ConsequenceList items={lifecycleCopy[statusAction].consequences} />}
+        {statusAction === 'published' && <p className="text-meta">Check the readiness list on the Overview first.</p>}
+      </ConfirmDialog>
     </>
   )
 }

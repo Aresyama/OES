@@ -2,6 +2,7 @@
 export { AdminConferenceLayout, AdminHomePage } from './AdminConferenceLayout'
 export { AdminRoot } from './AdminRoot'
 export { ActivityPage, FilesPage, OverviewPage, SettingsPage } from './ConferencePages'
+export { CreateNextConferencePage } from './LifecyclePages'
 export { DraftPreviewPage } from './PreviewPage'
 export {
   AnnouncementsAdminPage,

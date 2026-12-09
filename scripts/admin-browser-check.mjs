@@ -14,9 +14,10 @@ const jwt = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: 'admin-1', email:
 const user = { id: 'admin-1', email: 'organizer@example.test', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, factors: [{ id: 'f1', factor_type: 'totp', status: 'verified' }] }
 const session = { access_token: jwt, refresh_token: 'r', expires_at: now + 3600, expires_in: 3600, token_type: 'bearer', user }
 
-const conf = { id: 'conf-1', organization_id: 'org-1', slug: 'oes2027', name: 'Fictional Mountain Conference 2027', short_name: 'Fictional Conference', year: 2027, description: null, location: 'Example City', time_zone: 'America/Los_Angeles', start_date: '2027-10-05', end_date: '2027-10-07', logo_url: null, logo_asset_id: null, registration_links: [{ label: 'Group registration', url: 'https://example.test/group' }], primary_color: '#173C34', secondary_color: '#286052', accent_color: '#D5A052', subtle_color: '#DCE9DF', background_color: '#F7F8F4', welcome_message: 'Welcome.', registration_url: 'https://example.test/register', contact_name: null, contact_email: null, evaluation_url: null, status: 'draft', published_at: null, created_at: ts, updated_at: ts }
+const conf = { id: 'conf-1', organization_id: 'org-1', slug: 'oes2027', name: 'Fictional Mountain Conference 2027', short_name: 'Fictional Conference', year: 2027, description: null, location: 'Example City', time_zone: 'America/Los_Angeles', start_date: '2027-10-05', end_date: '2027-10-07', logo_url: null, logo_asset_id: null, registration_links: [{ label: 'Group registration', url: 'https://example.test/group' }], directory_open: true, primary_color: '#173C34', secondary_color: '#286052', accent_color: '#D5A052', subtle_color: '#DCE9DF', background_color: '#F7F8F4', welcome_message: 'Welcome.', registration_url: 'https://example.test/register', contact_name: null, contact_email: null, evaluation_url: null, status: 'draft', published_at: null, created_at: ts, updated_at: ts }
 const tables = {
-  conference_admins: [{ conference_id: 'conf-1', conferences: { id: 'conf-1', slug: 'oes2027', name: conf.name, short_name: conf.short_name, status: 'draft', start_date: conf.start_date, end_date: conf.end_date } }],
+  conference_creators: [{ organization_id: 'org-1', user_id: 'admin-1' }],
+  conference_admins: [{ conference_id: 'conf-1', conferences: { id: 'conf-1', organization_id: 'org-1', slug: 'oes2027', name: conf.name, short_name: conf.short_name, status: 'draft', start_date: conf.start_date, end_date: conf.end_date } }],
   conferences: [conf],
   conference_days: [{ id: 'day-1', conference_id: 'conf-1', date: '2027-10-05', day_number: 1, title: 'Opening day', description: null, status: 'published', created_at: ts, updated_at: ts }],
   session_types: [{ id: 'type-1', conference_id: 'conf-1', name: 'Keynote', description: null, display_order: 1, status: 'published', created_at: ts, updated_at: ts }],
@@ -55,6 +56,7 @@ async function intercept(page) {
     }
     if (path.startsWith('/rest/v1/rpc/')) {
       const name = path.split('/').pop()
+      if (name === 'my_conference_data') return route.fulfill({ json: [{ conference_id: 'conf-1', conference_name: conf.name, conference_status: 'archived', has_profile: true, directory_listed: true, email_shared: false, agenda_count: 3 }] })
       if (name === 'admin_list_assets') return route.fulfill({ json: [{ id: 'a-1', kind: 'document', storage_path: 'conf-1/a-1', mime_type: 'application/pdf', byte_size: 120000, width: null, height: null, label: 'program-draft.pdf', status: 'ready', created_at: ts, in_use: false, stored: true }] })
       return route.fulfill({ json: null })
     }
@@ -70,7 +72,7 @@ async function intercept(page) {
   })
 }
 
-const pages = ['', '/settings', '/schedule', '/schedule/ses-2', '/program', '/speakers', '/locations', '/announcements', '/resources', '/sponsors', '/info', '/files', '/attendees', '/attendees/import', '/attendees/history', '/activity', '/preview']
+const pages = ['', '/settings', '/settings/create-next', '/schedule', '/schedule/ses-2', '/program', '/speakers', '/locations', '/announcements', '/resources', '/sponsors', '/info', '/files', '/attendees', '/attendees/import', '/attendees/history', '/activity', '/preview', '/account/data']
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8')
 mkdirSync('/tmp/browser/shots', { recursive: true })
 
@@ -84,7 +86,7 @@ for (const [label, viewport] of [['phone', { width: 375, height: 800 }], ['deskt
   page.on('console', (m) => m.type() === 'error' && problems.push(`${label}: console ${m.text().slice(0, 200)}`))
   await intercept(page)
   for (const p of pages) {
-    await page.goto(`${base}/admin/c/oes2027${p}`)
+    await page.goto(p.startsWith('/account') ? `${base}${p}` : `${base}/admin/c/oes2027${p}`)
     await page.waitForSelector('main h1', { timeout: 10000 }).catch(() => problems.push(`${label} ${p}: no heading`))
     await page.waitForTimeout(400)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -99,6 +101,23 @@ for (const [label, viewport] of [['phone', { width: 375, height: 800 }], ['deskt
     )
     for (const s of small.slice(0, 3)) problems.push(`${label} ${p}: small target ${s}`)
     await page.screenshot({ path: `/tmp/browser/shots/${label}${p.replace(/\//g, '_') || '_overview'}.png`, fullPage: true })
+  }
+  // Create next conference: walk the wizard to the review step.
+  await page.goto(`${base}/admin/c/oes2027/settings/create-next`)
+  await page.getByLabel(/^New conference name/).fill('Fictional Mountain Conference 2028')
+  await page.getByLabel(/^Short name/).fill('Fictional 2028')
+  await page.getByLabel(/^Web address/).fill('fictional-2028')
+  await page.getByLabel(/^Start date/).fill('2028-10-03')
+  await page.getByLabel(/^End date/).fill('2028-10-05')
+  for (const step of ['configuration', 'review']) {
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.waitForTimeout(400)
+    await page.addScriptTag({ content: axeSource })
+    const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => v.id))
+    for (const v of violations) problems.push(`${label} create-next ${step}: axe ${v}`)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    if (overflow > 1) problems.push(`${label} create-next ${step}: horizontal overflow ${overflow}px`)
+    await page.screenshot({ path: `/tmp/browser/shots/${label}_create-next_${step}.png`, fullPage: true })
   }
   await context.close()
 }

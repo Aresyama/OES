@@ -1,6 +1,6 @@
 import { RotateCcw, ShieldCheck, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useBlocker } from 'react-router'
+import { Link, useBlocker } from 'react-router'
 import { AttendeeProfileView } from '../../components/conference/AttendeeProfileView'
 import { SignInRequired } from '../../components/conference/SignInRequired'
 import { Alert } from '../../components/ui/Alert'
@@ -160,6 +160,16 @@ function ProfileEditor() {
             </Button>
           </div>
         </section>
+      )}
+
+      {storage !== 'device' && (
+        <p className="border-t border-border pt-6 text-meta">
+          To review or remove your data for any conference, including conferences that have ended,{' '}
+          <Link to="/account/data" className="font-semibold underline underline-offset-2">
+            open Your conference data
+          </Link>
+          .
+        </p>
       )}
 
       {storage === 'device' && own.reset && (

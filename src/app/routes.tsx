@@ -57,6 +57,7 @@ const adminRoutes: RouteObject = {
       children: [
         { index: true, ...admin('OverviewPage') },
         { path: 'settings', ...admin('SettingsPage') },
+        { path: 'settings/create-next', ...admin('CreateNextConferencePage') },
         { path: 'preview', ...admin('DraftPreviewPage') },
         { path: 'schedule', ...admin('ScheduleAdminPage') },
         { path: 'schedule/:sessionId', ...admin('SessionEditorPage') },
@@ -118,6 +119,10 @@ export const routes: RouteObject[] = [
       },
       // Live: real sign-in, assignment check and MFA. Prototype: inert placeholder.
       appMode === 'live' ? adminRoutes : { path: '/admin/*', element: <AdminPlaceholderPage /> },
+      // Live only: an account's own conference data, including ended or unavailable conferences.
+      ...(appMode === 'live'
+        ? [{ path: '/account/data', lazy: async () => ({ Component: (await import('../pages/account/AccountDataPage')).AccountDataPage }) }]
+        : []),
       { path: '*', element: <RootNotFoundPage /> },
     ],
   },

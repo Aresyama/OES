@@ -4,7 +4,7 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 
 ## Principles
 - Authorization lives in Postgres (grants + Row Level Security), never only in the UI.
-- Default deny: RLS is enabled on all 26 `public` tables, and table and column privileges are granted explicitly (Supabase's default grants on new tables are revoked in each migration).
+- Default deny: RLS is enabled on all 28 `public` tables, and table and column privileges are granted explicitly (Supabase's default grants on new tables are revoked in each migration).
 - Identity comes only from the verified JWT: `auth.uid()` and the `aal` claim. `user_metadata` and other user-editable claims are never used.
 - Prototype mode (fictional data, simulated sign-in) never reaches the database: the demo user is a client-side placeholder with no JWT and grants nothing.
 
@@ -15,7 +15,8 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 | Signed-in user | `authenticated`, no active membership | Public content; own `user_profiles` row; own memberships and admin assignments (read only) |
 | Eligible attendee | Active, verified membership linked to an eligible registrant of a published conference, AND a confirmed Auth identity whose current email matches the registration (Phase 005) | Own attendee profile and agenda; directory of the same conference |
 | Conference admin | Row in `conference_admins` **and** JWT `aal = aal2` | Read and write all content of that conference (including drafts), manage its files and registrants through trusted functions, read its memberships, import history and audit log |
-| Trusted operator | `service_role` / SQL editor (server-side only) | Provisioning: organizations, conferences, admin assignments, memberships |
+| Conference creator (Phase 012) | Conference admin (aal2) of the source conference **and** a `conference_creators` row for its organization | Create a new draft conference in that organization through `create_next_conference` only |
+| Trusted operator | `service_role` / SQL editor (server-side only) | Provisioning: organizations, admin assignments, creation authority, memberships |
 
 Being an admin does not make someone an attendee, and grants no access to attendee profiles, the directory or personal agendas. Admin rights never extend to other conferences of the same organization.
 
@@ -45,6 +46,14 @@ Being an admin does not make someone an attendee, and grants no access to attend
 - **Registrants (Phase 010):** direct client inserts and updates are revoked; administrators change registrations only through `SECURITY DEFINER` functions that re-check `is_conference_admin` and apply the import rules (no automatic revocation, unknown statuses never grant, revocations and reinstatements only when approved, emails never merged or rewritten).
 - **Registration sources, batches, observations (Phase 010):** admins (aal2) of the conference read them; sources are insertable and updatable by admins (name, status meanings, notes only); batches and observations are written only by the commit function.
 - **Files (Phase 010):** `conference_assets` is admin-read-only; rows are written by functions. Storage bucket `conference-assets` is private. Storage policies: insert only to the exact path of a pending asset of a conference the caller administers (no overwrite); select (needed to sign URLs) for that conference's admins, and for anyone else only while the file is ready and referenced by published content of a published conference; delete only by admins and only when unused. No listing for the public and no arbitrary-path signing endpoint.
+
+## Lifecycle (Phase 012)
+- Conference creation never trusts the client for the organization, administrators or status: the organization comes from the source conference, the only assignment created is the caller's, and the status is always draft. Creation authority is separate from admin assignments, cannot be written by clients and is audited (`creator.granted`, `creator.removed`, no conference). No organization-wide admin role was introduced.
+- `conference_creation_requests` has no client privileges; idempotency keys are bound to the account that used them.
+- Directory availability is enforced in the directory select policy (`private.is_directory_open`, definer, reveals only the flag, which is already readable on published conferences). Closing does not change consent; reopening cannot list anyone who has not opted in.
+- Revocation resets directory participation (trigger), so reinstatement never republishes a profile without a new choice.
+- Owner rights after access ends: profile select/delete, agenda select/delete and `withdraw_directory_consent` require only ownership, never eligibility or conference status. `my_conference_data()` (definer behind an invoker wrapper) returns only the caller's rows and conference names.
+- Audited events added: `conference.created_from_source`, `conference.directory_closed`, `conference.directory_opened`.
 
 ## Attendee directory projection
 `attendee_directory` is a table maintained only by the `private.sync_attendee_directory` trigger on `attendee_profiles` (same transaction). A row exists only while `directory_opt_in` is true. `public_email` is copied only while `show_public_email` is true. Withdrawal, email withdrawal and profile deletion update or remove the row immediately. Read access additionally requires the viewer's and the listed attendee's current eligibility (`private.is_listed_attendee_eligible`), so a stale row of a revoked attendee is never shown. Direct id queries go through the same policy. `directory_consent_at` is set and cleared by `private.maintain_directory_consent`, which also turns `show_public_email` off whenever `directory_opt_in` is false or `public_email` is null (Phase 008), so email sharing never survives a withdrawal. Since Phase 009 it also turns sharing off whenever the contact email changes, so a replacement address is never published without a new consent, and `photo_url` is neither client-writable on profiles nor client-readable in the directory. The client reads only the approved columns (no `photo_url`, `updated_at`), and every directory load re-confirms the viewer's eligibility with `verify_conference_membership`. A failed refresh hides previously loaded listings and details until a later load succeeds.

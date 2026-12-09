@@ -356,6 +356,82 @@ export type Database = {
           },
         ]
       }
+      conference_creation_requests: {
+        Row: {
+          conference_id: string
+          created_at: string
+          fingerprint: string
+          idempotency_key: string
+          result: Json
+          source_conference_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          fingerprint: string
+          idempotency_key: string
+          result: Json
+          source_conference_id: string
+          user_id: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          fingerprint?: string
+          idempotency_key?: string
+          result?: Json
+          source_conference_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_creation_requests_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conference_creation_requests_source_conference_id_fkey"
+            columns: ["source_conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conference_creators: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          organization_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          organization_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conference_creators_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conference_days: {
         Row: {
           conference_id: string
@@ -524,6 +600,7 @@ export type Database = {
           contact_name: string | null
           created_at: string
           description: string | null
+          directory_open: boolean
           end_date: string | null
           evaluation_url: string | null
           id: string
@@ -555,6 +632,7 @@ export type Database = {
           contact_name?: string | null
           created_at?: string
           description?: string | null
+          directory_open?: boolean
           end_date?: string | null
           evaluation_url?: string | null
           id?: string
@@ -585,6 +663,7 @@ export type Database = {
           contact_name?: string | null
           created_at?: string
           description?: string | null
+          directory_open?: boolean
           end_date?: string | null
           evaluation_url?: string | null
           id?: string
@@ -1656,6 +1735,32 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      create_next_conference: {
+        Args: {
+          p_end_date: string
+          p_idempotency_key: string
+          p_name: string
+          p_options: Json
+          p_short_name: string
+          p_slug: string
+          p_source_conference_id: string
+          p_start_date: string
+          p_time_zone: string
+        }
+        Returns: Json
+      }
+      my_conference_data: {
+        Args: never
+        Returns: {
+          agenda_count: number
+          conference_id: string
+          conference_name: string
+          conference_status: string
+          directory_listed: boolean
+          email_shared: boolean
+          has_profile: boolean
+        }[]
       }
       verify_conference_membership: {
         Args: { p_conference_id: string }

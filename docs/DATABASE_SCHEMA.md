@@ -57,9 +57,13 @@ auth.users 1─0..1 user_profiles
 | `conference_assets` (Phase 010) | Metadata for files in the private `conference-assets` bucket | `kind` conference_logo/speaker_photo/sponsor_logo/document; `storage_path` = `<conference_id>/<id>`; type, size, dimensions, label; `status` pending/ready. Referenced by `conferences.logo_asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`, `resources.asset_id` (composite FKs, `on delete restrict`) |
 | `registration_sources` (Phase 010) | Named registration sources (for example a DSE export) | name unique per conference; `status_mappings` (status → eligible/revoke/ignore) |
 | `registration_import_batches` (Phase 010) | One committed import | source, idempotency key, file label, rows read, `counts` (numbers only) |
+| `conference_creators` (Phase 012) | Conference-creation authority per organization | PK `(organization_id, user_id)`; written only by trusted operators; users read their own rows |
+| `conference_creation_requests` (Phase 012) | Idempotency record of each completed `create_next_conference` | PK `idempotency_key`; user, source, new conference, parameter fingerprint, result; no client access |
 | `registration_source_observations` (Phase 010) | Last status a source reported for a registrant | PK `(source_id, registrant_id)`; first and last batch |
 
 Phase 010 columns: `conferences.registration_links` (labeled additional links, validated) and `logo_asset_id`; `sessions.first_published_at`; `conference_registrants.full_name`, `access_source`, `revoked_reason`, `decided_at`, `decided_by`, `source_registered_at`; `resources.asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`.
+
+Phase 012 column: `conferences.directory_open` (default true; administrators may update it).
 
 Generated TypeScript types: `src/types/database.generated.ts` (kept separate from the frontend domain models in `src/data/types.ts`; a drift test fails when migrations add or drop a table without regenerating).
 
@@ -85,6 +89,12 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 - Registrations: clients have no direct write privilege; `admin_add_registrant`, `admin_update_registrant`, `admin_set_registrant_access`, `admin_preview_registration_import` and `admin_commit_registration_import` are the only write paths (details in REGISTRATION_IMPORTS.md).
 - Files: `admin_create_asset`, `admin_finalize_asset`, `admin_forget_asset`, `admin_list_assets` (details in STORAGE.md).
 - Machine-readable error reasons are returned in the error HINT.
+
+## Lifecycle (Phase 012)
+- `create_next_conference(source, idempotency_key, name, short_name, slug, start_date, end_date, time_zone, options)`: `SECURITY DEFINER` body in `private`, invoker wrapper in `public`, `authenticated` only. Requires aal2, admin of the source and a `conference_creators` row for its organization. Creates a draft conference in the source's organization, one draft day per date, the selected copies (new ids, venue map for rooms, information as drafts), the creator's admin assignment, an audit event and the request record, in one transaction. Serialized per key and per slug with advisory locks; same key returns the stored result (`replayed`), a different payload with the same key is refused. Reasons in HINT: `not_authorized`, `invalid_*`, `rooms_need_venues`, `slug_taken`, `idempotency_mismatch`.
+- Directory: the `attendee_directory` select policy also requires `private.is_directory_open(conference)`.
+- Triggers `conference_registrants_reset_directory` and `conference_memberships_reset_directory`: a revocation (registrant or membership) or membership deletion sets `directory_opt_in` and `show_public_email` false for that account's profile in that conference.
+- `my_conference_data()`: the caller's own profiles and agenda counts per conference, any conference status.
 
 ## Privacy boundaries
 - Registrant emails and memberships are never readable by attendees.
@@ -112,6 +122,8 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 | `20261209190100_phase010_conference_assets.sql` | `conference_assets`, private bucket and Storage policies, asset references and RPCs |
 | `20261209190200_phase010_registration_management.sql` | registrant metadata, sources, import batches and observations, registration RPCs; direct registrant writes revoked |
 | `20261209193934_phase010_conference_logo_fk_index.sql` | covering index for the conference logo foreign key (performance advisor) |
+
+| `20261209230000_phase012_conference_lifecycle.sql` | conference-creation authority, idempotent `create_next_conference`, `directory_open` and directory policy, revocation resets directory participation, `my_conference_data` (Phase 012) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

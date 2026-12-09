@@ -82,9 +82,57 @@ export function createAdminApi(client: TypedSupabaseClient) {
       return must(
         await client
           .from('conference_admins')
-          .select('conference_id, conferences(id, slug, name, short_name, status, start_date, end_date)')
+          .select('conference_id, conferences(id, organization_id, slug, name, short_name, status, start_date, end_date)')
           .eq('user_id', userId),
       )
+    },
+
+    /** Organizations in which the account holds conference-creation authority (readable only for oneself). */
+    async listCreatorOrganizations(userId: string): Promise<string[]> {
+      const rows = must(await client.from('conference_creators').select('organization_id').eq('user_id', userId))
+      return rows.map((r) => r.organization_id)
+    },
+
+    /** Creates a new draft conference from a source conference in one trusted transaction (idempotent per key). */
+    async createNextConference(args: CreateNextConferenceInput): Promise<CreateNextConferenceResult> {
+      return must(
+        await client.rpc('create_next_conference', {
+          p_source_conference_id: args.sourceConferenceId,
+          p_idempotency_key: args.idempotencyKey,
+          p_name: args.name,
+          p_short_name: args.shortName,
+          p_slug: args.slug,
+          p_start_date: args.startDate,
+          p_end_date: args.endDate,
+          p_time_zone: args.timeZone,
+          p_options: args.options as unknown as Json,
+        }),
+      ) as unknown as CreateNextConferenceResult
+    },
+
+    /** Configuration available to copy from a source conference (counts for the preview). */
+    async loadReusableConfiguration(conferenceId: string) {
+      const [conference, types, tracks, venues, rooms, info] = await Promise.all([
+        client
+          .from('conferences')
+          .select('id, name, time_zone, primary_color, secondary_color, accent_color, subtle_color, background_color')
+          .eq('id', conferenceId)
+          .single(),
+        client.from('session_types').select('id', { count: 'exact', head: true }).eq('conference_id', conferenceId),
+        client.from('tracks').select('id', { count: 'exact', head: true }).eq('conference_id', conferenceId),
+        client.from('venues').select('id', { count: 'exact', head: true }).eq('conference_id', conferenceId),
+        client.from('rooms').select('id', { count: 'exact', head: true }).eq('conference_id', conferenceId),
+        client.from('information_items').select('id', { count: 'exact', head: true }).eq('conference_id', conferenceId),
+      ])
+      const count = (r: { count: number | null; error: unknown }) => {
+        if (r.error) throw r.error
+        return r.count ?? 0
+      }
+      const row = must(conference)
+      return {
+        conference: row,
+        counts: { session_types: count(types), tracks: count(tracks), venues: count(venues), rooms: count(rooms), information_items: count(info) },
+      }
     },
 
     /** Any status: administrators read their own draft, published and archived conferences. */
@@ -322,6 +370,34 @@ export function createAdminApi(client: TypedSupabaseClient) {
 }
 
 export type AdminApi = ReturnType<typeof createAdminApi>
+
+export interface ReuseOptions {
+  brand_colors: boolean
+  session_types: boolean
+  tracks: boolean
+  venues: boolean
+  rooms: boolean
+  information: boolean
+}
+
+export interface CreateNextConferenceInput {
+  sourceConferenceId: string
+  idempotencyKey: string
+  name: string
+  shortName: string
+  slug: string
+  startDate: string
+  endDate: string
+  timeZone: string
+  options: ReuseOptions
+}
+
+export interface CreateNextConferenceResult {
+  conference_id: string
+  slug: string
+  replayed: boolean
+  counts: { days: number; session_types: number; tracks: number; venues: number; rooms: number; information_items: number }
+}
 
 export interface AssetListItem {
   id: string

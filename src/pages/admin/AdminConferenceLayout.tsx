@@ -20,11 +20,13 @@ import {
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { AdminConferenceContext, useAdminLoad, useAdminSession } from '../../admin/context'
+import { sortAssignments } from '../../admin/lifecycle'
 import { PublicationBadge } from '../../admin/components/common'
 import { adminPath, type AdminSection } from '../../admin/paths'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import { appConfig } from '../../config/appConfig'
 import { sampleDataNotice } from '../../config/appMode'
+import { formatConferenceDates } from '../../conference/format'
 import { conferencePath } from '../../conference/paths'
 import { cn } from '../../lib/cn'
 import { bypassUnsavedGuard } from '../../profile/unsavedGuard'
@@ -153,7 +155,8 @@ export function AdminConferenceLayout() {
 
   return (
     <AdminConferenceContext.Provider value={contextValue}>
-      <div className="min-h-dvh bg-bg text-text">
+      {/* Keyed by conference: no page or form state carries over when switching conferences. */}
+      <div key={conference.id} className="min-h-dvh bg-bg text-text">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-button focus:bg-surface focus:p-3">
           Skip to main content
         </a>
@@ -195,7 +198,7 @@ export function AdminConferenceLayout() {
                 <p className="break-all text-meta">{session.email ?? 'Signed in'}</p>
                 {session.assignments.length > 1 && (
                   <Link to="/admin" className="min-h-11 content-center text-label font-semibold underline underline-offset-4">
-                    Switch conference
+                    Switch conference ({session.assignments.length} assigned)
                   </Link>
                 )}
                 <a href={conferencePath(conference.slug)} target="_blank" rel="noreferrer" className="min-h-11 content-center text-label font-semibold underline underline-offset-4 sm:hidden">
@@ -233,22 +236,28 @@ export function AdminConferenceLayout() {
   )
 }
 
-/** /admin: opens the only assigned conference, or lists them. */
+/** /admin: opens the only assigned conference, or lists the assigned conferences. */
 export function AdminHomePage() {
   const session = useAdminSession()
-  const usable = session.assignments.filter((a) => a.slug)
+  const usable = sortAssignments(session.assignments.filter((a) => a.slug))
   if (usable.length === 1) return <Navigate to={adminPath(usable[0].slug!)} replace />
   return (
     <AdminFrame onSignOut={session.signOut}>
       <h1 className="text-page-title">Choose a conference</h1>
+      <p className="text-body">Conferences assigned to your account. Each conference is administered separately.</p>
       <ul className="flex flex-col gap-2">
         {usable.map((a) => (
           <li key={a.conferenceId}>
             <Link
               to={adminPath(a.slug!)}
-              className="flex min-h-11 items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 font-semibold hover:bg-hover"
+              className="flex min-h-11 flex-col gap-1 rounded-card border border-border bg-surface p-4 hover:bg-hover sm:flex-row sm:items-center sm:justify-between"
             >
-              {a.name ?? a.slug}
+              <span className="flex flex-col">
+                <span className="font-semibold">{a.name ?? a.slug}</span>
+                <span className="text-meta">
+                  {formatConferenceDates({ startDate: a.startDate, endDate: a.endDate })} · /c/{a.slug}
+                </span>
+              </span>
               {a.status && <PublicationBadge status={a.status} />}
             </Link>
           </li>

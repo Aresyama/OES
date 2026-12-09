@@ -709,3 +709,43 @@ describe('accessibility', () => {
     expect(await axeViolations()).toEqual([])
   })
 })
+
+describe('directory closure (Phase 012)', () => {
+  const close = (fake: Fake, open: boolean) => {
+    ;(fake.tables.conferences[0] as Record<string, unknown>).directory_open = open
+  }
+
+  it('shows the closed message instead of listings and clears them, then shows consenting attendees after reopening', async () => {
+    const fake = useFake()
+    close(fake, false)
+    renderRoute('/c/oes2027/attendees')
+    expect(await screen.findByRole('heading', { name: 'The attendee directory is currently closed for this conference.' })).toBeInTheDocument()
+    expect(screen.queryByText('Blake Chen')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Go to My Profile' })).toBeInTheDocument()
+    close(fake, true)
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    expect(await screen.findByText('Blake Chen')).toBeInTheDocument()
+  })
+
+  it('refuses direct attendee-detail routes while closed', async () => {
+    const fake = useFake()
+    close(fake, false)
+    renderRoute(`/c/oes2027/attendees/${BLAKE}`)
+    expect(await screen.findByRole('heading', { name: 'The attendee directory is currently closed for this conference.' })).toBeInTheDocument()
+    expect(screen.queryByText('blake.contact@example.test')).not.toBeInTheDocument()
+  })
+
+  it('hides listings that were loaded before the directory closed on the next refresh', async () => {
+    const fake = useFake()
+    renderRoute('/c/oes2027/attendees')
+    expect(await screen.findByText('Blake Chen')).toBeInTheDocument()
+    close(fake, false)
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    expect(await screen.findByRole('heading', { name: 'The attendee directory is currently closed for this conference.' })).toBeInTheDocument()
+    expect(screen.queryByText('Blake Chen')).not.toBeInTheDocument()
+  })
+})

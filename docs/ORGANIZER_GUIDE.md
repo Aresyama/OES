@@ -14,7 +14,9 @@ You can only sign in as an organizer if the project owner has assigned your acco
 - Dates and time zone. All session times are entered and shown in the conference time zone, not your device's time zone. Changing the time zone never moves existing sessions; dates that would leave existing days outside the conference are refused.
 - Contact details, the main registration link and any additional labeled registration links, and the evaluation link.
 - Logo (PNG, JPEG or WebP, up to 5 MB) and brand colors.
-- Publish, unpublish or archive the conference. Each asks for confirmation. Attendees see nothing until the conference itself is published.
+- Publish, return to draft or archive the conference. Each lists what will happen and asks for confirmation. Attendees see nothing until the conference itself is published. Archiving deletes nothing and you keep access; see [CONFERENCE_LIFECYCLE.md](CONFERENCE_LIFECYCLE.md).
+- Attendee directory: close or reopen directory browsing without unpublishing (section 13).
+- Next conference: if the project owner has given you conference-creation authority, **Create next conference** prepares next year's draft (section 14).
 
 ## 3. Building the program
 Work in this order, because sessions refer to the other items:
@@ -80,10 +82,24 @@ The Attendees list shows three different things: the registration (from DSE or a
 - A dependency message (for example "used by a session"): change or remove the session first.
 
 ## 12. Needs the project owner (trusted technical support)
-- Adding or removing organizers.
+- Adding or removing organizers, and granting conference-creation authority.
 - Changing the email of a registration someone has already claimed, or moving an account between people.
 - Deleting a draft session that cannot be deleted from the website, or other database maintenance.
-- Organizer account recovery (lost authenticator app).
+- Organizer account recovery (lost authenticator app). Procedures: [CONFERENCE_LIFECYCLE.md](CONFERENCE_LIFECYCLE.md#7-organizer-continuity-and-recovery). Keep at least two organizers assigned before the event.
+
+## 13. Closing the attendee directory
+Settings > Attendee directory > **Close directory**. Attendees then see "The attendee directory is currently closed for this conference." The conference stays published; schedules, saved agendas and resources keep working; nobody's choices are changed. **Reopen directory** lists again only the attendees who still choose to be listed. Nothing closes or reopens on its own.
+
+## 14. Preparing next year's conference
+1. Open the current conference, then Settings > Next conference > **Create next conference**.
+2. Enter the new name, short name and web address (you see the attendee address, for example `/c/<web address>`), the confirmed start and end dates and the time zone. Dates are never copied.
+3. Choose what to copy: brand colors, session types and tracks are selected; venues, rooms and general information are optional. The number of items is shown. You can copy nothing.
+4. Review the summary, including the list of things that are never copied (sessions, speakers, sponsors, announcements, resources, registration and evaluation links, registrations, attendees, agendas, activity, files, other organizers), and choose **Create draft conference**. If the connection fails, **Try again** is safe: it never creates two conferences.
+5. Choose **Open the new draft conference**. Use **Switch conference** in the Account menu, or `/admin`, to move between conferences.
+6. In the new conference: upload the logo, add registration links, review copied venues and information (information is copied as drafts), publish the days, build the program, then import registrations. Publish the conference only when ready. The previous conference is not changed.
+
+## 15. Attendees' own data
+Attendees can stop their directory listing, clear their saved agenda or delete their profile at any time, also after the directory is closed, their access is revoked or the conference is archived, from **Your conference data** (linked from My Profile). If someone's registration is revoked, their directory listing is turned off; after reinstatement they choose again whether to be listed.
 
 ## Known limitations
 - No bulk email, invitations or notifications.
