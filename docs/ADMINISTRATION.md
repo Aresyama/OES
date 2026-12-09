@@ -1,0 +1,33 @@
+# Conference administration (Phase 010)
+
+Organizer interface for one or more assigned conferences. Live mode only; the prototype build shows an inert placeholder at `/admin`.
+
+## Access
+- `/admin` requires a Supabase Auth session, an assignment in `conference_admins`, and MFA at `aal2` (`AdminRoot`). These states mirror authorization only: every read and write is enforced by Row Level Security (`private.is_conference_admin`, which requires the assignment and `aal2`).
+- Assignments are created by the project owner directly in the database. There is no self-service role assignment and no platform-admin UI.
+- `/admin` opens the only assigned conference or lists several. `/admin/c/:slug/*` refuses conferences the account is not assigned to.
+- Admin screens are a separate lazily loaded bundle (`src/pages/admin/adminPages.ts`); attendees never download them.
+
+## Screens (`/admin/c/:slug/…`)
+| Path | Purpose |
+| --- | --- |
+| (overview) | Metrics (shown as "Unavailable", never zero, when a count fails), publication readiness, recent activity |
+| `settings` | Identity, dates, time zone, branding and logo, contact, main and additional registration links, publish/unpublish/archive |
+| `preview` | Published versus draft items; link to the attendee app |
+| `schedule`, `schedule/:id`, `schedule/new` | Filtered session list; editor with conference-time-zone entry, daylight-saving handling, room and speaker conflict warnings (explicit "save anyway"), ordered speakers with roles, inline speaker creation, cancel/restore, change announcements |
+| `program` | Days, session types, tracks |
+| `speakers`, `locations` | Speakers (photos), venues and rooms |
+| `announcements`, `resources`, `sponsors`, `info` | Content; scheduled publication and expiry for announcements; PDFs for resources; logos for sponsors |
+| `files` | Uploaded files with usage; unused files can be removed |
+| `attendees`, `attendees/import`, `attendees/history` | Registrations, import wizard, import history and sources (see REGISTRATION_IMPORTS.md) |
+| `activity` | Latest 200 audit entries (no personal data or content) |
+
+## Behavior
+- Every change is confirmed by the database before the screen updates. Forms protect against duplicate submission and unsaved-change loss (in-app navigation and tab close).
+- Optimistic concurrency: updates match `updated_at`; a mismatch shows "This item was updated by another organizer…" and keeps the organizer's values.
+- Coupled writes use database functions: `admin_save_session` (session plus speakers, atomic), asset and registration functions. Deletion and unpublishing guards live in triggers (published or saved sessions cannot be deleted; items in use cannot be deleted; items used by published sessions cannot be unpublished).
+- Error reasons travel in the PostgreSQL error HINT and are mapped to organizer messages in `src/admin/errors.ts`.
+- Nothing administrative is stored in browser storage; data lives in component memory only.
+
+## Code map
+`src/admin/` (API boundary `api.ts`, errors, forms, time zones, schedule rules, readiness, uploads, import parsers) and `src/pages/admin/` (screens). Tests: `src/admin/admin.test.ts`, `src/app/liveAdmin.test.tsx`, `src/app/liveMode.test.tsx`; database suites `supabase/tests/11–13`. Browser check: `scripts/admin-browser-check.mjs`.
