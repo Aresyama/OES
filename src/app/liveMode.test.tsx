@@ -39,6 +39,14 @@ beforeEach(() => {
 })
 
 describe('live mode', () => {
+  it('shows uploaded speaker photographs through signed URLs', async () => {
+    const speaker = { ...(liveTables.speakers[0] as object), photo_asset_id: 'asset-1' }
+    useFake({ tables: { ...liveTables, speakers: [speaker] } })
+    const { container } = renderRoute('/c/oes2027/speakers/spk-1')
+    await screen.findByRole('heading', { name: 'Morgan Reed' })
+    await waitFor(() => expect(container.querySelector('img[src*="conf-1/asset-1"]')).not.toBeNull())
+  })
+
   it('disables prototype mode entirely', () => {
     expect(prototypeEnabled).toBe(false)
   })

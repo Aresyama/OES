@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { cn } from '../../lib/cn'
 import { initialsFor } from '../../lib/initials'
 
@@ -23,8 +24,10 @@ export function Avatar({ name, src, size = 'md', decorative = false, className }
     className,
   )
 
-  if (src) {
-    return <img src={src} alt={decorative ? '' : name} className={cn(classes, 'object-cover')} />
+  // An image that fails to load (for example an expired signed URL) falls back to initials.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  if (src && src !== failedSrc) {
+    return <img src={src} alt={decorative ? '' : name} className={cn(classes, 'object-cover')} onError={() => setFailedSrc(src)} />
   }
 
   return (

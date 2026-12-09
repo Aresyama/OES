@@ -9,6 +9,7 @@
 - Attendee app: uploaded files delivered through 1-hour signed URLs; additional registration links on Home.
 - `npm run check`: 23 files, 370 tests. Browser checks (live build, intercepted Supabase, 375 and 1280 px, 17 admin screens): 0 axe violations, no horizontal scrolling, no console errors, touch targets at least 44 px.
 
+- Owner acceptance run (2026-12-09): 24 steps; defects fixed: uploaded speaker photographs were signed but not rendered in the attendee app (now shown, initials on load failure); clearer draft-announcement wording after schedule changes. Step 22 re-test needed with the exact revoked email (the reimported file listed a different address, which correctly became a new registration).
 - Hosted development site deployed from `development` (Cloudflare Pages check passed). Organizer acceptance on the hosted site is pending (checklist in the completion report). The Phase 008 two-account directory test still needs a second eligible development account.
 
 ## Phase 009 (2026-12-05)

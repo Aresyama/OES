@@ -53,7 +53,7 @@ export function SpeakersPage() {
                     to={entityPath.speaker(conference.slug, sp.id)}
                     className="flex h-full items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card hover:bg-hover"
                   >
-                    <Avatar name={sp.name} decorative />
+                    <Avatar name={sp.name} src={sp.photoUrl} decorative />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-card-heading">{sp.name}</span>
                       {sp.title && <span className="text-meta">{sp.title}</span>}
@@ -88,7 +88,7 @@ export function SpeakerDetailPage() {
       <BackLink to={back} label="Back to speakers" />
       <Card className="flex flex-col gap-4">
         <div className="flex items-center gap-4">
-          <Avatar name={speaker.name} size="lg" decorative />
+          <Avatar name={speaker.name} src={speaker.photoUrl} size="lg" decorative />
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="text-page-title">{speaker.name}</h1>
             {speaker.title && <p className="text-body">{speaker.title}</p>}

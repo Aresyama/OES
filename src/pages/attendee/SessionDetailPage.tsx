@@ -182,7 +182,7 @@ export function SessionDetailPage() {
                   to={entityPath.speaker(conference.slug, sp.id)}
                   className="flex items-center gap-3 rounded-card border border-border bg-surface p-4 shadow-card hover:bg-hover"
                 >
-                  <Avatar name={sp.name} decorative />
+                  <Avatar name={sp.name} src={sp.photoUrl} decorative />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-card-heading">{sp.name}</span>
                     {(sp.title || sp.organization) && (

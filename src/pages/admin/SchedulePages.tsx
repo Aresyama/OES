@@ -312,7 +312,7 @@ function AnnouncementOffer({ draft, onDone }: { draft: { title: string; message:
     setError(null)
     try {
       await api.insertRow('announcements', { conference_id: conference.id, title: title.trim(), message: message.trim(), priority: 'update', status: 'draft' })
-      onDone('Draft announcement created. Review and publish it under Announcements.')
+      onDone('Draft announcement created. Attendees will not see it until you publish it: open Announcements and choose Publish next to it.')
     } catch (cause) {
       setError(classifyAdminError(cause).message)
     } finally {
@@ -324,7 +324,7 @@ function AnnouncementOffer({ draft, onDone }: { draft: { title: string; message:
       <h2 id="announce-offer" className="text-section-heading">
         Let attendees know?
       </h2>
-      <p className="text-body">This published session changed. You can create a draft announcement; nothing is sent until you publish it.</p>
+      <p className="text-body">This published session changed. You can create a draft announcement. It stays hidden from attendees until you publish it under Announcements.</p>
       <TextInput label="Announcement title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
       <TextArea label="Announcement message" value={message} maxLength={5000} rows={4} onChange={(e) => setMessage(e.target.value)} />
       <ErrorAlert error={error} />
