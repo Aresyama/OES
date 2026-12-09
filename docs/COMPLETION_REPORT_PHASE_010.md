@@ -2,7 +2,7 @@
 
 Date: 2026-12-09. Branch `development`. Supabase development project `njrhqkhmeipbuqptesyx` only. Phases 010A and 011 are absorbed into this phase.
 
-Status: implemented, verified by automated frontend tests, all 13 database suites on the development project, local real-browser checks, and deployed to the protected development site. **Owner acceptance on the hosted site (section 18) has not been performed yet**, so the phase is ready for acceptance, not accepted.
+Status: implemented, verified by automated frontend tests, all 13 database suites on the development project and local real-browser checks, deployed to the protected development site, and **accepted by the owner on 2026-12-09** (all 24 hosted acceptance steps passed, section 18).
 
 ## 1. Overall implementation summary
 Authorized organizers (owner-assigned, MFA at `aal2`) can now prepare, publish and operate a conference entirely from `/admin` on the website: settings and branding, program structure, locations, speakers, schedule with conflicts and time-zone handling, announcements, resources, sponsors, information, files, draft preview, registrations (manual and DSE XLSX/CSV imports) and activity history. Every rule that matters is enforced in Postgres (RLS, grants, triggers and narrowly scoped functions); the interface mirrors those rules but is not the security boundary. Attendee agendas survive every ordinary schedule change. No production resource was touched.
@@ -146,7 +146,7 @@ Total 448 assertions, 0 failures. Suite 05 deletes a test admin assignment, whic
 ## 17. Browser and hosted deployment results
 - Mocked real-browser checks (`scripts/admin-browser-check.mjs`: local live build in Chromium, all Supabase requests intercepted with fictional data, axe-core): 17 admin screens at 375 px and 1280 px, 0 accessibility violations, no horizontal scrolling, no console errors, touch targets at least 44 px.
 - Hosted: pushed to `development`; Cloudflare Pages built and deployed (GitHub check "Cloudflare Pages" success). The site stays behind Cloudflare Access with development Supabase configuration only.
-- Not yet done: owner tests on the hosted site (section 18). Earlier phases' hosted tests are unaffected.
+- Owner hosted acceptance: completed 2026-12-09, results in section 18. Acceptance fixes deployed in commit `2ebff57` (Cloudflare Pages check success).
 
 ## 18. Organizer acceptance testing instructions
 On https://development.oes-dev.pages.dev with fictional data and approved development accounts only. Record pass/fail per step.
@@ -176,6 +176,13 @@ On https://development.oes-dev.pages.dev with fictional data and approved develo
 23. Reinstate the registration explicitly and confirm access returns after verification.
 24. Review Import history and Activity for the actions above (no emails shown in Activity).
 
+**Owner results (2026-12-09, hosted site): all 24 steps passed.**
+- Step 3: the photo uploaded but the attendee app showed initials. Defect: signed photo URLs were loaded but never rendered. Fixed in `2ebff57` (photos on speaker list, speaker page, session details and Home; initials if loading fails).
+- Step 10: the offered announcement did not appear to attendees. Expected: it is created as a draft. Wording now states it stays hidden until published.
+- Step 12: the canceled label appeared after the attendee's refresh (expected; public content refreshes every 60 s or on demand).
+- Step 22: first run reported as failed because the re-imported file listed a different address (one letter differed) from the revoked manual registration; the import correctly created a separate registration and the revocation was preserved. Re-run with the exact address passed.
+- Step 23: two registrations with the same name were two distinct addresses, not duplicates; reinstatement passed.
+
 ## 19. Deviations and remaining limitations
 - Draft preview is an administrative read-only rendering of all content rather than the attendee screens in a draft mode; this keeps it fully separate from attendee routes and caches.
 - File contents are verified in the browser; the server compares stored size and MIME type but does not re-read the signature (would need an Edge Function, not deployed). No malware scanning.
@@ -186,10 +193,8 @@ On https://development.oes-dev.pages.dev with fictional data and approved develo
 - Signed URLs cannot be revoked before expiry (up to 1 hour).
 - Admin provisioning, claimed-email changes, account transfers, organizer recovery and deleting published sessions remain trusted owner procedures.
 - Open from Phase 008: the two-account directory test needs a second eligible development account.
-- Hosted organizer acceptance (section 18) is pending.
 
 ## 20. Required owner decisions
-- Run the section 18 acceptance checklist and accept or list defects.
 - Confirm DSE status meanings for the real export (for example whether only "Registered" is eligible) when the import is used with real data in production, and which DSE link is the main registration link.
 - Provide the official OES logo as PNG or WebP (or approve an SVG sanitization review).
 - Approve a second eligible development account for the Phase 008 two-account test.

@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 010, conference administration and operations: implemented and deployed to the hosted development site (2026-12-09), awaiting the owner's organizer acceptance checklist (COMPLETION_REPORT_PHASE_010.md).
+**Current phase:** 010, conference administration and operations: complete and accepted by the owner (2026-12-09). Next phase only with a new specification.
 
 ## Phase 010 (2026-12-09)
 - Migrations `20261209190000_phase010_admin_content_schema`, `20261209190100_phase010_conference_assets`, `20261209190200_phase010_registration_management` applied to the development project by the owner in the SQL Editor (the Supabase tool's confirmation prompt cannot be answered here; the script ran in one transaction and recorded the versions). `20261209193934_phase010_conference_logo_fk_index` applied through the Supabase tool. Two empty placeholder migrations (20261209180603, 20261209185615) were recorded on dev by mistake; matching files keep the history aligned. Types regenerated.
@@ -9,7 +9,7 @@
 - Attendee app: uploaded files delivered through 1-hour signed URLs; additional registration links on Home.
 - `npm run check`: 23 files, 370 tests. Browser checks (live build, intercepted Supabase, 375 and 1280 px, 17 admin screens): 0 axe violations, no horizontal scrolling, no console errors, touch targets at least 44 px.
 
-- Owner acceptance run (2026-12-09): 24 steps; defects fixed: uploaded speaker photographs were signed but not rendered in the attendee app (now shown, initials on load failure); clearer draft-announcement wording after schedule changes. Step 22 re-test needed with the exact revoked email (the reimported file listed a different address, which correctly became a new registration).
+- Owner acceptance run (2026-12-09): 24 steps; defects fixed: uploaded speaker photographs were signed but not rendered in the attendee app (now shown, initials on load failure); clearer draft-announcement wording after schedule changes. All 24 acceptance steps passed (step 22 re-run with the exact revoked address).
 - Hosted development site deployed from `development` (Cloudflare Pages check passed). Organizer acceptance on the hosted site is pending (checklist in the completion report). The Phase 008 two-account directory test still needs a second eligible development account.
 
 ## Phase 009 (2026-12-05)
@@ -105,4 +105,4 @@ None for local use. `VITE_ENABLE_PROTOTYPE=true` to include the prototype in a l
 - Production hosting under app.meetcairn.app and university privacy, accessibility and security review.
 
 ## Recommended next task
-Owner acceptance of Phase 010 with the organizer checklist; next phase only with a new specification.
+Phase 012 (conference lifecycle and annual reuse) once the owner provides its specification.
