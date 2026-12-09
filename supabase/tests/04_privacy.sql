@@ -3,6 +3,13 @@ begin;
 \ir fixtures/auth_fixtures.psql
 select no_plan();
 
+-- The development database may hold real opted-in listings; directory checks
+-- only consider listings that belong to this file's synthetic profiles.
+create temp table test_listing_ids as
+  select p.id from public.attendee_profiles p
+  where p.user_id in (select pg_temp.k('test-user:' || u) from unnest(array['att', 'att2', 'none', 'rev', 'mrev', 'iso', 'admin', 'admin2']) as u);
+grant select on test_listing_ids to public;
+
 -- Defaults: a new profile is private and hides its public email.
 select pg_temp.act_as('att');
 select lives_ok(
@@ -33,7 +40,7 @@ select is_empty($$ select 1 from public.attendee_directory where first_name = 'P
 select pg_temp.act_as('att');
 select results_eq(
   $$ select first_name, last_name, public_email from public.attendee_directory
-     where conference_id = pg_temp.k('conf:oes2027') order by last_name $$,
+     where conference_id = pg_temp.k('conf:oes2027') and attendee_profile_id in (select id from test_listing_ids) order by last_name $$,
   $$ values ('Listed'::text, 'Attendee'::text, null::text) $$,
   'an eligible attendee sees only eligible, opted-in attendees; the email stays hidden without consent');
 select is_empty($$ select 1 from public.attendee_directory where conference_id = pg_temp.k('conf:isolation-test-2027') $$,
@@ -61,7 +68,7 @@ select lives_ok($$ update public.attendee_profiles set directory_opt_in = false 
   'the listed attendee withdraws from the directory');
 reset role;
 select pg_temp.act_as('att');
-select is_empty($$ select 1 from public.attendee_directory $$, 'withdrawal removes the listing');
+select is_empty($$ select 1 from public.attendee_directory where attendee_profile_id in (select id from test_listing_ids) $$, 'withdrawal removes the listing');
 reset role;
 select is_empty($$ select 1 from public.attendee_directory where last_name = 'Attendee' $$,
   'withdrawal deletes the projection row');
@@ -85,7 +92,7 @@ update public.attendee_profiles set directory_opt_in = true where user_id = pg_t
 select isnt_empty($$ select 1 from public.attendee_directory where last_name = 'Registrant' $$,
   'the revoked registrant still has a projection row');
 select pg_temp.act_as('att2');
-select results_eq($$ select last_name from public.attendee_directory order by last_name $$,
+select results_eq($$ select last_name from public.attendee_directory where attendee_profile_id in (select id from test_listing_ids) order by last_name $$,
   array['Attendee'::text],
   'listings of revoked registrants and revoked memberships are hidden');
 
