@@ -36,6 +36,8 @@ export interface ConferenceConfig {
   timeZone: string
   branding: ConferenceBranding
   registrationUrl: string | null
+  /** Additional labeled external registration links (optional). */
+  registrationLinks?: ReadonlyArray<{ label: string; url: string }>
   organizerContact: OrganizerContact | null
   /** Official post-event evaluation link, or null until configured. */
   evaluationUrl: string | null

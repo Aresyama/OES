@@ -56,7 +56,8 @@ describe('reusable components contain no event-specific values', () => {
     })
   }
 
-  it.each(files(join(process.cwd(), 'src/components')).filter((f) => !f.includes('.test.')))('%s', (file) => {
+  const sources = ['src/components', 'src/admin', 'src/pages/admin'].flatMap((dir) => files(join(process.cwd(), dir)))
+  it.each(sources.filter((f) => !f.includes('.test.')))('%s', (file) => {
     const source = readFileSync(file, 'utf8')
     for (const forbidden of [/Outdoor Economy/i, /oes2027/i, /Arcata/i, /\bsummit\b/i, /#173c34/i]) {
       expect(source).not.toMatch(forbidden)

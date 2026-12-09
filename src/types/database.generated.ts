@@ -299,6 +299,55 @@ export type Database = {
           },
         ]
       }
+      conference_assets: {
+        Row: {
+          byte_size: number
+          conference_id: string
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          kind: string
+          label: string
+          mime_type: string
+          status: string
+          storage_path: string | null
+          updated_at: string
+          width: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          conference_id: string
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          kind: string
+          label: string
+          mime_type: string
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          width?: number | null
+        }
+        Update: {
+          byte_size?: number
+          conference_id?: string
+          created_at?: string
+          created_by?: string | null
+          height?: number | null
+          id?: string
+          kind?: string
+          label?: string
+          mime_type?: string
+          status?: string
+          storage_path?: string | null
+          updated_at?: string
+          width?: number | null
+        }
+        Relationships: []
+      }
       conference_days: {
         Row: {
           conference_id: string
@@ -395,40 +444,58 @@ export type Database = {
       }
       conference_registrants: {
         Row: {
+          access_source: string
           conference_id: string
+          decided_at: string | null
+          decided_by: string | null
           external_registration_id: string | null
           first_name: string | null
+          full_name: string | null
           id: string
           imported_at: string
           last_name: string | null
           normalized_email: string | null
           registration_email: string
           registration_status: string
+          revoked_reason: string | null
+          source_registered_at: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          access_source?: string
           conference_id: string
+          decided_at?: string | null
+          decided_by?: string | null
           external_registration_id?: string | null
           first_name?: string | null
+          full_name?: string | null
           id?: string
           imported_at?: string
           last_name?: string | null
           normalized_email?: never
           registration_email: string
           registration_status?: string
+          revoked_reason?: string | null
+          source_registered_at?: string | null
           updated_at?: string
         }
         Update: {
+          access_source?: string
           conference_id?: string
+          decided_at?: string | null
+          decided_by?: string | null
           external_registration_id?: string | null
           first_name?: string | null
+          full_name?: string | null
           id?: string
           imported_at?: string
           last_name?: string | null
           normalized_email?: never
           registration_email?: string
           registration_status?: string
+          revoked_reason?: string | null
+          source_registered_at?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -453,11 +520,13 @@ export type Database = {
           evaluation_url: string | null
           id: string
           location: string | null
+          logo_asset_id: string | null
           logo_url: string | null
           name: string
           organization_id: string
           primary_color: string | null
           published_at: string | null
+          registration_links: Json
           registration_url: string | null
           secondary_color: string | null
           short_name: string
@@ -482,11 +551,13 @@ export type Database = {
           evaluation_url?: string | null
           id?: string
           location?: string | null
+          logo_asset_id?: string | null
           logo_url?: string | null
           name: string
           organization_id: string
           primary_color?: string | null
           published_at?: string | null
+          registration_links?: Json
           registration_url?: string | null
           secondary_color?: string | null
           short_name: string
@@ -510,11 +581,13 @@ export type Database = {
           evaluation_url?: string | null
           id?: string
           location?: string | null
+          logo_asset_id?: string | null
           logo_url?: string | null
           name?: string
           organization_id?: string
           primary_color?: string | null
           published_at?: string | null
+          registration_links?: Json
           registration_url?: string | null
           secondary_color?: string | null
           short_name?: string
@@ -613,8 +686,139 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_import_batches: {
+        Row: {
+          completed_at: string
+          conference_id: string
+          counts: Json
+          created_at: string
+          created_by: string | null
+          file_label: string | null
+          id: string
+          idempotency_key: string
+          rows_read: number
+          source_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string
+          conference_id: string
+          counts: Json
+          created_at?: string
+          created_by?: string | null
+          file_label?: string | null
+          id?: string
+          idempotency_key: string
+          rows_read: number
+          source_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string
+          conference_id?: string
+          counts?: Json
+          created_at?: string
+          created_by?: string | null
+          file_label?: string | null
+          id?: string
+          idempotency_key?: string
+          rows_read?: number
+          source_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registration_import_batches_source_fkey"
+            columns: ["conference_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "registration_sources"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      registration_source_observations: {
+        Row: {
+          conference_id: string
+          first_batch_id: string
+          first_seen_at: string
+          last_batch_id: string
+          last_meaning: string
+          last_seen_at: string
+          last_status: string | null
+          registrant_id: string
+          source_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          first_batch_id: string
+          first_seen_at?: string
+          last_batch_id: string
+          last_meaning: string
+          last_seen_at?: string
+          last_status?: string | null
+          registrant_id: string
+          source_id: string
+        }
+        Update: {
+          conference_id?: string
+          first_batch_id?: string
+          first_seen_at?: string
+          last_batch_id?: string
+          last_meaning?: string
+          last_seen_at?: string
+          last_status?: string | null
+          registrant_id?: string
+          source_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registration_source_observations_source_fkey"
+            columns: ["conference_id", "source_id"]
+            isOneToOne: false
+            referencedRelation: "registration_sources"
+            referencedColumns: ["conference_id", "id"]
+          },
+        ]
+      }
+      registration_sources: {
+        Row: {
+          conference_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          notes: string | null
+          status_mappings: Json
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          status_mappings?: Json
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          status_mappings?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       resources: {
         Row: {
+          asset_id: string | null
           availability_status: string
           conference_id: string
           created_at: string
@@ -630,6 +834,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          asset_id?: string | null
           availability_status?: string
           conference_id: string
           created_at?: string
@@ -644,6 +849,7 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          asset_id?: string | null
           availability_status?: string
           conference_id?: string
           created_at?: string
@@ -819,6 +1025,7 @@ export type Database = {
           display_order: number
           end_at: string
           featured: boolean
+          first_published_at: string | null
           id: string
           notice: string | null
           room_id: string | null
@@ -840,6 +1047,7 @@ export type Database = {
           display_order?: number
           end_at: string
           featured?: boolean
+          first_published_at?: string | null
           id?: string
           notice?: string | null
           room_id?: string | null
@@ -860,6 +1068,7 @@ export type Database = {
           display_order?: number
           end_at?: string
           featured?: boolean
+          first_published_at?: string | null
           id?: string
           notice?: string | null
           room_id?: string | null
@@ -921,6 +1130,7 @@ export type Database = {
           last_name: string
           linkedin_url: string | null
           organization: string | null
+          photo_asset_id: string | null
           photo_url: string | null
           professional_title: string | null
           status: string
@@ -938,6 +1148,7 @@ export type Database = {
           last_name: string
           linkedin_url?: string | null
           organization?: string | null
+          photo_asset_id?: string | null
           photo_url?: string | null
           professional_title?: string | null
           status?: string
@@ -954,6 +1165,7 @@ export type Database = {
           last_name?: string
           linkedin_url?: string | null
           organization?: string | null
+          photo_asset_id?: string | null
           photo_url?: string | null
           professional_title?: string | null
           status?: string
@@ -977,6 +1189,7 @@ export type Database = {
           description: string | null
           display_order: number
           id: string
+          logo_asset_id: string | null
           logo_url: string | null
           name: string
           status: string
@@ -991,6 +1204,7 @@ export type Database = {
           description?: string | null
           display_order?: number
           id?: string
+          logo_asset_id?: string | null
           logo_url?: string | null
           name: string
           status?: string
@@ -1004,6 +1218,7 @@ export type Database = {
           description?: string | null
           display_order?: number
           id?: string
+          logo_asset_id?: string | null
           logo_url?: string | null
           name?: string
           status?: string
@@ -1168,6 +1383,84 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_add_registrant: {
+        Args: { p_conference_id: string; p_email: string; p_full_name: string | null }
+        Returns: Database["public"]["Tables"]["conference_registrants"]["Row"]
+      }
+      admin_commit_registration_import: {
+        Args: {
+          p_approved_reinstatements: number[]
+          p_approved_revocations: number[]
+          p_conference_id: string
+          p_excluded_rows: number[]
+          p_file_label: string | null
+          p_idempotency_key: string
+          p_options: Json
+          p_rows: Json
+          p_source_id: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      admin_create_asset: {
+        Args: {
+          p_byte_size: number
+          p_conference_id: string
+          p_height: number | null
+          p_kind: string
+          p_label: string
+          p_mime_type: string
+          p_width: number | null
+        }
+        Returns: Database["public"]["Tables"]["conference_assets"]["Row"]
+      }
+      admin_finalize_asset: {
+        Args: { p_asset_id: string }
+        Returns: Database["public"]["Tables"]["conference_assets"]["Row"]
+      }
+      admin_forget_asset: {
+        Args: { p_asset_id: string }
+        Returns: undefined
+      }
+      admin_list_assets: {
+        Args: { p_conference_id: string }
+        Returns: {
+          byte_size: number
+          created_at: string
+          height: number | null
+          id: string
+          in_use: boolean
+          kind: string
+          label: string
+          mime_type: string
+          status: string
+          storage_path: string
+          stored: boolean
+          width: number | null
+        }[]
+      }
+      admin_preview_registration_import: {
+        Args: { p_conference_id: string; p_options: Json; p_rows: Json; p_source_id: string }
+        Returns: Json
+      }
+      admin_save_session: {
+        Args: {
+          p_conference_id: string
+          p_expected_updated_at: string | null
+          p_session: Json
+          p_session_id: string | null
+          p_speakers: Json
+        }
+        Returns: Database["public"]["Tables"]["sessions"]["Row"]
+      }
+      admin_set_registrant_access: {
+        Args: { p_action: string; p_expected_updated_at: string; p_reason: string | null; p_registrant_id: string }
+        Returns: Json
+      }
+      admin_update_registrant: {
+        Args: { p_email: string; p_expected_updated_at: string; p_full_name: string | null; p_registrant_id: string }
+        Returns: Database["public"]["Tables"]["conference_registrants"]["Row"]
+      }
       verify_conference_membership: {
         Args: { p_conference_id: string }
         Returns: string

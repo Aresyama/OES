@@ -22,7 +22,7 @@ function useFake(options: FakeOptions = {}) {
   return fake
 }
 
-const adminRows = [{ conference_id: 'conf-1', conferences: { name: 'Outdoor Economy Summit 2027' } }]
+const adminRows = [{ conference_id: 'conf-1', conferences: { id: 'conf-1', slug: 'oes2027', name: 'Outdoor Economy Summit 2027', status: 'published' } }]
 
 async function signInThroughDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Account' }))
@@ -159,7 +159,7 @@ describe('live administrator access', () => {
     useFake({ session: fakeSession(), tables: { ...liveTables, conference_admins: [] } })
     renderRoute('/admin')
     expect(await screen.findByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
-    expect(screen.queryByText('Conference administration')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Administration' })).not.toBeInTheDocument()
   })
 
   it('requires additional verification at aal1 and enrolls an authenticator', async () => {
@@ -175,7 +175,7 @@ describe('live administrator access', () => {
     const user = userEvent.setup()
     renderRoute('/admin')
     expect(await screen.findByRole('heading', { name: 'Additional verification required' })).toBeInTheDocument()
-    expect(screen.queryByText(/Your administrator access has been verified/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Overview' })).not.toBeInTheDocument()
 
     await user.click(await screen.findByRole('button', { name: 'Set up authenticator app' }))
     // Interrupted setup recovery removes only the unverified authenticator factor.
@@ -188,12 +188,7 @@ describe('live administrator access', () => {
     await user.type(screen.getByLabelText(/^Authenticator code/), '123456')
     await user.click(screen.getByRole('button', { name: 'Verify' }))
     expect(fake.raw.auth.mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'factor-new', code: '123456' })
-    expect(await screen.findByRole('heading', { name: 'Conference administration' })).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Your administrator access has been verified. Conference management features will be available in a subsequent development phase.',
-      ),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
     expect(screen.queryByText('SETUPKEY123')).not.toBeInTheDocument()
   })
 
@@ -219,10 +214,13 @@ describe('live administrator access', () => {
     expect(fake.raw.auth.mfa.unenroll).not.toHaveBeenCalled()
   })
 
-  it('authorizes an assigned administrator at aal2', async () => {
+  it('opens the assigned conference for an administrator at aal2', async () => {
     useFake({ session: fakeSession(), aal: 'aal2', tables: { ...liveTables, conference_admins: adminRows } })
     renderRoute('/admin')
-    expect(await screen.findByRole('heading', { name: 'Conference administration' })).toBeInTheDocument()
-    expect(screen.getByText('Outdoor Economy Summit 2027')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument()
+    expect(screen.getAllByText('Outdoor Economy Summit 2027').length).toBeGreaterThan(0)
+    expect(screen.getByRole('navigation', { name: 'Administration' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Publication readiness' })).toBeInTheDocument()
+    expect(await axeViolations()).toEqual([])
   })
 })

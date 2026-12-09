@@ -403,7 +403,19 @@ export function HomePage() {
                   Register on the conference website<span className="sr-only"> (opens in a new tab)</span>
                 </a>
               ) : (
-                pageCopy.home.registrationPending
+                !conference.registrationLinks?.length && pageCopy.home.registrationPending
+              )}
+              {conference.registrationLinks && conference.registrationLinks.length > 0 && (
+                <ul className="mt-1 flex flex-col gap-1">
+                  {conference.registrationLinks.map((link) => (
+                    <li key={link.url}>
+                      <a href={link.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand underline underline-offset-4">
+                        {link.label}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
               )}
             </dd>
           </div>

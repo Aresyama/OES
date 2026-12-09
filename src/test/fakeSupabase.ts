@@ -152,14 +152,26 @@ export function createFakeClient(options: FakeOptions = {}) {
     // include rows that an administrator's policies would return (drafts).
     const filters: Array<(row: Record<string, unknown>) => boolean> = []
     const has = (row: Record<string, unknown>, col: string) => col in row
-    const result = () =>
-      options.tableErrors?.[table]
-        ? { data: null, error: { message: 'failed' } }
-        : { data: ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row))), error: null }
+    let limit: number | null = null
+    let countMode: { head: boolean } | null = null
+    const result = () => {
+      if (options.tableErrors?.[table]) return { data: null, error: { message: 'failed' } }
+      const all = ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row)))
+      const data = limit === null ? all : all.slice(0, limit)
+      return countMode ? { data: countMode.head ? null : data, count: all.length, error: null } : { data, error: null }
+    }
     const b: Record<string, unknown> = {}
     let write: WriteRequest | null = null
     let single: 'one' | 'maybe' | null = null
-    for (const m of ['select', 'order', 'upsert']) b[m] = vi.fn(() => b)
+    for (const m of ['order', 'upsert']) b[m] = vi.fn(() => b)
+    b.select = vi.fn((_columns?: string, opts?: { count?: string; head?: boolean }) => {
+      if (opts?.count) countMode = { head: Boolean(opts.head) }
+      return b
+    })
+    b.limit = vi.fn((n: number) => {
+      limit = n
+      return b
+    })
     b.update = vi.fn((row: Record<string, unknown>) => {
       write = { table, op: 'update', row, filters: {} }
       return b
@@ -253,8 +265,18 @@ export function createFakeClient(options: FakeOptions = {}) {
     },
   }
 
+  const bucket = {
+    createSignedUrls: vi.fn(async (paths: string[], _seconds: number) => ({
+      data: paths.map((path) => ({ path, signedUrl: `https://storage.example.test/signed/${path}?token=t`, error: null })),
+      error: null as unknown,
+    })),
+    upload: vi.fn(async (path: string, _file: unknown, _opts?: unknown) => ({ data: { path }, error: null as unknown })),
+    remove: vi.fn(async (paths: string[]) => ({ data: paths.map((name) => ({ name })), error: null as unknown })),
+  }
+
   const client = {
     auth,
+    storage: { from: vi.fn((_bucket: string) => bucket) },
     rpc: vi.fn(async (name: string, args: Record<string, unknown> = {}) => {
       const custom = options.rpc?.(name, args)
       if (custom) return custom

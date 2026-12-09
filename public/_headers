@@ -1,7 +1,8 @@
 # Cloudflare Pages response headers (copied to dist/ by Vite).
 # X-Robots-Tag keeps the development site out of search engines.
 # Review this file before any production launch: connect-src allows only the
-# development Supabase project (njrhqkhmeipbuqptesyx); production needs its own value.
+# development Supabase project (njrhqkhmeipbuqptesyx), and img-src allows its signed
+# Storage URLs; production needs its own values.
 /*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
@@ -9,7 +10,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://njrhqkhmeipbuqptesyx.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://njrhqkhmeipbuqptesyx.supabase.co; font-src 'self'; connect-src 'self' https://njrhqkhmeipbuqptesyx.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

@@ -56,6 +56,13 @@ export function toConferenceConfig(row: Tables<'conferences'>, isSample: boolean
       logoUrl: row.logo_url,
     },
     registrationUrl: row.registration_url,
+    registrationLinks: Array.isArray(row.registration_links)
+      ? row.registration_links.flatMap((item) =>
+          item && typeof item === 'object' && !Array.isArray(item) && typeof item.label === 'string' && typeof item.url === 'string' && /^https?:\/\//i.test(item.url)
+            ? [{ label: item.label, url: item.url }]
+            : [],
+        )
+      : [],
     organizerContact: hasContact ? { name: row.contact_name, email: row.contact_email, phone: null, websiteUrl: null } : null,
     evaluationUrl: row.evaluation_url,
     welcomeMessage: row.welcome_message,

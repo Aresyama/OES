@@ -14,6 +14,8 @@ export const liveConferenceRow = {
   start_date: '2027-10-05',
   end_date: '2027-10-07',
   logo_url: null,
+  logo_asset_id: null,
+  registration_links: [],
   primary_color: '#173C34',
   secondary_color: '#286052',
   accent_color: '#D5A052',

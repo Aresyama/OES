@@ -4,7 +4,6 @@ import { appConfig } from '../config/appConfig'
 import { appMode } from '../config/appMode'
 import { directoryConnected, profilesConnected } from '../config/features'
 import { conferencePath, type ConferenceSection } from '../conference/paths'
-import { AdminPage } from '../pages/admin/AdminPage'
 import { AdminPlaceholderPage } from '../pages/admin/AdminPlaceholderPage'
 import { AttendeeDetailPage } from '../pages/attendee/AttendeeDetailPage'
 import { AttendeesPage } from '../pages/attendee/AttendeesPage'
@@ -39,6 +38,46 @@ const legacyRedirects: ReadonlyArray<[string, ConferenceSection]> = [
   ['attendees', 'attendees'],
   ['more', 'more'],
 ]
+
+type AdminPage = keyof typeof import('../pages/admin/adminPages')
+
+/** Lazily loaded administration screen. */
+const admin = (name: AdminPage) => ({
+  lazy: async () => ({ Component: (await import('../pages/admin/adminPages'))[name] }),
+})
+
+const adminRoutes: RouteObject = {
+  path: '/admin',
+  ...admin('AdminRoot'),
+  children: [
+    { index: true, ...admin('AdminHomePage') },
+    {
+      path: 'c/:conferenceSlug',
+      ...admin('AdminConferenceLayout'),
+      children: [
+        { index: true, ...admin('OverviewPage') },
+        { path: 'settings', ...admin('SettingsPage') },
+        { path: 'preview', ...admin('DraftPreviewPage') },
+        { path: 'schedule', ...admin('ScheduleAdminPage') },
+        { path: 'schedule/:sessionId', ...admin('SessionEditorPage') },
+        { path: 'program', ...admin('ProgramSetupPage') },
+        { path: 'speakers', ...admin('SpeakersAdminPage') },
+        { path: 'locations', ...admin('LocationsPage') },
+        { path: 'announcements', ...admin('AnnouncementsAdminPage') },
+        { path: 'resources', ...admin('ResourcesAdminPage') },
+        { path: 'sponsors', ...admin('SponsorsAdminPage') },
+        { path: 'info', ...admin('InfoAdminPage') },
+        { path: 'files', ...admin('FilesPage') },
+        { path: 'attendees', ...admin('AttendeesAdminPage') },
+        { path: 'attendees/import', ...admin('ImportRegistrationsPage') },
+        { path: 'attendees/history', ...admin('ImportHistoryPage') },
+        { path: 'activity', ...admin('ActivityPage') },
+        { path: '*', element: <Navigate to=".." replace /> },
+      ],
+    },
+    { path: '*', element: <Navigate to="/admin" replace /> },
+  ],
+}
 
 export const routes: RouteObject[] = [
   {
@@ -78,7 +117,7 @@ export const routes: RouteObject[] = [
         ],
       },
       // Live: real sign-in, assignment check and MFA. Prototype: inert placeholder.
-      { path: '/admin/*', element: appMode === 'live' ? <AdminPage /> : <AdminPlaceholderPage /> },
+      appMode === 'live' ? adminRoutes : { path: '/admin/*', element: <AdminPlaceholderPage /> },
       { path: '*', element: <RootNotFoundPage /> },
     ],
   },

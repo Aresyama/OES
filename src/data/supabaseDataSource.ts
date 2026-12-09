@@ -1,4 +1,5 @@
 import type { ConferenceConfig } from '../conference/types'
+import { assetPath, signAssetPaths } from '../lib/assetUrls'
 import type { TypedSupabaseClient } from '../lib/supabase'
 import type { ConferenceDataSource } from './dataSource'
 import {
@@ -34,7 +35,7 @@ function rows<T>(table: string, result: { data: T[] | null; error: unknown }): T
   return result.data ?? []
 }
 
-const RESOURCE_COLUMNS = 'id, conference_id, title, description, kind, url, status, availability_status, display_order, created_at, updated_at'
+const RESOURCE_COLUMNS = 'id, conference_id, title, description, kind, url, asset_id, status, availability_status, display_order, created_at, updated_at'
 
 /** A successful response established that the conference is not (or no longer) publicly available. */
 export class ConferenceUnavailableError extends Error {
@@ -73,7 +74,14 @@ export async function loadLiveConference(
     .eq('status', PUBLISHED)
     .maybeSingle()
   if (error) throw new LiveDataError('conferences')
-  return data ? toConferenceConfig(data, isSample) : null
+  if (!data) return null
+  const config = toConferenceConfig(data, isSample)
+  if (data.logo_asset_id) {
+    const path = assetPath(data.id, data.logo_asset_id)
+    const url = (await signAssetPaths(client, [path])).get(path)
+    if (url) return { ...config, branding: { ...config.branding, logoUrl: url } }
+  }
+  return config
 }
 
 /**
@@ -133,6 +141,19 @@ export function createSupabaseDataSource(
         ])
       if (conference.error) throw new LiveDataError('conferences')
       if (!conference.data) throw new ConferenceUnavailableError()
+      const speakerRows = rows('speakers', speakers)
+      const sponsorRows = rows('sponsors', sponsors)
+      const resourceRows = rows('resources', resources)
+      // Uploaded files are delivered through short-lived signed URLs; a file
+      // that cannot be signed is simply left out.
+      const path = (assetId: string | null) => (assetId ? assetPath(conferenceId, assetId) : null)
+      const signed = await signAssetPaths(
+        client,
+        [...speakerRows.map((r) => path(r.photo_asset_id)), ...sponsorRows.map((r) => path(r.logo_asset_id)), ...resourceRows.map((r) => path(r.asset_id))].filter(
+          (p): p is string => p !== null,
+        ),
+      )
+      const signedUrl = (assetId: string | null) => (assetId ? (signed.get(assetPath(conferenceId, assetId)) ?? null) : undefined)
       return restrictToPublishedGraph({
         conferenceId,
         isSample,
@@ -142,12 +163,12 @@ export function createSupabaseDataSource(
         tracks: rows('tracks', tracks).map(toTrack),
         venues: rows('venues', venues).map((v) => toVenue(v, isSample)),
         rooms: rows('rooms', rooms).map(toRoom),
-        speakers: rows('speakers', speakers).map(toSpeaker),
+        speakers: speakerRows.map((r) => ({ ...toSpeaker(r), photoUrl: signedUrl(r.photo_asset_id) ?? r.photo_url })),
         sessions: rows('sessions', sessions).map(toSession),
         sessionSpeakers: rows('session_speakers', links).map(toSessionSpeaker),
         announcements: rows('announcements', announcements).map(toAnnouncement),
-        resources: rows('resources', resources).map(toResource),
-        sponsors: rows('sponsors', sponsors).map((s) => toSponsor(s, isSample)),
+        resources: resourceRows.map((r) => ({ ...toResource(r), url: signedUrl(r.asset_id) ?? r.url })),
+        sponsors: sponsorRows.map((s) => ({ ...toSponsor(s, isSample), logoUrl: signedUrl(s.logo_asset_id) ?? s.logo_url })),
         information: rows('information_items', info).map(toInformationItem),
       })
     },
