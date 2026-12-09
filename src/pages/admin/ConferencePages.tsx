@@ -91,7 +91,7 @@ export function OverviewPage() {
                   Recent activity
                 </h2>
                 <ActivityList rows={data.audit} timeZone={conference.time_zone} />
-                <Link to={adminPath(conference.slug, 'activity')} className="self-start font-semibold underline underline-offset-4">
+                <Link to={adminPath(conference.slug, 'activity')} className="min-h-11 content-center self-start font-semibold underline underline-offset-4">
                   View all activity
                 </Link>
               </section>

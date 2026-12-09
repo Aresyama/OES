@@ -202,7 +202,7 @@ function SessionListItem({
   return (
     <li className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 md:flex-row md:items-center md:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
-        <Link to={sessionEditorPath(slug, session.id)} className="text-card-heading break-words underline-offset-4 hover:underline">
+        <Link to={sessionEditorPath(slug, session.id)} className="min-h-11 content-center text-card-heading break-words underline-offset-4 hover:underline">
           {session.title}
         </Link>
         <p className="text-meta">

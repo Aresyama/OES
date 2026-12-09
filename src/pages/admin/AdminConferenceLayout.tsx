@@ -190,7 +190,7 @@ export function AdminConferenceLayout() {
               <span className="sr-only">(opens in a new tab)</span>
             </a>
             <details className="relative">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-button px-2 text-label font-semibold">Account</summary>
+              <summary className="flex min-h-11 cursor-pointer list-none items-center whitespace-nowrap rounded-button px-2 text-label font-semibold">Account</summary>
               <div className="absolute right-0 z-40 mt-1 flex w-64 flex-col gap-2 rounded-card border border-border bg-surface p-3 shadow-overlay">
                 <p className="break-all text-meta">{session.email ?? 'Signed in'}</p>
                 {session.assignments.length > 1 && (
