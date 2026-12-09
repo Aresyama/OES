@@ -1,11 +1,11 @@
 # Development Status
 
-**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented and verified locally; migration on the development project, hosted deployment and owner acceptance pending. Do not start Phase 013 without its specification.
+**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented, migration applied on the development project, all database suites pass on dev, deployed to `development`; owner acceptance pending. Do not start Phase 013 without its specification.
 
 ## Phase 012 (2026-12-09)
-- Migration `20261209230000_phase012_conference_lifecycle`: conference-creation authority (`conference_creators`), idempotent atomic `create_next_conference`, `conferences.directory_open` enforced in the directory policy, revocation resets directory participation, `my_conference_data`. Applied on dev by the owner: pending (SQL Editor script in project files `phase-012/`).
+- Migration `20261209230000_phase012_conference_lifecycle`: conference-creation authority (`conference_creators`), idempotent atomic `create_next_conference`, `conferences.directory_open` enforced in the directory policy, revocation resets directory participation, `my_conference_data`. Applied on dev by the owner 2026-12-09; types regenerated from dev; advisors show no new findings.
 - Admin: conference list with dates and status, keyed conference layout, lifecycle consequences before publish / return to draft / archive, directory open/close, Create next conference wizard (`settings/create-next`). Attendee: directory closed message; `/account/data` for owner cleanup after access ends.
-- Tests: `npm run check` 25 files, 391 tests. Database suites 01–14 on local PostgreSQL 16: 546 assertions pass (new suite 14: 98). On dev: pending. Details and acceptance steps: COMPLETION_REPORT_PHASE_012.md. Docs: CONFERENCE_LIFECYCLE.md, DEMONSTRATION_GUIDE.md.
+- Tests: `npm run check` 25 files, 391 tests. Database suites 01–14 on local PostgreSQL 16: 546 assertions pass (new suite 14: 98). On dev: suites 01–14 pass (546 assertions; 01 and 13 made independent of dev data counts). Details and acceptance steps: COMPLETION_REPORT_PHASE_012.md. Docs: CONFERENCE_LIFECYCLE.md, DEMONSTRATION_GUIDE.md.
 - No creation authority granted and no separate demonstration conference created (owner decisions).
 
 ## Phase 010 (2026-12-09)

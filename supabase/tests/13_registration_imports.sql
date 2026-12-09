@@ -101,7 +101,7 @@ select lives_ok($$
     pg_temp.k('test:idem:1'), 'dse-export.xlsx', '{}', '{}', '{}') $$,
   'a retried request with the same idempotency key succeeds');
 select is((select value ->> 'replayed' from t where key = 'replay'), 'true', 'the retry returns the original result');
-select is((select count(*)::int from public.registration_import_batches where conference_id = pg_temp.k('conf:oes2027')), 1,
+select is((select count(*)::int from public.registration_import_batches where idempotency_key = pg_temp.k('test:idem:1')), 1,
   'the retry did not create a second batch');
 
 -- Stale previews are rejected.

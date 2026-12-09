@@ -362,7 +362,7 @@ export type Database = {
           created_at: string
           fingerprint: string
           idempotency_key: string
-          result: Json
+          result: NonNullable<Json>
           source_conference_id: string
           user_id: string
         }
@@ -372,7 +372,7 @@ export type Database = {
           created_at?: string
           fingerprint: string
           idempotency_key: string
-          result: Json
+          result: NonNullable<Json>
           source_conference_id: string
           user_id: string
         }
@@ -381,7 +381,7 @@ export type Database = {
           created_at?: string
           fingerprint?: string
           idempotency_key?: string
-          result?: Json
+          result?: NonNullable<Json>
           source_conference_id?: string
           user_id?: string
         }
@@ -1751,7 +1751,7 @@ export type Database = {
         Returns: Json
       }
       my_conference_data: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           agenda_count: number
           conference_id: string

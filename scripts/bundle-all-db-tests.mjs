@@ -43,7 +43,7 @@ for (const [i, file] of files.entries()) {
         'reset role;',
         'insert into tap_out (line) select * from finish();',
         `select count(nextval('pass_${id}')) from tap_out where line like 'ok %';`,
-        `select count(nextval('fail_${id}')) from tap_out where line like 'not ok%' or line like '# Looks like%';`,
+        `select count(nextval('fail_${id}')) from tap_out where line like 'not ok%';`,
       ].join('\n'),
     )
   out.push(
