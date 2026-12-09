@@ -52,9 +52,14 @@ select throws_ok(
   $$ update public.conferences set name = 'Changed' where slug = 'oes2027' $$,
   '42501', null, 'anon cannot update conferences');
 
--- Relationship leakage: unpublishing a track hides its published sessions.
+-- Relationship leakage: a draft track hides the published sessions that use it.
+-- Since Phase 010 ordinary updates cannot reach this state (records used by
+-- published sessions cannot be unpublished), so the guard is disabled here,
+-- inside this rolled-back transaction, to keep testing Row Level Security.
 reset role;
+alter table public.tracks disable trigger tracks_guard_unpublish;
 update public.tracks set status = 'draft' where id = pg_temp.k('oes2027:track:trk-work');
+alter table public.tracks enable trigger tracks_guard_unpublish;
 select pg_temp.act_as_anon();
 select is((select count(*)::int from public.sessions where conference_id = pg_temp.k('conf:oes2027')), 27,
   'sessions referencing an unpublished track are hidden from the public');
@@ -62,7 +67,9 @@ select is_empty($$ select 1 from public.session_speakers where session_id = pg_t
   'speaker links of a hidden session are hidden too');
 
 reset role;
+alter table public.venues disable trigger venues_guard_unpublish;
 update public.venues set status = 'draft' where id = pg_temp.k('oes2027:venue:ven-reception');
+alter table public.venues enable trigger venues_guard_unpublish;
 select pg_temp.act_as_anon();
 select is_empty($$ select 1 from public.rooms where id = pg_temp.k('oes2027:room:rm-reception') $$,
   'rooms in an unpublished venue are hidden');

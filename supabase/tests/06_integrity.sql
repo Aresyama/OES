@@ -102,8 +102,9 @@ select throws_ok(
   $$ insert into public.attendee_profiles (conference_id, user_id, first_name, last_name)
      values (pg_temp.k('conf:oes2027'), pg_temp.k('test-user:att2'), 'Second', 'Profile') $$,
   '23505', null, 'one attendee profile per user per conference');
-update public.tracks set status = 'draft' where id = pg_temp.k('oes2027:track:trk-work');
-update public.sessions set track_id = pg_temp.k('oes2027:track:trk-work') where id = pg_temp.k('oes2027:session:draft-fixture');
+insert into public.tracks (id, conference_id, name, status)
+  values (pg_temp.k('test:track:draft'), pg_temp.k('conf:oes2027'), 'Draft Test Track', 'draft');
+update public.sessions set track_id = pg_temp.k('test:track:draft') where id = pg_temp.k('oes2027:session:draft-fixture');
 select throws_ok(
   $$ update public.sessions set status = 'published' where id = pg_temp.k('oes2027:session:draft-fixture') $$,
   '23514', null, 'a session cannot be published while it references unpublished records');

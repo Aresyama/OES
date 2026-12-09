@@ -37,7 +37,7 @@ select lives_ok(
   'an update aimed at another conference runs');
 select throws_ok(
   $$ update public.sessions set conference_id = pg_temp.k('conf:isolation-test-2027') where id = pg_temp.k('oes2027:session:s-d1-keynote') $$,
-  '23514', null, 'content cannot be moved to another conference');
+  '42501', null, 'content cannot be moved to another conference (session scope is not writable since Phase 010)');
 select throws_ok($$ update public.conferences set organization_id = gen_random_uuid() where slug = 'oes2027' $$,
   '42501', null, 'admins cannot move a conference to another organization');
 select throws_ok($$ update public.conferences set slug = 'renamed' where slug = 'oes2027' $$,
@@ -51,13 +51,15 @@ select is_empty($$ select 1 from public.conferences where slug = 'draft-sample-2
 select isnt_empty($$ select 1 from public.conference_registrants where id = pg_temp.k('test-registrant:att') $$, 'an admin reads registrants of their conference');
 select is_empty($$ select 1 from public.conference_registrants where conference_id <> pg_temp.k('conf:oes2027') $$, 'an admin reads registrants of their conference only');
 select lives_ok(
-  $$ insert into public.conference_registrants (conference_id, registration_email)
-     values (pg_temp.k('conf:oes2027'), 'new.registrant@example.test') $$,
-  'an admin adds a registrant');
+  $$ select public.admin_add_registrant(pg_temp.k('conf:oes2027'), 'new.registrant@example.test', 'New Registrant') $$,
+  'an admin adds a registrant (through the trusted operation)');
+select throws_ok(
+  $$ select public.admin_add_registrant(pg_temp.k('conf:isolation-test-2027'), 'cross.registrant@example.test', null) $$,
+  '42501', null, 'an admin cannot add registrants to another conference');
 select throws_ok(
   $$ insert into public.conference_registrants (conference_id, registration_email)
-     values (pg_temp.k('conf:isolation-test-2027'), 'cross.registrant@example.test') $$,
-  '42501', null, 'an admin cannot add registrants to another conference');
+     values (pg_temp.k('conf:oes2027'), 'direct.registrant@example.test') $$,
+  '42501', null, 'registrations cannot be written directly (Phase 010: trusted operations only)');
 select isnt_empty($$ select 1 from public.conference_memberships where user_id = pg_temp.k('test-user:att') $$, 'an admin reads memberships of their conference');
 select is_empty($$ select 1 from public.conference_memberships where conference_id <> pg_temp.k('conf:oes2027') $$, 'an admin reads memberships of their conference only');
 
