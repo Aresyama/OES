@@ -62,7 +62,7 @@ The protected development site remains the demonstration environment. DEMONSTRAT
 - Advisors after the migration: security, INFO `rls_enabled_no_policy` on `conference_creation_requests` (intended: no client access, written only by the trusted function) and `organizations` (pre-existing, same reason); WARN leaked password protection (not applicable: passwordless email code, no passwords). Performance: INFO unused indexes only (new foreign-key covering indexes, kept deliberately). No new findings to resolve.
 
 ## 13. Browser and hosted deployment results
-Local live build, real Chromium, intercepted Supabase requests (`scripts/admin-browser-check.mjs`, now also Settings with the new sections, the wizard's three steps and `/account/data`), 375 and 1280 px: no axe violations, no horizontal overflow, no console errors, no touch targets under 44 px. Hosted deployment: pushed to `development` after the migration; see DEVELOPMENT_STATUS for the Cloudflare Pages check. Hosted owner acceptance: pending (section 14).
+Local live build, real Chromium, intercepted Supabase requests (`scripts/admin-browser-check.mjs`, now also Settings with the new sections, the wizard's three steps and `/account/data`), 375 and 1280 px: no axe violations, no horizontal overflow, no console errors, no touch targets under 44 px. Hosted deployment: `development` at 0b1cca3, Cloudflare Pages check passed. Hosted owner acceptance: pending (section 14).
 
 ## 14. Owner acceptance instructions
 Prerequisites: migration applied; owner granted creation authority to their own account (decision); signed in at `/admin` with the authenticator.
