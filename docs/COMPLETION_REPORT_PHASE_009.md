@@ -84,6 +84,8 @@ Not executed by Claude: its rolled-back top-level `delete` needs a tool confirma
 3. Signed in and eligible: My Profile, edit a field, tap Schedule: the dialog appears; Continue editing keeps the text; Discard changes leaves. With unsaved edits, Sign out completes without a prompt.
 4. With a contact email shared: change it and save; sharing turns off; share again to publish the new address.
 5. Directory open, then go offline (airplane mode) and tap Refresh: listings disappear with Retry; back online, Retry restores them.
+
+**Owner results (hosted site, 2026-12-09):** checks 2 to 4 passed. Check 5 passed on desktop Chrome (DevTools Network set to Offline): after Refresh the listing was replaced by "We couldn't refresh the attendee directory" with Retry. An earlier phone attempt likely still had Wi-Fi on, so no refresh failed. Phase 008 two-account tests (item 6) remain open.
 6. Phase 008 two-account tests remain pending (they need a second eligible development account; adding one requires the owner's go-ahead).
 
 ## 10. Recommendations and implementation considerations for Phase 010
