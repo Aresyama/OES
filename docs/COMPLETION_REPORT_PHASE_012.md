@@ -2,7 +2,7 @@
 
 Date: 2026-12-09. Branch `development`. Supabase development project `njrhqkhmeipbuqptesyx` only.
 
-Status: implemented and verified locally (frontend tests, all 14 database suites on a local PostgreSQL 16 with the same migrations, real-browser checks). **Pending:** the owner applies the migration on the development project (SQL Editor script), then the suites, advisors, type regeneration and the hosted deployment run there; then owner acceptance (section 14). Hosted acceptance has not been performed and is not claimed.
+Status: implemented, verified by automated frontend tests, all 14 database suites on the development project (546 assertions), advisors and local real-browser checks, deployed to the protected development site, and **accepted by the owner on 2026-12-09** (all section 14 steps passed, including creating a next conference with owner-granted creation authority).
 
 ## 1. Implementation summary
 - Explicit, organization-scoped **conference-creation authority** (`conference_creators`), separate from administrator assignments and granted only by trusted operators.
@@ -62,7 +62,7 @@ The protected development site remains the demonstration environment. DEMONSTRAT
 - Advisors after the migration: security, INFO `rls_enabled_no_policy` on `conference_creation_requests` (intended: no client access, written only by the trusted function) and `organizations` (pre-existing, same reason); WARN leaked password protection (not applicable: passwordless email code, no passwords). Performance: INFO unused indexes only (new foreign-key covering indexes, kept deliberately). No new findings to resolve.
 
 ## 13. Browser and hosted deployment results
-Local live build, real Chromium, intercepted Supabase requests (`scripts/admin-browser-check.mjs`, now also Settings with the new sections, the wizard's three steps and `/account/data`), 375 and 1280 px: no axe violations, no horizontal overflow, no console errors, no touch targets under 44 px. Hosted deployment: `development` at 0b1cca3, Cloudflare Pages check passed. Hosted owner acceptance: pending (section 14).
+Local live build, real Chromium, intercepted Supabase requests (`scripts/admin-browser-check.mjs`, now also Settings with the new sections, the wizard's three steps and `/account/data`), 375 and 1280 px: no axe violations, no horizontal overflow, no console errors, no touch targets under 44 px. Hosted deployment: `development` at 0b1cca3, Cloudflare Pages check passed. Hosted owner acceptance: completed 2026-12-09; all section 14 steps passed.
 
 ## 14. Owner acceptance instructions
 Prerequisites: migration applied; owner granted creation authority to their own account (decision); signed in at `/admin` with the authenticator.
@@ -81,6 +81,8 @@ Prerequisites: migration applied; owner granted creation authority to their own 
 13. Owner cleanup: open My Profile > "Your conference data" and confirm your conference data is listed with its actions (do not delete your own test profile unless intended).
 14. Archive the disposable test conference (`oes-rollover-test`) and confirm it stays in your conference list as Archived.
 15. Confirm the 2027 demonstration still works (home, schedule, agenda, directory).
+
+Result (2026-12-09): the owner granted creation authority to their own account in the dev SQL Editor and performed all steps; everything behaved as intended.
 
 ## 15. Remaining limitations
 - Creation authority and administrator assignments are granted in the SQL Editor (trusted support); there is no management screen by design.

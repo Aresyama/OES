@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented, migration applied on the development project, all database suites pass on dev, deployed to `development`; owner acceptance pending. Do not start Phase 013 without its specification.
+**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented, migration applied on the development project, all database suites pass on dev, deployed to `development`; accepted by the owner 2026-12-09 (all hosted acceptance steps passed). Do not start Phase 013 without its specification.
 
 ## Phase 012 (2026-12-09)
 - Migration `20261209230000_phase012_conference_lifecycle`: conference-creation authority (`conference_creators`), idempotent atomic `create_next_conference`, `conferences.directory_open` enforced in the directory policy, revocation resets directory participation, `my_conference_data`. Applied on dev by the owner 2026-12-09; types regenerated from dev; advisors show no new findings.
