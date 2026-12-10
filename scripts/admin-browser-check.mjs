@@ -57,7 +57,7 @@ async function intercept(page) {
     if (path.startsWith('/rest/v1/rpc/')) {
       const name = path.split('/').pop()
       if (name === 'my_conference_data') return route.fulfill({ json: [{ conference_id: 'conf-1', conference_name: conf.name, conference_status: 'archived', has_profile: true, directory_listed: true, email_shared: false, agenda_count: 3 }] })
-      if (name === 'admin_list_assets') return route.fulfill({ json: [{ id: 'a-1', kind: 'document', storage_path: 'conf-1/a-1', mime_type: 'application/pdf', byte_size: 120000, width: null, height: null, label: 'program-draft.pdf', status: 'ready', created_at: ts, in_use: false, stored: true }] })
+      if (name === 'admin_list_assets') return route.fulfill({ json: [{ id: 'a-1', kind: 'document', storage_path: 'conf-1/a-1', mime_type: 'application/pdf', byte_size: 120000, width: null, height: null, label: 'program-draft.pdf', status: 'ready', created_at: ts, in_use: false, stored: true, validation_status: 'legacy_unverified', validation_error: null, validated_at: null }] })
       return route.fulfill({ json: null })
     }
     if (path.startsWith('/rest/v1/')) {
@@ -119,6 +119,20 @@ for (const [label, viewport] of [['phone', { width: 375, height: 800 }], ['deskt
     if (overflow > 1) problems.push(`${label} create-next ${step}: horizontal overflow ${overflow}px`)
     await page.screenshot({ path: `/tmp/browser/shots/${label}_create-next_${step}.png`, fullPage: true })
   }
+  // Phase 014: inactivity lock dialog (activity recorded 31 minutes ago).
+  await page.evaluate(() => localStorage.setItem('conferenceapp:admin:last-activity', String(Date.now() - 31 * 60 * 1000)))
+  await page.goto(`${base}/admin/c/oes2027`)
+  const lock = page.getByRole('dialog', { name: 'Administration locked' })
+  await lock.waitFor({ timeout: 10000 }).catch(() => problems.push(`${label}: inactivity lock dialog not shown`))
+  await page.waitForTimeout(400)
+  await page.addScriptTag({ content: axeSource })
+  const lockViolations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => v.id))
+  for (const v of lockViolations) problems.push(`${label} lock dialog: axe ${v}`)
+  const focusInDialog = await page.evaluate(() => Boolean(document.activeElement?.closest('dialog')))
+  if (!focusInDialog) problems.push(`${label} lock dialog: focus is not inside the dialog`)
+  await page.keyboard.press('Escape')
+  if (!(await lock.isVisible())) problems.push(`${label} lock dialog: Escape dismissed the lock`)
+  await page.screenshot({ path: `/tmp/browser/shots/${label}_lock.png`, fullPage: true })
   await context.close()
 }
 await browser.close()
