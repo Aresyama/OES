@@ -38,3 +38,26 @@ export function getSupabaseClient(): TypedSupabaseClient | null {
   })
   return client
 }
+
+let publicClient: TypedSupabaseClient | null = null
+
+/**
+ * A separate client that never has a user session (anonymous role), used
+ * only to retrieve published conference content for offline snapshots. Row
+ * Level Security then returns public rows only, so an administrator's session
+ * can never place drafts in a snapshot. It stores no session anywhere.
+ */
+export function getPublicSupabaseClient(): TypedSupabaseClient | null {
+  if (publicClient) return publicClient
+  const { url, publishableKey } = appConfig.supabase
+  if (!url || !publishableKey || !isSupabaseConfigured()) return null
+  publicClient = createClient<Database>(url, publishableKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'conferenceapp-public-content',
+    },
+  })
+  return publicClient
+}

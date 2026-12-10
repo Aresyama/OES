@@ -23,15 +23,26 @@ import type { ConferenceContent } from './types'
 
 export class LiveDataError extends Error {
   readonly table: string
-  constructor(table: string) {
+  /** The request never reached the server (no connection); only then may saved offline content be used. */
+  readonly network: boolean
+  constructor(table: string, network = false) {
     super(`Could not load ${table}`)
     this.name = 'LiveDataError'
     this.table = table
+    this.network = network
   }
 }
 
-function rows<T>(table: string, result: { data: T[] | null; error: unknown }): T[] {
-  if (result.error) throw new LiveDataError(table)
+/** supabase-js reports a failed fetch (no response at all) with status 0. */
+const isNetworkFailure = (result: { status?: number }) => result.status === 0
+
+/** True when an error means the device could not reach the service, as opposed to a refusal or a server error. */
+export function isConnectivityError(error: unknown): boolean {
+  return error instanceof LiveDataError ? error.network : error instanceof TypeError
+}
+
+function rows<T>(table: string, result: { data: T[] | null; error: unknown; status?: number }): T[] {
+  if (result.error) throw new LiveDataError(table, isNetworkFailure(result))
   return result.data ?? []
 }
 
@@ -66,17 +77,18 @@ export async function loadLiveConference(
   client: TypedSupabaseClient,
   slug: string,
   isSample: boolean,
+  options: { signAssets?: boolean } = {},
 ): Promise<ConferenceConfig | null> {
-  const { data, error } = await client
+  const { data, error, status } = await client
     .from('conferences')
     .select('*')
     .eq('slug', slug.toLowerCase())
     .eq('status', PUBLISHED)
     .maybeSingle()
-  if (error) throw new LiveDataError('conferences')
+  if (error) throw new LiveDataError('conferences', isNetworkFailure({ status }))
   if (!data) return null
   const config = toConferenceConfig(data, isSample)
-  if (data.logo_asset_id) {
+  if (data.logo_asset_id && options.signAssets !== false) {
     const path = assetPath(data.id, data.logo_asset_id)
     const url = (await signAssetPaths(client, [path])).get(path)
     if (url) return { ...config, branding: { ...config.branding, logoUrl: url } }
@@ -97,6 +109,7 @@ export function createSupabaseDataSource(
   client: TypedSupabaseClient,
   isSample: boolean,
   now: () => Date = () => new Date(),
+  options: { signAssets?: boolean } = {},
 ): ConferenceDataSource {
   /** True while the organizers keep the directory open; read fresh with every directory load. */
   const directoryAvailability = async (conferenceId: string): Promise<boolean> => {
@@ -145,7 +158,7 @@ export function createSupabaseDataSource(
             .eq('status', PUBLISHED)
             .order('display_order'),
         ])
-      if (conference.error) throw new LiveDataError('conferences')
+      if (conference.error) throw new LiveDataError('conferences', isNetworkFailure(conference))
       if (!conference.data) throw new ConferenceUnavailableError()
       const speakerRows = rows('speakers', speakers)
       const sponsorRows = rows('sponsors', sponsors)
@@ -153,7 +166,7 @@ export function createSupabaseDataSource(
       // Uploaded files are delivered through short-lived signed URLs; a file
       // that cannot be signed is simply left out.
       const path = (assetId: string | null) => (assetId ? assetPath(conferenceId, assetId) : null)
-      const signed = await signAssetPaths(
+      const signed = options.signAssets === false ? new Map<string, string>() : await signAssetPaths(
         client,
         [...speakerRows.map((r) => path(r.photo_asset_id)), ...sponsorRows.map((r) => path(r.logo_asset_id)), ...resourceRows.map((r) => path(r.asset_id))].filter(
           (p): p is string => p !== null,

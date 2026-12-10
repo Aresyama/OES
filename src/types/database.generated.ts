@@ -156,6 +156,13 @@ export type Database = {
             referencedRelation: "attendee_profiles"
             referencedColumns: ["conference_id", "id"]
           },
+          {
+            foreignKeyName: "attendee_directory_speaker_fkey"
+            columns: ["conference_id", "speaker_id"]
+            isOneToOne: false
+            referencedRelation: "speakers"
+            referencedColumns: ["conference_id", "id"]
+          },
         ]
       }
       attendee_profiles: {
@@ -1681,7 +1688,19 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_find_speaker_link_candidates: {
+        Args: { p_conference_id: string; p_search: string }
+        Returns: Json
+      }
       admin_forget_asset: { Args: { p_asset_id: string }; Returns: undefined }
+      admin_link_speaker: {
+        Args: {
+          p_conference_id: string
+          p_registrant_id: string
+          p_speaker_id: string
+        }
+        Returns: Json
+      }
       admin_list_assets: {
         Args: { p_conference_id: string }
         Returns: {
@@ -1698,18 +1717,6 @@ export type Database = {
           stored: boolean
           width: number
         }[]
-      }
-      admin_find_speaker_link_candidates: {
-        Args: { p_conference_id: string; p_search: string }
-        Returns: Json
-      }
-      admin_link_speaker: {
-        Args: {
-          p_conference_id: string
-          p_registrant_id: string
-          p_speaker_id: string
-        }
-        Returns: Json
       }
       admin_list_speaker_links: {
         Args: { p_conference_id: string }
@@ -1835,17 +1842,14 @@ export type Database = {
           has_profile: boolean
         }[]
       }
-      my_speaker_link: {
-        Args: { p_conference_id: string }
-        Returns: Json
+      my_speaker_link: { Args: { p_conference_id: string }; Returns: Json }
+      set_speaker_directory_disclosure: {
+        Args: { p_conference_id: string; p_enabled: boolean }
+        Returns: boolean
       }
       verify_conference_membership: {
         Args: { p_conference_id: string }
         Returns: string
-      }
-      set_speaker_directory_disclosure: {
-        Args: { p_conference_id: string; p_enabled: boolean }
-        Returns: boolean
       }
       withdraw_directory_consent: {
         Args: { p_conference_id: string }

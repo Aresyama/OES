@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { serviceWorkerPlugin } from './pwa/serviceWorkerPlugin.ts'
 
 // Build-time mode flags (see src/config/appMode.ts).
 //
@@ -26,7 +27,7 @@ export default defineConfig(({ command }) => {
   process.env.VITE_SAMPLE_DATA_NOTICE ??= 'false'
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
