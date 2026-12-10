@@ -1,0 +1,9 @@
+{
+  "name": "MeetCairn",
+  "shortName": "MeetCairn",
+  "description": "Conference companion: schedule, speakers, locations and announcements. Find your way through every event.",
+  "themeColor": "#1f4d3a",
+  "backgroundColor": "#f7f8f6",
+  "favicon": { "file": "icon.svg", "type": "image/svg+xml" },
+  "icons": ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "icon.svg"]
+}

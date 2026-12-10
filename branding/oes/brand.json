@@ -1,0 +1,9 @@
+{
+  "name": "Outdoor Economy Summit",
+  "shortName": "OES",
+  "description": "Outdoor Economy Summit conference app: schedule, speakers, locations and announcements.",
+  "themeColor": "#2e5445",
+  "backgroundColor": "#f9f1dc",
+  "favicon": { "file": "favicon-32.png", "type": "image/png" },
+  "icons": ["icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "favicon.ico"]
+}

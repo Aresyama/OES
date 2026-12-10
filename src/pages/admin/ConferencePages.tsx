@@ -199,12 +199,16 @@ const settingsFields = (timeZones: string[]): readonly FieldDef[] => [
   { name: 'contact_email', label: 'Organizer contact email', kind: 'email', max: 320, hint: 'Public. Shown to attendees in Help.' },
   { name: 'evaluation_url', label: 'Evaluation link', kind: 'url', max: 2048 },
   { name: 'logo_asset_id', label: 'Conference logo', kind: 'asset', assetKind: 'conference_logo' },
-  { name: 'primary_color', label: 'Primary color', kind: 'color' },
-  { name: 'secondary_color', label: 'Secondary color', kind: 'color' },
+  { name: 'primary_color', label: 'Primary color', kind: 'color', hint: 'Used for buttons and headings with white text. Must be dark enough to read.', contrast: darkOnWhite },
+  { name: 'secondary_color', label: 'Secondary color', kind: 'color', hint: 'Used for links and highlights on white.', contrast: darkOnWhite },
   { name: 'accent_color', label: 'Accent color', kind: 'color', hint: 'Decorative only.' },
-  { name: 'subtle_color', label: 'Subtle color', kind: 'color' },
-  { name: 'background_color', label: 'Background color', kind: 'color' },
+  { name: 'subtle_color', label: 'Subtle color', kind: 'color', hint: 'Light background for selected items.', contrast: lightBehindText },
+  { name: 'background_color', label: 'Background color', kind: 'color', hint: 'Light page background.', contrast: lightBehindText },
 ]
+
+// Accessibility (WCAG 2.2 AA, 4.5:1): brand colors are paired with white text, and backgrounds with the secondary text color.
+const darkOnWhite = { against: '#FFFFFF', min: 4.5, message: 'This color is too light to read on white (needs a contrast of at least 4.5 to 1). Choose a darker color.' }
+const lightBehindText = { against: '#596662', min: 4.5, message: 'This color is too dark for text to be readable on it. Choose a lighter color.' }
 
 function linksFrom(value: unknown): RegistrationLink[] {
   return Array.isArray(value)

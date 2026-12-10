@@ -1,6 +1,6 @@
 import type { SelectOption } from '../components/ui/Select'
 import type { AssetKind } from './fileChecks'
-import { fieldMessages, isEmail, isHexColor, isIsoDate, isHttpUrl } from './validation'
+import { contrastRatio, fieldMessages, isEmail, isHexColor, isIsoDate, isHttpUrl } from './validation'
 
 export type FieldKind = 'text' | 'textarea' | 'url' | 'email' | 'integer' | 'decimal' | 'checkbox' | 'select' | 'color' | 'date' | 'time' | 'asset'
 
@@ -18,6 +18,8 @@ export interface FieldDef {
   suggestions?: readonly string[]
   min?: number
   maxValue?: number
+  /** Color fields: minimum WCAG contrast against a fixed color the app pairs it with. */
+  contrast?: { against: string; min: number; message: string }
   /** Show only when this returns true for the current values. */
   visible?: (values: FormValues) => boolean
 }
@@ -68,6 +70,9 @@ export function validateFields(fields: readonly FieldDef[], values: FormValues):
     else if (field.kind === 'url' && !isHttpUrl(text)) errors[field.name] = fieldMessages.url
     else if (field.kind === 'email' && !isEmail(text)) errors[field.name] = fieldMessages.email
     else if (field.kind === 'color' && !isHexColor(text)) errors[field.name] = fieldMessages.color
+    else if (field.kind === 'color' && field.contrast && contrastRatio(text, field.contrast.against) < field.contrast.min) {
+      errors[field.name] = field.contrast.message
+    }
     else if (field.kind === 'date' && !isIsoDate(text)) errors[field.name] = fieldMessages.date
     else if (field.kind === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) errors[field.name] = 'Enter a time such as 09:30.'
     else if (field.kind === 'integer' && !/^-?\d+$/.test(text)) errors[field.name] = 'Enter a whole number.'

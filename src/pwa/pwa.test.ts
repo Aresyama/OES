@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { buildHeaders, contentSecurityPolicy } from '../../deploy/securityHeadersPlugin'
+import { brandHtml, brandShellFiles, buildManifest, loadInstallBrand, resolveInstallBrandId } from '../../pwa/installBrandPlugin'
 import { isShellAsset, serviceWorkerPlugin } from '../../pwa/serviceWorkerPlugin'
 import { detectInstallPlatform, installInstructions } from './installPlatform'
 import { applyUpdate, isStandalone, resetPwaStateForTests, usePwaState } from './pwaState'
@@ -9,7 +11,7 @@ import { renderHook } from '@testing-library/react'
 
 const root = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(root, path))
-const manifest = JSON.parse(read('public/manifest.webmanifest').toString('utf8')) as Record<string, unknown>
+const brands = { meetcairn: loadInstallBrand('meetcairn'), oes: loadInstallBrand('oes') }
 
 function pngSize(path: string): [number, number] {
   const png = read(path)
@@ -17,9 +19,13 @@ function pngSize(path: string): [number, number] {
   return [png.readUInt32BE(16), png.readUInt32BE(20)]
 }
 
-describe('web app manifest', () => {
-  it('has a stable identity, platform name, standalone display and scope', () => {
-    expect(manifest).toMatchObject({ id: '/', name: 'MeetCairn', short_name: 'MeetCairn', start_url: '/', scope: '/', display: 'standalone' })
+describe.each(Object.values(brands))('web app manifest ($id)', (brand) => {
+  const manifest = buildManifest(brand) as Record<string, unknown>
+
+  it('keeps the stable identity, start route, scope and standalone display', () => {
+    expect(manifest).toMatchObject({ id: '/', start_url: '/', scope: '/', display: 'standalone' })
+    expect(manifest.name).toBe(brand.name)
+    expect(manifest.short_name).toBe(brand.shortName)
     expect(manifest.description).toEqual(expect.any(String))
     expect(manifest.theme_color).toMatch(/^#[0-9a-f]{6}$/i)
     expect(manifest.background_color).toMatch(/^#[0-9a-f]{6}$/i)
@@ -31,22 +37,76 @@ describe('web app manifest', () => {
     for (const [sizes, purpose] of [['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]) {
       const icon = find(sizes, purpose)
       expect(icon, `${sizes} ${purpose}`).toBeDefined()
-      const [w, h] = pngSize(`public${icon!.src}`)
+      const [w, h] = pngSize(`branding/${brand.id}${icon!.src}`)
       expect(`${w}x${h}`).toBe(sizes)
     }
+    expect(pngSize(`branding/${brand.id}/icons/apple-touch-icon.png`)).toEqual([180, 180])
   })
 
-  it('is linked from the HTML with theme color and an Apple touch icon (180 px)', () => {
-    const html = read('index.html').toString('utf8')
+  it('fills the HTML with the brand and keeps the credentialed manifest link', () => {
+    const html = brandHtml(read('index.html').toString('utf8'), brand)
+    expect(html).not.toContain('%BRAND_')
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />')
-    expect(html).toContain(`<meta name="theme-color" content="${String(manifest.theme_color)}" />`)
+    expect(html).toContain(`<meta name="theme-color" content="${brand.themeColor}" />`)
     expect(html).toContain('rel="apple-touch-icon" href="/icons/apple-touch-icon.png"')
+    expect(html).toContain(`<meta name="apple-mobile-web-app-title" content="${brand.shortName}" />`)
     expect(html).toContain('viewport-fit=cover')
-    expect(pngSize('public/icons/apple-touch-icon.png')).toEqual([180, 180])
+    expect(brandShellFiles(brand)).toContain('/icons/apple-touch-icon.png')
   })
 
   it('does not name a single conference as the permanent start destination', () => {
     expect(JSON.stringify(manifest)).not.toMatch(/\/c\/|oes2027/i)
+  })
+})
+
+describe('installation brands', () => {
+  it('defaults to the MeetCairn platform brand and rejects invalid ids', () => {
+    expect(resolveInstallBrandId('')).toBe('meetcairn')
+    expect(resolveInstallBrandId(' oes ')).toBe('oes')
+    expect(() => resolveInstallBrandId('../x')).toThrow()
+  })
+
+  it('brands the OES deployment as Outdoor Economy Summit (OES) with artwork derived from the supplied master', () => {
+    expect(brands.oes).toMatchObject({ name: 'Outdoor Economy Summit', shortName: 'OES' })
+    expect(brands.meetcairn).toMatchObject({ name: 'MeetCairn', shortName: 'MeetCairn' })
+    expect(pngSize('branding/oes/source/oes-logo-california-master.png')).toEqual([2200, 2200])
+    expect(pngSize('branding/oes/icons/favicon-32.png')).toEqual([32, 32])
+  })
+})
+
+describe('security headers', () => {
+  const supabaseUrl = 'https://abcdefghijklmnopqrst.supabase.co'
+
+  it('allows only this deployment’s Supabase origin and no wildcards', () => {
+    const csp = contentSecurityPolicy({ supabaseUrl })
+    expect(csp).toContain(`connect-src 'self' ${supabaseUrl}`)
+    expect(csp).toContain(`img-src 'self' data: blob: ${supabaseUrl}`)
+    expect(csp).toContain("script-src 'self';")
+    expect(csp).toContain("frame-src 'none'")
+    expect(csp).toContain("frame-ancestors 'none'")
+    expect(csp).toContain("object-src 'none'")
+    expect(csp).not.toMatch(/\*|unsafe-eval/)
+    expect(contentSecurityPolicy({})).toContain("connect-src 'self';")
+  })
+
+  it('adds Cloudflare Turnstile only when a site key is configured', () => {
+    const csp = contentSecurityPolicy({ supabaseUrl, turnstileSiteKey: '0x4AAA' })
+    expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com;")
+    expect(csp).toContain('frame-src https://challenges.cloudflare.com;')
+  })
+
+  it('rejects non-https or credentialed Supabase URLs', () => {
+    expect(() => contentSecurityPolicy({ supabaseUrl: 'http://x.supabase.co' })).toThrow()
+    expect(() => contentSecurityPolicy({ supabaseUrl: 'https://u:p@x.supabase.co' })).toThrow()
+  })
+
+  it('keeps noindex outside production and revalidates the shell entry points', () => {
+    const headers = buildHeaders({ supabaseUrl })
+    expect(headers).toContain('X-Robots-Tag: noindex, nofollow')
+    expect(headers).toMatch(/\/sw\.js\s+Cache-Control: no-cache/)
+    expect(headers).toMatch(/\/manifest\.webmanifest\s+Cache-Control: no-cache/)
+    expect(headers).toContain('X-Content-Type-Options: nosniff')
+    expect(buildHeaders({ supabaseUrl, allowIndexing: true })).not.toContain('X-Robots-Tag')
   })
 })
 
@@ -61,7 +121,10 @@ describe('service worker build', () => {
     process.env.VITE_SERVICE_WORKER = previous
     return emitted[0]
   }
-  const bundle = { 'index.html': {}, 'assets/index-abc.js': {}, 'assets/admin-def.js': {}, 'assets/index-x.css': {}, 'assets/inter-1.woff2': {}, 'assets/map.js.map': {}, 'assets/photo.png': {} }
+  const bundle = {
+    'index.html': {}, 'assets/index-abc.js': {}, 'assets/admin-def.js': {}, 'assets/index-x.css': {}, 'assets/inter-1.woff2': {}, 'assets/map.js.map': {}, 'assets/photo.png': {},
+    'manifest.webmanifest': { source: '{}' }, 'icons/icon-192.png': { source: new Uint8Array([1]) }, '_headers': { source: '' },
+  }
 
   it('precaches only this build’s shell files with an explicit allowlist', () => {
     const sw = build(bundle)
@@ -71,6 +134,7 @@ describe('service worker build', () => {
     expect(list).toEqual(expect.arrayContaining(['/', '/assets/index-abc.js', '/assets/admin-def.js', '/assets/index-x.css', '/assets/inter-1.woff2', '/manifest.webmanifest', '/icons/icon-192.png']))
     expect(list).not.toContain('/assets/map.js.map')
     expect(list).not.toContain('/assets/photo.png')
+    expect(list).not.toContain('/_headers')
     expect(sw.source).toMatch(/const BUILD_ID = "[0-9a-f]{16}"/)
     expect(sw.source).not.toMatch(/const (BUILD_ID|PRECACHE) = __/)
   })
@@ -111,9 +175,9 @@ describe('service worker build', () => {
     expect(isShellAsset('robots.txt')).toBe(false)
   })
 
-  it('is always revalidated by the host', () => {
-    const headers = read('public/_headers').toString('utf8')
-    expect(headers).toMatch(/\/sw\.js\s+Cache-Control: no-cache/)
+  it('changes the build id when installed icons change', () => {
+    const id = (b: Record<string, unknown>) => /const BUILD_ID = "(\w+)"/.exec(build(b).source)![1]
+    expect(id(bundle)).not.toBe(id({ ...bundle, 'icons/icon-192.png': { source: new Uint8Array([2]) } }))
   })
 })
 

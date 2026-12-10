@@ -6,8 +6,8 @@ import type { Plugin } from 'vite'
 
 const templateDir = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url))
 
-/** Files from public/ that belong to the installable application shell. */
-const PUBLIC_SHELL = ['/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png']
+/** Brand files (manifest and icons, emitted by installBrandPlugin) that belong to the installable application shell. */
+export const isBrandShellAsset = (fileName: string) => fileName === 'manifest.webmanifest' || /^icons\/[\w.-]+$/.test(fileName)
 
 /** Build outputs that are part of the shell: the HTML entry and hashed scripts, styles and fonts. */
 export const isShellAsset = (fileName: string) => fileName === 'index.html' || /^assets\/.+\.(js|css|woff2)$/.test(fileName)
@@ -19,29 +19,23 @@ export const isShellAsset = (fileName: string) => fileName === 'index.html' || /
  * and its caches (rollback through the normal deployment process).
  */
 export function serviceWorkerPlugin(): Plugin {
-  let publicDir = ''
   return {
     name: 'conferenceapp-service-worker',
     apply: 'build',
     enforce: 'post',
-    configResolved(config) {
-      publicDir = config.publicDir
-    },
     // After Vite's HTML plugin has added index.html to the bundle.
     generateBundle: {
       order: 'post',
-      handler(_options, bundle) {
+      handler(_options, bundle: Record<string, unknown>) {
         const files = Object.keys(bundle).filter(isShellAsset).sort()
+        const brandFiles = Object.keys(bundle).filter(isBrandShellAsset).sort()
         // The HTML entry is cached under its canonical URL '/' (Cloudflare Pages redirects /index.html to /).
-        const precache = [...files.map((f) => (f === 'index.html' ? '/' : `/${f}`)), ...PUBLIC_SHELL]
-        // Hashed file names change with their content; public files (icons, manifest) are hashed by content.
-        const hash = createHash('sha256').update(files.join('\n'))
-        for (const path of PUBLIC_SHELL) {
-          try {
-            if (publicDir) hash.update(readFileSync(join(publicDir, path)))
-          } catch {
-            // A missing public file fails the worker's install instead.
-          }
+        const precache = [...files.map((f) => (f === 'index.html' ? '/' : `/${f}`)), ...brandFiles.map((f) => `/${f}`)]
+        // Hashed file names change with their content; brand files (icons, manifest) are hashed by content.
+        const hash = createHash('sha256').update(files.join('\n')).update(brandFiles.join('\n'))
+        for (const file of brandFiles) {
+          const source = (bundle[file] as { source?: string | Uint8Array } | undefined)?.source
+          if (source !== undefined) hash.update(source)
         }
         const buildId = hash.digest('hex').slice(0, 16)
         const source =

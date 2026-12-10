@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { securityHeadersPlugin } from './deploy/securityHeadersPlugin.ts'
+import { installBrandPlugin } from './pwa/installBrandPlugin.ts'
 import { serviceWorkerPlugin } from './pwa/serviceWorkerPlugin.ts'
 
 // Build-time mode flags (see src/config/appMode.ts).
@@ -21,13 +23,15 @@ export default defineConfig(({ command }) => {
     process.env.VITE_APP_MODE ??= 'prototype'
     process.env.VITE_SAMPLE_DATA_NOTICE ??= 'true'
     if (process.env.VITE_APP_MODE === 'prototype') process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'true'
+    // The hosted development site demonstrates the OES deployment (docs/BRANDING.md).
+    process.env.VITE_INSTALL_BRAND ??= 'oes'
   }
   if (command === 'build') process.env.VITE_APP_MODE ??= 'live'
   process.env.VITE_ENABLE_PROTOTYPE_TOOLS ??= 'false'
   process.env.VITE_SAMPLE_DATA_NOTICE ??= 'false'
 
   return {
-    plugins: [react(), tailwindcss(), serviceWorkerPlugin()],
+    plugins: [react(), tailwindcss(), installBrandPlugin(), securityHeadersPlugin(), serviceWorkerPlugin()],
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],

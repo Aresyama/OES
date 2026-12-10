@@ -204,3 +204,14 @@ describe('admin paths', () => {
     expect(sessionEditorPath('oes2027', 'new')).toBe('/admin/c/oes2027/schedule/new')
   })
 })
+
+describe('brand color contrast (Phase 014)', () => {
+  const fields: FieldDef[] = [{ name: 'primary_color', label: 'Primary', kind: 'color', contrast: { against: '#FFFFFF', min: 4.5, message: 'too light' } }]
+  it('accepts the OES palette primary and rejects colors too light for white text', async () => {
+    const { contrastRatio } = await import('./validation')
+    expect(contrastRatio('#2E5445', '#FFFFFF')).toBeGreaterThan(8)
+    expect(validateFields(fields, { primary_color: '#2E5445' })).toEqual({})
+    expect(validateFields(fields, { primary_color: '#81BDA9' })).toEqual({ primary_color: 'too light' })
+    expect(validateFields(fields, { primary_color: '#4C8363' })).toEqual({ primary_color: 'too light' })
+  })
+})
