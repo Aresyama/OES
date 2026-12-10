@@ -2,7 +2,7 @@
 
 Date: 2026-12-10. Branch `development`. Supabase development project `njrhqkhmeipbuqptesyx` only.
 
-Status: implemented and verified by automated frontend tests (439), all 15 database suites on the development project (645 assertions), advisors, and a real-browser check in Chromium (105 checks). Deployed to the protected development site (section 18). **Owner hosted acceptance and physical-device testing have not happened yet** (section 19). No actual iPhone or Android installation has been tested.
+Status: implemented and verified by automated frontend tests (439), all 15 database suites on the development project (645 assertions), advisors, and a real-browser check in Chromium (105 checks). Deployed to the protected development site (section 18, Cloudflare Pages check passed). **Owner hosted acceptance and physical-device testing have not happened yet** (section 19). No actual iPhone or Android installation has been tested.
 
 ## 1. Implementation summary
 - **Installable app**: MeetCairn web app manifest, icons, a narrowly scoped custom service worker, an Install the conference app page with the browser prompt where available and platform steps otherwise, and a non-forcing update banner.
@@ -82,7 +82,7 @@ Withdrawing directory participation, deleting the profile, registrant or members
 - axe (WCAG 2.2 AA rules): no violations on all checked screens; no horizontal overflow. This is browser emulation, not a physical device.
 
 ## 18. Hosted development deployment status
-Pushed to `development`; Cloudflare Pages result recorded in DEVELOPMENT_STATUS.md and the thread. Cloudflare Access unchanged; no production settings touched.
+Pushed to `development` at `37e9dbf` (2026-12-10); the GitHub check "Cloudflare Pages" for project `oes-dev` completed with success. This documentation commit deploys the same way. The hosted site could not be opened from the build container (its network does not allow the host), so the hosted service worker, installation and offline behavior are verified only by the owner's acceptance in section 19. Cloudflare Access unchanged; no production settings touched.
 
 ## 19. Physical-device and owner acceptance instructions
 Use the protected site https://development.oes-dev.pages.dev and fictional data only.

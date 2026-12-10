@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 013, installable PWA, offline public information and speaker-attendee identity linking: implemented, migration applied on the development project, all 15 database suites pass on dev, deployed to `development` (see completion report for the deployment check). Owner hosted and physical-device acceptance pending. Do not start Phase 014 without its specification.
+**Current phase:** 013, installable PWA, offline public information and speaker-attendee identity linking: implemented, migration applied on the development project, all 15 database suites pass on dev, deployed to `development` (`37e9dbf`, Cloudflare Pages check passed). Owner hosted and physical-device acceptance pending. Do not start Phase 014 without its specification.
 
 ## Phase 013 (2026-12-10)
 - Stage A (PWA): MeetCairn manifest (id and start `/`, standalone, icons 192/512/maskable, Apple touch icon), custom service worker from `pwa/` (explicit precache of this build's shell, no runtime caching, Supabase and non-GET never intercepted), install page with prompt and platform steps, update banner held back by unsaved work, rollback with `VITE_SERVICE_WORKER=off`. Docs: PWA.md.
