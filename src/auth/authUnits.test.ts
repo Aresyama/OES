@@ -54,7 +54,7 @@ describe('auth error classification', () => {
       'That verification code is invalid or has expired. Please try again or request a new code.',
     )
     expect(authErrorCopy['rate-limited']).toBe(
-      'Too many verification requests have been made. Please wait before requesting another code.',
+      'Too many sign-in requests have come from this network. Please wait a few minutes and try again, or switch to mobile data.',
     )
     expect(authErrorCopy.network).toBe(
       "We couldn't connect to the sign-in service. Check your internet connection and try again.",

@@ -148,7 +148,7 @@ describe('live authentication', () => {
     fake.raw.auth.signInWithOtp.mockResolvedValueOnce({ data: { user: null, session: null }, error: { status: 429, code: 'over_request_rate_limit', message: 'x' } })
     await user.type(screen.getByLabelText(/^Email address/), 'person@example.test')
     await user.click(screen.getByRole('button', { name: signInCopy.sendCode }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Too many verification requests have been made. Please wait before requesting another code.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many sign-in requests have come from this network. Please wait a few minutes and try again, or switch to mobile data.')
   })
 
   it('shows the network message when the service cannot be reached', async () => {

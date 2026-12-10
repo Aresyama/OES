@@ -10,7 +10,7 @@ export type AuthErrorKind =
 
 export const authErrorCopy: Record<AuthErrorKind, string> = {
   'invalid-code': 'That verification code is invalid or has expired. Please try again or request a new code.',
-  'rate-limited': 'Too many verification requests have been made. Please wait before requesting another code.',
+  'rate-limited': 'Too many sign-in requests have come from this network. Please wait a few minutes and try again, or switch to mobile data.',
   'email-rate-limited':
     'Too many verification emails have been sent recently. Please wait a few minutes before requesting another code. If a code already arrived, you can still use it.',
   captcha: "The security check didn't succeed or has expired. Complete it again, then try once more.",

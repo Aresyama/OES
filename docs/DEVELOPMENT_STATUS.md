@@ -1,6 +1,11 @@
 # Development Status
 
-**Current phase:** 013, installable PWA, offline public information and speaker-attendee identity linking: implemented, migration applied on the development project, all 15 database suites pass on dev, deployed to `development` (`37e9dbf`, Cloudflare Pages check passed). Owner accepted on Android 2026-12-10 (install after the Access manifest fix `7b802d8`, online/offline steps, linking his account, speaker badge from a second account). Do not start Phase 014 without its specification.
+**Current phase:** 014, production hardening, official branding and operational readiness: in progress on `development` (workstreams A to C committed). Hosted rollout needs owner steps (Edge Function deployment, migration via SQL Editor, Turnstile keys); see COMPLETION_REPORT_PHASE_014.md once written. Do not start Phase 015 without its specification.
+
+## Phase 014 (2026-12-10)
+- A (branding, `03fc212`): supplied OES PNG kept unmodified as master; derived logos and install icons (`scripts/derive-oes-brand-assets.py`); build-time install brand (`VITE_INSTALL_BRAND`, `oes` on the `development` branch, MeetCairn default); generated `_headers` with environment-specific CSP; brand color contrast checks in Settings. Docs: BRANDING.md.
+- B (security, `c2a4607`): migration `20261210190000_phase014_security_hardening` (8-hour administrator MFA age; trusted server-side file validation states), Edge Function `validate-conference-asset`, suite 16 (48 assertions), 15-minute signed URLs, two-connection concurrency checks on local PostgreSQL 16 (16 of 16 pass). Not yet applied on dev.
+- C (authentication, `df28bca`): optional Turnstile check for code requests, clearer rate-limit, CAPTCHA, offline and outage copy, administrator 30-minute inactivity lock and 8-hour re-verification prompt. Docs: AUTHENTICATION_CAPACITY.md.
 
 ## Phase 013 (2026-12-10)
 - Stage A (PWA): MeetCairn manifest (id and start `/`, standalone, icons 192/512/maskable, Apple touch icon), custom service worker from `pwa/` (explicit precache of this build's shell, no runtime caching, Supabase and non-GET never intercepted), install page with prompt and platform steps, update banner held back by unsaved work, rollback with `VITE_SERVICE_WORKER=off`. Docs: PWA.md.

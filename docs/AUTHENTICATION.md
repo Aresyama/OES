@@ -101,28 +101,17 @@ Checklist:
 5. Administrator: `/admin` at aal1 asks for verification; enroll; aal2 shows "Conference administration"; signing out and back in asks for the authenticator code again.
 6. Delivery problems: Resend dashboard logs (no credentials or codes are shared).
 
-## Rate limits and capacity
-| Limit | Default | Source |
-|---|---|---|
-| Resend free plan | 100 emails per day, 3,000 per month; sending pauses at the cap | Resend |
-| Supabase emails sent (custom SMTP) | 30 per hour, project-wide, adjustable | Supabase |
-| Supabase per-user email interval | 1 per 60 seconds per address | Supabase |
-| Sign-ups and sign-ins (`/otp`) | 30 per 5 minutes **per IP address** | Supabase |
-| Code verification (`/verify`) | 30 per 5 minutes **per IP address** | Supabase |
-| MFA challenge and verify | 15 per minute per IP, not adjustable | Supabase |
+## Rate limits, capacity, CAPTCHA and administrator sessions
+See [AUTHENTICATION_CAPACITY.md](AUTHENTICATION_CAPACITY.md): published Supabase and Resend limits, development values, event calculations, shared Wi-Fi, proposed production settings, Turnstile enablement order and the administrator session policy.
 
-Development values (owner-reported, 2026-12-05): 25 emails/hour, 30 verifications and 30 sign-ins per 5 minutes per IP, 150 token refreshes per 5 minutes, minimum interval per user 60 seconds (changed from 1). Development testing fits within these.
-
-**Production plan for about 250 attendees** (owner decisions; no paid upgrade without approval):
-- **Email volume:** 250 first sign-ins, plus about 30% resends and later re-sign-ins on new devices, is roughly 350 to 500 emails clustered around opening day. That exceeds the Resend free daily cap of 100. Options: Resend Pro for the event month, or encourage sign-in in the weeks before the event (spreading volume under 100 per day) and keep a paid fallback ready.
-- **Supabase email rate:** raise "emails sent" from 30 per hour to at least 300 per hour for the event window.
-- **Shared venue Wi-Fi:** sign-in and verification limits are per IP. Behind one venue NAT, 30 per 5 minutes would block a registration-desk rush. Raise both limits for the event (for example 150 to 300 per 5 minutes), ask the venue whether guests get distinct public IPs, and encourage pre-event sign-in.
-- **Bot protection:** before production, enable Supabase CAPTCHA (hCaptcha or Cloudflare Turnstile) for sign-in, pass the token in `signInWithOtp({ options: { captchaToken } })`, and keep per-user intervals. This is not implemented yet.
-- Session lifetime, inactivity timeouts and admin step-up rules are reviewed before production (some require a paid Supabase plan).
+Summary of Phase 014 behavior:
+- **Turnstile:** when `VITE_TURNSTILE_SITE_KEY` is set, a Cloudflare Turnstile check must pass before a code can be requested; the single-use token goes to `signInWithOtp({ options: { captchaToken } })` and Supabase verifies it (once CAPTCHA is enabled in the dashboard).
+- **Errors:** per-email and per-network limits, CAPTCHA failures, offline and service outages each have their own message; raw server text is never shown.
+- **Administrators:** the database refuses administrator operations when the authenticator verification is older than 8 hours; the interface locks after 30 minutes without activity and asks for a current code.
 
 ## Known limitations
 - Directory and profile are live since Phase 008; guests and accounts without eligibility (including administrators without a registration) see access states, never data.
 - Bundle size grew with supabase-js (about 200 KB gzipped total); code splitting is a later performance task.
 - The inert demo-account name string remains in live bundles (no functionality).
-- No CAPTCHA yet; no administrator recovery; no self-service email change.
-- Real concurrency of two simultaneous claims was reasoned and covered by the conflict path in tests, not reproduced with two live connections.
+- CAPTCHA is implemented but off until the owner enables it (see the capacity document); no administrator recovery; no self-service email change.
+- Concurrent claims were reproduced with two genuine connections on a local PostgreSQL 16 database in Phase 014 (`scripts/local-db/concurrency/`), not on the hosted project.
