@@ -129,6 +129,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 
 | `20261209230000_phase012_conference_lifecycle.sql` | conference-creation authority, idempotent `create_next_conference`, `directory_open` and directory policy, revocation resets directory participation, `my_conference_data` (Phase 012) |
 | `20261210010000_phase013_speaker_accounts.sql` | `speaker_accounts`, directory speaker identification and its consent, link and disclosure functions, audit (Phase 013) |
+| `20261210190000_phase014_security_hardening.sql` | administrator MFA at most 8 hours old (`private.admin_mfa_max_age`, `has_mfa`), `conference_assets` validation columns and states (existing ready files `legacy_unverified`), `admin_asset_validation_target`, service-role-only `service_record_asset_validation`, finalize, new references and signing require a server check (Phase 014; STORAGE.md) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

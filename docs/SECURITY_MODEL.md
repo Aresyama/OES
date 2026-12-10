@@ -21,7 +21,7 @@ How ConferenceApp authorizes access to its database. Structure is in [DATABASE_S
 Being an admin does not make someone an attendee, and grants no access to attendee profiles, the directory or personal agendas. Admin rights never extend to other conferences of the same organization.
 
 ## Administrative MFA
-`private.has_mfa()` checks `auth.jwt() ->> 'aal' = 'aal2'`. `private.is_conference_admin()` requires it, so an assigned admin who signed in without a second factor (aal1) is treated as an ordinary user. MFA enrollment and the admin sign-in flow are future work (Phase 005 or the admin portal phase).
+`private.has_mfa()` requires `aal2` **and** (since Phase 014) an authenticator verification in the JWT `amr` claim (TOTP, phone or WebAuthn) less than `private.admin_mfa_max_age()` (8 hours) old; a missing or malformed claim is refused. `private.is_conference_admin()` requires it, so an assigned admin at aal1, or whose verification is older than 8 hours, is treated as an ordinary user. The interface also locks administration after 30 minutes without activity (interface-only control; AUTHENTICATION_CAPACITY.md).
 
 ## Registration verification assumptions
 - Registrants are loaded by organizers or a trusted import; registration and payment stay external.

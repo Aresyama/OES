@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 014, production hardening, official branding and operational readiness: in progress on `development` (workstreams A to F committed). Hosted rollout needs owner steps (Edge Function deployment, migration via SQL Editor, Turnstile keys); see COMPLETION_REPORT_PHASE_014.md once written. Do not start Phase 015 without its specification.
+**Current phase:** 014, production hardening, official branding and operational readiness: implemented on `development` (workstreams A to G). Hosted rollout needs owner steps (migration via SQL Editor, Edge Function deployment, `ALL_SUITES.sql`, optional Turnstile keys); see COMPLETION_REPORT_PHASE_014.md section 27 and /mnt/project-files/phase-014/README.md. Do not start Phase 015 without its specification.
 
 ## Phase 014 (2026-12-10)
 - A (branding, `03fc212`): supplied OES PNG kept unmodified as master; derived logos and install icons (`scripts/derive-oes-brand-assets.py`); build-time install brand (`VITE_INSTALL_BRAND`, `oes` on the `development` branch, MeetCairn default); generated `_headers` with environment-specific CSP; brand color contrast checks in Settings. Docs: BRANDING.md.
@@ -8,6 +8,7 @@
 - C (authentication, `df28bca`): optional Turnstile check for code requests, clearer rate-limit, CAPTCHA, offline and outage copy, administrator 30-minute inactivity lock and 8-hour re-verification prompt. Docs: AUTHENTICATION_CAPACITY.md.
 - D (performance and accessibility, `14bc960`): `scripts/perf-a11y-browser-check.mjs` (throttled Chromium, generated CSP applied, 250-listing fixture): all pages paint in under 2.5 s, no axe or CSP violations; a lazy split of signed-in pages was measured and reverted. Admin browser check extended to the lock dialog and file check badges. Docs: ACCESSIBILITY_REVIEW.md, PRODUCTION_READINESS.md (performance).
 - E (offline and installed app): PWA browser check 105 of 105 with OES branding; PWA.md updated for brand-driven identity, icon update behavior, iPhone and Android procedures. Outage handling: conference pages say "Conference services are temporarily unavailable. Please try again shortly." when online and connection advice when offline; administration reports server errors (5xx) the same way.
+- G (readiness): SECURITY_REVIEW.md, PRIVACY_DATA_INVENTORY.md, PRODUCTION_DEPLOYMENT.md, PRODUCTION_READINESS.md (classification and 12 remaining hosted tests), STORAGE/ORGANIZER_GUIDE/ARCHITECTURE/DECISIONS updated, Phase 013 report sections 20–21 reconciled, COMPLETION_REPORT_PHASE_014.md. `npm run check` 476 tests; suites 01–16 693 assertions locally; advisors unchanged before the migration.
 - F (operations): INFRASTRUCTURE_OPERATIONS.md (pause/resume without keep-alive, seasonal plan with checked prices), BACKUP_AND_RECOVERY.md with a local dump/restore rehearsal (`scripts/local-db/restore-rehearsal.sh`: 33 tables identical, 693 assertions pass on the restore), placeholder migrations kept, DEMONSTRATION_GUIDE pre-demonstration checklist.
 
 ## Phase 013 (2026-12-10)

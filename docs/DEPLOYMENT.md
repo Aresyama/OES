@@ -35,7 +35,9 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 - To let someone else view the site: Cloudflare Zero Trust > Access > Applications > "oes-dev - Cloudflare Pages" > Policies, then add their email to an Allow rule (Free plan: up to 50 users). Do not add "Everyone".
 
 ## Hosting files
-- `public/_headers` (copied to `dist/`): security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP), `X-Robots-Tag: noindex, nofollow`, and immutable caching for `/assets/*`. **Review before any production launch** (remove noindex, add Supabase to `connect-src`).
+- `_headers` is generated at build time (`deploy/securityHeadersPlugin.ts`, Phase 014): CSP limited to the build's Supabase origin (and Turnstile when `VITE_TURNSTILE_SITE_KEY` is set), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP, HSTS, `X-Robots-Tag: noindex, nofollow` unless `DEPLOY_ALLOW_INDEXING=true`, immutable `/assets/*` and `no-cache` for the entry, worker and manifest. Details: SECURITY_REVIEW.md.
+- Install identity and icons come from `branding/<brand>/` (`VITE_INSTALL_BRAND`; the `development` branch uses `oes`). Details: BRANDING.md.
+- Optional build variable `VITE_TURNSTILE_SITE_KEY` (public) enables the sign-in security check (AUTHENTICATION_CAPACITY.md). Production deployment checklist: PRODUCTION_DEPLOYMENT.md.
 - `public/robots.txt`: disallow all.
 - SPA routing: no `404.html` exists, so Pages serves `index.html` for unknown paths and React Router handles them. No `_redirects` needed.
 - `.node-version`: `22`.

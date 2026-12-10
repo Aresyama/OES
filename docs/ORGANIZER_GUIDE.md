@@ -9,11 +9,18 @@ For conference organizers using MeetCairn administration. Everything is done on 
 
 You can only sign in as an organizer if the project owner has assigned your account to the conference. If you see "Access denied", contact the project owner. Never share your sign-in codes or authenticator codes with anyone, including other organizers.
 
+**Staying signed in safely.** Administration asks for your authenticator code again:
+- after **30 minutes without activity** on that device (the screen locks; whatever you were typing is kept, so enter the code and carry on), and
+- **8 hours** after you last entered an authenticator code, even if you were active. Ten minutes before, a notice offers **Verify now** so you are not interrupted mid-task.
+If you step away, you can also simply sign out. If a request is refused after a long break, reload and verify again.
+
+**Signing in at a busy venue.** Everyone on the venue Wi-Fi shares one internet address, and there are limits on how many sign-in codes can be requested from one address. If attendees see "Too many sign-in requests have come from this network", ask them to wait a few minutes or switch to mobile data, and encourage everyone to sign in before arriving. A short security check may appear before a code is sent; it protects against automated requests.
+
 ## 2. Setting up the conference (Settings)
 - Name, short name, description and welcome message.
 - Dates and time zone. All session times are entered and shown in the conference time zone, not your device's time zone. Changing the time zone never moves existing sessions; dates that would leave existing days outside the conference are refused.
 - Contact details, the main registration link and any additional labeled registration links, and the evaluation link.
-- Logo (PNG, JPEG or WebP, up to 5 MB) and brand colors.
+- Logo (PNG, JPEG or WebP, up to 5 MB) and brand colors. Colors must be dark or light enough to keep text readable; the form explains when a color fails. Recommended Outdoor Economy Summit colors are listed in [BRANDING.md](BRANDING.md). The icon of the installed app is separate and is changed by the technical team, not here.
 - Publish, return to draft or archive the conference. Each lists what will happen and asks for confirmation. Attendees see nothing until the conference itself is published. Archiving deletes nothing and you keep access; see [CONFERENCE_LIFECYCLE.md](CONFERENCE_LIFECYCLE.md).
 - Attendee directory: close or reopen directory browsing without unpublishing (section 13).
 - Next conference: if the project owner has given you conference-creation authority, **Create next conference** prepares next year's draft (section 14).
@@ -50,7 +57,9 @@ Title, message, priority (Information, Update, Urgent), publication time and exp
 - Speaker photographs, sponsor logos and the conference logo: PNG, JPEG or WebP up to 5 MB. Presentation and resource documents: PDF up to 25 MB. SVG and other formats are refused.
 - Choose the file in the form, then save the form. Replacing a file keeps the old one until the new one is saved.
 - **Files** lists every uploaded file and where it is used. Unused files can be removed; files in use cannot.
-- Files are private. Attendees get temporary links (valid for up to an hour) only for files attached to published content. Files are not scanned for viruses; only upload files from trusted sources.
+- Every new file is **checked by the server** after it uploads (format, size, image dimensions, and for PDFs no scripts, attachments or encryption). A file that fails is never shown to attendees; the message explains why, so export it again (for example "Save as PDF" without forms or attachments, or a fresh PNG/JPEG) and upload the new copy.
+- Files uploaded before this check existed show **Not checked by the server**. They keep working where they are already used, but choose **Check file** before using them anywhere new. If the check fails, replace the file.
+- Files are private. Attendees get temporary links (valid for up to 15 minutes, renewed automatically) only for files attached to published content. Files are not scanned for viruses; only upload files from trusted sources, and prefer accessible PDFs (tagged, with real text rather than scanned images).
 
 ## 8. Registrations
 Registration and payment stay in DSE. This app only decides who may use the attendee features.
@@ -80,7 +89,9 @@ The Attendees list shows three different things: the registration (from DSE or a
 
 ## 11. Messages you may see
 - "This item was updated by another organizer": your changes are still in the form. Review the latest version and save again.
-- "You do not have administrator access to do this. Your verification may have expired…": reload the page and enter your authenticator code again.
+- "You do not have administrator access to do this. Your authenticator verification may have expired…": reload the page and enter your authenticator code again (required every 8 hours).
+- "Conference services are temporarily unavailable. Please try again shortly.": the service is down or paused. Your typing on the page is kept; try again in a few minutes, and tell the project owner if it lasts.
+- "The file could not be checked by the server right now…" or "Failed server check": see section 7.
 - A dependency message (for example "used by a session"): change or remove the session first.
 
 ## 12. Needs the project owner (trusted technical support)
