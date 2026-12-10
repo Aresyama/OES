@@ -313,6 +313,7 @@ export type Database = {
         Row: {
           byte_size: number
           conference_id: string
+          content_sha256: string | null
           created_at: string
           created_by: string | null
           height: number | null
@@ -323,12 +324,17 @@ export type Database = {
           status: string
           storage_path: string | null
           updated_at: string
+          validated_at: string | null
+          validated_object_id: string | null
+          validation_error: string | null
+          validation_status: string
           width: number | null
         }
         ComputedFields: never
         Insert: {
           byte_size: number
           conference_id: string
+          content_sha256?: string | null
           created_at?: string
           created_by?: string | null
           height?: number | null
@@ -339,11 +345,16 @@ export type Database = {
           status?: string
           storage_path?: never
           updated_at?: string
+          validated_at?: string | null
+          validated_object_id?: string | null
+          validation_error?: string | null
+          validation_status?: string
           width?: number | null
         }
         Update: {
           byte_size?: number
           conference_id?: string
+          content_sha256?: string | null
           created_at?: string
           created_by?: string | null
           height?: number | null
@@ -354,6 +365,10 @@ export type Database = {
           status?: string
           storage_path?: never
           updated_at?: string
+          validated_at?: string | null
+          validated_object_id?: string | null
+          validation_error?: string | null
+          validation_status?: string
           width?: number | null
         }
         Relationships: [
@@ -1617,6 +1632,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_asset_validation_target: {
+        Args: { p_asset_id: string }
+        Returns: {
+          actor_user_id: string
+          asset_id: string
+          byte_size: number
+          conference_id: string
+          kind: string
+          mime_type: string
+          object_id: string
+          object_mimetype: string
+          object_size: number
+          status: string
+          storage_path: string
+          validation_status: string
+        }[]
+      }
       admin_commit_registration_import: {
         Args: {
           p_approved_reinstatements: number[]
@@ -1645,6 +1677,7 @@ export type Database = {
         Returns: {
           byte_size: number
           conference_id: string
+          content_sha256: string | null
           created_at: string
           created_by: string | null
           height: number | null
@@ -1655,6 +1688,10 @@ export type Database = {
           status: string
           storage_path: string | null
           updated_at: string
+          validated_at: string | null
+          validated_object_id: string | null
+          validation_error: string | null
+          validation_status: string
           width: number | null
         }
         SetofOptions: {
@@ -1669,6 +1706,7 @@ export type Database = {
         Returns: {
           byte_size: number
           conference_id: string
+          content_sha256: string | null
           created_at: string
           created_by: string | null
           height: number | null
@@ -1679,6 +1717,10 @@ export type Database = {
           status: string
           storage_path: string | null
           updated_at: string
+          validated_at: string | null
+          validated_object_id: string | null
+          validation_error: string | null
+          validation_status: string
           width: number | null
         }
         SetofOptions: {
@@ -1715,6 +1757,9 @@ export type Database = {
           status: string
           storage_path: string
           stored: boolean
+          validated_at: string
+          validation_error: string
+          validation_status: string
           width: number
         }[]
       }
@@ -1843,6 +1888,44 @@ export type Database = {
         }[]
       }
       my_speaker_link: { Args: { p_conference_id: string }; Returns: Json }
+      service_record_asset_validation: {
+        Args: {
+          p_actor: string
+          p_asset_id: string
+          p_error: string
+          p_height: number
+          p_object_id: string
+          p_passed: boolean
+          p_sha256: string
+          p_width: number
+        }
+        Returns: {
+          byte_size: number
+          conference_id: string
+          content_sha256: string | null
+          created_at: string
+          created_by: string | null
+          height: number | null
+          id: string
+          kind: string
+          label: string
+          mime_type: string
+          status: string
+          storage_path: string | null
+          updated_at: string
+          validated_at: string | null
+          validated_object_id: string | null
+          validation_error: string | null
+          validation_status: string
+          width: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "conference_assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_speaker_directory_disclosure: {
         Args: { p_conference_id: string; p_enabled: boolean }
         Returns: boolean

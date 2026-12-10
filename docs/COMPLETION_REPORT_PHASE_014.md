@@ -127,20 +127,20 @@ PRIVACY_DATA_INVENTORY.md covers every personal data item (table, source, reader
 | `npm run check` (typecheck, oxlint, Vitest, build) | 30 files, **476 tests pass**, no lint warnings; build succeeds (existing 500 kB chunk notice) |
 | Database suites 01–16, local PostgreSQL 16 (migrations + seed) | **693 assertions, 0 failures** (16: 48) |
 | Same via the SQL Editor bundle after the apply script, local | 16 rows, failed 0 |
-| Database suites on development | **Pending owner** (migration not yet applied there) |
+| Database suites on development (owner, SQL Editor, 2026-12-10) | Migration `20261210190000` applied; **16 suites, 693 assertions, 0 failures** after two test fixes: suite 16 no longer deletes from `storage.objects` directly (hosted Storage forbids it; local stubs now mirror that), and suite 15 unlinks its own test link instead of the first listed one (dev holds the owner's real link) |
 | Concurrency (two connections, local) | 16 of 16 |
 | Restore rehearsal (local) | 33 tables identical; 693 assertions on the restore |
 | `scripts/pwa-browser-check.mjs` (Chromium) | 105 of 105 |
 | `scripts/admin-browser-check.mjs` (Chromium, 375 and 1280 px) | No problems |
 | `scripts/perf-a11y-browser-check.mjs` (Chromium, CSP applied) | No axe, overflow or CSP problems |
-| Advisors on development (before migration) | Security: `rls_enabled_no_policy` INFO ×3 (intentional), leaked-password WARN (passwords unused). Performance: unused-index INFO ×19 (small dataset). Re-run after the migration |
+| Advisors on development (after migration) | No new findings. Security: `rls_enabled_no_policy` INFO ×3 (intentional), leaked-password WARN (passwords unused). Performance: unused-index INFO ×18 (small dataset) |
 | `npm audit` | 0 vulnerabilities |
 
-TypeScript database types are regenerated after the owner applies the migration on development. The new columns are used through explicit optional types until then.
+TypeScript database types were regenerated from development after the migration (`src/types/database.generated.ts`).
 
 ## 27. Owner actions, hosted acceptance and readiness
 Files are in `/mnt/project-files/phase-014/` (README.md gives the order):
-1. Development SQL Editor: `APPLY_PHASE_014_MIGRATION.sql`, then `db-tests/ALL_SUITES.sql` (expected 16 rows, 693, failed 0).
+1. ~~Development SQL Editor: `APPLY_PHASE_014_MIGRATION.sql`, then `db-tests/ALL_SUITES.sql`~~ Done 2026-12-10: all 16 suites pass on dev.
 2. Deploy Edge Function `validate-conference-asset` (files in `edge-function/`), with Verify JWT off and secret `ALLOWED_ORIGINS=https://development.oes-dev.pages.dev`.
 3. Settings: upload `branding/oes-logo-full-1200.png` as the logo and set the recommended colors.
 4. Optional: create the Turnstile widget and site key, redeploy, test, then enable CAPTCHA in Supabase.
