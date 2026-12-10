@@ -37,6 +37,18 @@ Review of the current demonstration data (2026-12-09): 3 published days with 14,
 
 Optional: Settings > Create next conference (fictional future dates and a test web address), then archive that test conference afterwards.
 
-## 4. Before and after
+## 4. Pre-demonstration checklist (Phase 014; the day before and one hour before)
+1. **Supabase awake:** open the development project in the Supabase dashboard. If it says paused, choose Resume project and wait until it is healthy (several minutes). Free projects pause after a week of little use.
+2. **Site loads:** open https://development.oes-dev.pages.dev, pass Cloudflare Access, and confirm the conference home page shows live content (no "temporarily unavailable" message).
+3. **Latest deployment:** in Cloudflare Pages `oes-dev`, the latest `development` deployment succeeded. Do not deploy within an hour of the demonstration.
+4. **Email codes arrive:** sign in with your own address; the code email arrives within a minute. Check the Resend dashboard is below 100 emails for the day (free plan limit, resets at 5 PM Pacific in summer, 4 PM in winter).
+5. **Security check:** if Turnstile is enabled, the check appears and the Send code button enables.
+6. **Administrator:** your authenticator app works at `/admin` (verification lasts 8 hours; the screen locks after 30 minutes idle, so verify again just before you start).
+7. **Content current:** publish a current announcement; check the schedule day you plan to show; Files shows no "Failed server check" items you intend to use.
+8. **Reviewer access:** reviewer emails are in the Cloudflare Access policy and, for attendee testing, registered.
+9. **Devices:** phones charged, the installed app opened once online (so offline information is saved again if you will show offline use), airplane mode off.
+10. **Fallback:** if Supabase cannot be resumed in time, demonstrate with saved offline information on an installed device and explain the outage message; do not switch to production.
+
+## 5. Before and after
 - Before: confirm the reviewer is in the Cloudflare Access policy and, for attendee testing, registered; publish a current announcement.
 - After: revoke temporary registrations and administrator assignments that are no longer needed; archive any disposable test conference; never archive or unpublish `oes2027`.
