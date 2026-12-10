@@ -107,10 +107,11 @@ reset role;
 select is((select width || 'x' || height from public.conference_assets where id = (select id from ids where name = 'photo')), '640x480',
   'verified dimensions replace the browser-declared dimensions');
 
--- Replacing the stored object after the check invalidates it.
-delete from storage.objects where name = (select path from ids where name = 'photo');
-insert into storage.objects (bucket_id, name, metadata)
-values ('conference-assets', (select path from ids where name = 'photo'), '{"size": 2048, "mimetype": "image/png"}');
+-- Replacing the stored object after the check invalidates it. (Hosted Storage forbids
+-- direct deletes from storage.objects, so a replacement is simulated by giving the row a
+-- new object id, which is what a delete and re-upload produces.)
+update storage.objects set id = gen_random_uuid(), metadata = '{"size": 2048, "mimetype": "image/png"}'
+where name = (select path from ids where name = 'photo');
 select pg_temp.act_as('admin', 'aal2');
 select throws_ok($$ select public.admin_finalize_asset((select id from ids where name = 'photo')) $$,
   '55000', null, 'a file replaced after its check cannot be finalized');
