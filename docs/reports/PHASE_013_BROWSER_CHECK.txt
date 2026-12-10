@@ -1,7 +1,7 @@
 PASS phone service worker controls the page, scope http://localhost:4174/
 PASS phone manifest parsed without errors
 PASS phone installable (no installability errors)
-PASS phone one versioned shell cache: conferenceapp-shell-e97b98c8d643ff66
+PASS phone one versioned shell cache: conferenceapp-shell-3882c6654a07cd7b
 PASS phone shell cache holds 19 same-origin build files only
 PASS phone My Presentations lists the linked speaker session
 PASS phone my-presentations: axe no violations
@@ -51,11 +51,11 @@ PASS phone more page: no horizontal overflow (0px)
 PASS phone update banner appears when a new version is waiting
 PASS phone update banner: axe no violations
 PASS phone update banner: no horizontal overflow (0px)
-PASS phone update replaced the shell cache (conferenceapp-shell-66ff346d8c89b79e)
+PASS phone update replaced the shell cache (conferenceapp-shell-b7dc70a4566c2883)
 PASS desktop service worker controls the page, scope http://localhost:4174/
 PASS desktop manifest parsed without errors
 PASS desktop installable (no installability errors)
-PASS desktop one versioned shell cache: conferenceapp-shell-e97b98c8d643ff66
+PASS desktop one versioned shell cache: conferenceapp-shell-3882c6654a07cd7b
 PASS desktop shell cache holds 19 same-origin build files only
 PASS desktop My Presentations lists the linked speaker session
 PASS desktop my-presentations: axe no violations

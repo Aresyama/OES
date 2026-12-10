@@ -13,10 +13,10 @@ Installation icons are packaged files in `public/icons/`, separate from the conf
 
 ## Service worker
 Custom worker, no Workbox or `vite-plugin-pwa` (DECISIONS 110).
-- Template `pwa/service-worker.js`; `pwa/serviceWorkerPlugin.ts` emits `dist/sw.js` after Vite's HTML plugin, with an explicit precache list: `index.html`, hashed `assets/*.js|css|woff2` of this build, the manifest and icons. Source maps, images and anything else are not precached. Build id: hash of the file list; cache name `conferenceapp-shell-<build id>`.
+- Template `pwa/service-worker.js`; `pwa/serviceWorkerPlugin.ts` emits `dist/sw.js` after Vite's HTML plugin, with an explicit precache list: the HTML entry (cached as `/`, because Cloudflare Pages redirects `/index.html` to `/` and redirects are refused), hashed `assets/*.js|css|woff2` of this build, the manifest and icons. Source maps, images and anything else are not precached. Build id: hash of the file list and the public shell files' content; cache name `conferenceapp-shell-<build id>`.
 - Install: fetches each file with `cache: 'reload'`, `credentials: 'same-origin'`, `redirect: 'error'`; refuses error responses, redirects, opaque responses, and HTML returned for a non-HTML asset (for example a Cloudflare Access sign-in page). A failed precache fails the install, and the previous version keeps running.
 - Activate: deletes older `conferenceapp-shell-*` caches, then `clients.claim()`.
-- Fetch: ignores non-GET and cross-origin requests (all Supabase Auth, REST, RPC and Storage traffic goes straight to the network and is never cached). Navigations are network-first; the cached `index.html` is used only when the network request throws (offline). Precached build files are served cache-first. Nothing is written to Cache Storage at runtime.
+- Fetch: ignores non-GET and cross-origin requests (all Supabase Auth, REST, RPC and Storage traffic goes straight to the network and is never cached). Navigations are network-first; the cached HTML entry is used only when the network request throws (offline). Precached build files are served cache-first. Nothing is written to Cache Storage at runtime.
 - The worker is served with `Cache-Control: no-cache` (`public/_headers`) and registered with `updateViaCache: 'none'`, production builds only.
 
 ## Updates

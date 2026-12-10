@@ -16,7 +16,8 @@ const BUILD_ID = __BUILD_ID__
 const PRECACHE = __PRECACHE__
 const CACHE_PREFIX = 'conferenceapp-shell-'
 const CACHE = CACHE_PREFIX + BUILD_ID
-const SHELL = '/index.html'
+// The HTML entry is cached under '/', its canonical URL (Cloudflare Pages redirects /index.html to /).
+const SHELL = '/'
 const precached = new Set(PRECACHE)
 
 async function precache() {
@@ -25,7 +26,7 @@ async function precache() {
     PRECACHE.map(async (path) => {
       const response = await fetch(new Request(path, { cache: 'reload', credentials: 'same-origin', redirect: 'error' }))
       const type = response.headers.get('content-type') ?? ''
-      const expectsHtml = path.endsWith('.html')
+      const expectsHtml = path === SHELL
       // Never store an error, a redirect, an opaque response, or an HTML fallback page in place of an asset.
       if (!response.ok || response.redirected || response.type !== 'basic' || (!expectsHtml && type.includes('text/html'))) {
         throw new Error(`Precache failed for ${path}`)

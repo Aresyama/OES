@@ -67,7 +67,8 @@ describe('service worker build', () => {
     const sw = build(bundle)
     expect(sw.fileName).toBe('sw.js')
     const list = JSON.parse(/const PRECACHE = (\[.*\])/.exec(sw.source)![1]) as string[]
-    expect(list).toEqual(expect.arrayContaining(['/index.html', '/assets/index-abc.js', '/assets/admin-def.js', '/assets/index-x.css', '/assets/inter-1.woff2', '/manifest.webmanifest', '/icons/icon-192.png']))
+    expect(list).not.toContain('/index.html')
+    expect(list).toEqual(expect.arrayContaining(['/', '/assets/index-abc.js', '/assets/admin-def.js', '/assets/index-x.css', '/assets/inter-1.woff2', '/manifest.webmanifest', '/icons/icon-192.png']))
     expect(list).not.toContain('/assets/map.js.map')
     expect(list).not.toContain('/assets/photo.png')
     expect(sw.source).toMatch(/const BUILD_ID = "[0-9a-f]{16}"/)

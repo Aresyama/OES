@@ -2,7 +2,7 @@
 // offline cold launch, reconnection, app update and saved-data privacy.
 // Usage: build live into /tmp/browser/dist (VITE_APP_MODE=live, dev Supabase URL,
 // any publishable key), then node scripts/pwa-browser-check.mjs [distDir].
-// Serves the build itself on :4174 with an SPA fallback; all Supabase requests are
+// Serves the build itself on :4174 with an SPA fallback and the Pages /index.html redirect; all Supabase requests are
 // intercepted with fictional data (no real Supabase request is made).
 // Screenshots go to /tmp/browser/pwa-shots.
 import { createRequire } from 'node:module'
@@ -23,6 +23,11 @@ mkdirSync(shots, { recursive: true })
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain' }
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, base).pathname)
+  // Like Cloudflare Pages: /index.html redirects to /.
+  if (path === '/index.html') {
+    res.writeHead(308, { location: '/' })
+    return res.end()
+  }
   let file = join(dist, path)
   if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) file = join(dist, 'index.html')
   const headers = { 'content-type': types[extname(file)] ?? 'application/octet-stream' }
@@ -158,7 +163,7 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['deskt
   const names = Object.keys(cache)
   const urls = names.flatMap((n) => cache[n])
   check(names.length === 1 && /^conferenceapp-shell-[0-9a-f]{16}$/.test(names[0]), L(`one versioned shell cache: ${names.join(', ')}`))
-  check(urls.every((u) => u.startsWith(base)) && urls.some((u) => u.endsWith('/index.html')), L(`shell cache holds ${urls.length} same-origin build files only`))
+  check(urls.every((u) => u.startsWith(base)) && urls.includes(`${base}/`), L(`shell cache holds ${urls.length} same-origin build files only`))
   const initialCacheName = names[0]
 
   // 2. Signed-in browsing of private features: nothing private is cached or saved.
