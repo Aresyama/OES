@@ -2,7 +2,7 @@
 
 Date: 2026-12-10. Branch `development`. Supabase development project `njrhqkhmeipbuqptesyx` only.
 
-Status: implemented and verified by automated frontend tests (439), all 15 database suites on the development project (645 assertions), advisors, and a real-browser check in Chromium (105 checks). Deployed to the protected development site (section 18, Cloudflare Pages check passed). **Owner hosted acceptance and physical-device testing have not happened yet** (section 19). No actual iPhone or Android installation has been tested.
+Status: implemented and verified by automated frontend tests (439), all 15 database suites on the development project (645 assertions), advisors, and a real-browser check in Chromium (105 checks). Deployed to the protected development site (section 18, Cloudflare Pages check passed). Owner acceptance on an Android device on 2026-12-10 passed installation, offline and speaker-link steps (section 19); iPhone not reported.
 
 ## 1. Implementation summary
 - **Installable app**: MeetCairn web app manifest, icons, a narrowly scoped custom service worker, an Install the conference app page with the browser prompt where available and platform steps otherwise, and a non-forcing update banner.
@@ -113,6 +113,9 @@ Speaker association (needs your approval of which accounts to use):
 21. Turn the speaker setting off; the badge disappears.
 22. The public speaker page still shows the speaker.
 23. Admin > speaker > Remove link > confirm; My Presentations and the speaker section disappear for that account.
+
+### Owner acceptance (2026-12-10)
+On Android Chrome the first install attempt failed ("This app cannot be installed") because the manifest was fetched without the Cloudflare Access cookie; fixed in `7b802d8` (`crossorigin="use-credentials"`). After the fix the owner reported: installation worked; all online and offline steps (1–12) worked as intended; linking his own account to a speaker worked; the speaker badge was visible from a second eligible account (which also covers the carried-forward two-account directory test). Steps 17, 18 and 21–23 (copy to draft, withdraw, unlink) were not reported separately. iPhone installation not reported.
 
 ## 20. Demonstration readiness
 `oes2027` content, imports, admin access, agendas and directory protections are unchanged; no data was changed on dev in this phase other than the migration. DEMONSTRATION_GUIDE.md has new steps for installing, offline use, reconnecting and speaker linking. The owner's account has not been linked to any speaker, and no second eligible account has been approved.
