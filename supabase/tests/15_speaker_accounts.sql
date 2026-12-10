@@ -223,7 +223,8 @@ select pg_temp.act_as('admin', 'aal2');
 select throws_ok($$ select public.admin_unlink_speaker(pg_temp.k('conf:oes2027'), pg_temp.k('test-speaker:a'), now() - interval '1 day') $$,
   '40001', null, 'unlinking requires the reviewed link');
 select lives_ok($$ select public.admin_unlink_speaker(pg_temp.k('conf:oes2027'), pg_temp.k('test-speaker:a'),
-  ((public.admin_list_speaker_links(pg_temp.k('conf:oes2027')) -> 0 ->> 'linked_at'))::timestamptz) $$, 'an aal2 administrator unlinks');
+  (select (l ->> 'linked_at')::timestamptz from pg_catalog.jsonb_array_elements(public.admin_list_speaker_links(pg_temp.k('conf:oes2027'))) l
+   where l ->> 'speaker_id' = pg_temp.k('test-speaker:a')::text)) $$, 'an aal2 administrator unlinks');
 reset role;
 select is_empty($$ select 1 from public.speaker_accounts where speaker_id = pg_temp.k('test-speaker:a') $$, 'the association is removed');
 select ok(exists (select 1 from public.speakers where id = pg_temp.k('test-speaker:a')), 'unlinking keeps the speaker');
