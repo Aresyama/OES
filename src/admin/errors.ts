@@ -33,7 +33,9 @@ const hintMessages: Record<string, string> = {
   registrant_claimed:
     'This registration has already been claimed by an attendee account, so its email cannot be changed here. See "Exceptional procedures" in the organizer guide.',
   registrant_exists: 'A registration with this email address already exists.',
-  asset_not_ready: 'The file upload has not finished. Upload the file again.',
+  asset_not_ready: 'The file has not finished uploading or has not passed the server check. Upload it again, or check it under Settings, Files.',
+  validation_required: 'The file has not been checked by the server yet. Upload it again.',
+  validation_failed: 'The file did not pass the server check. Choose another file.',
   upload_missing: 'The uploaded file could not be found. Upload it again.',
   upload_mismatch: 'The uploaded file does not match what was expected. Upload it again.',
   too_many_pending: 'There are too many unfinished uploads. Remove unused files and try again.',
@@ -110,7 +112,7 @@ export function classifyAdminError(raw: unknown): AdminError {
     return {
       kind: 'denied',
       message:
-        'You do not have administrator access to do this. Your verification may have expired, or your access to this conference may have changed. Reload the page to verify again.',
+        'You do not have administrator access to do this. Your authenticator verification may have expired (it is required again after 8 hours), or your access to this conference may have changed. Reload the page to verify again.',
       hint,
     }
   }

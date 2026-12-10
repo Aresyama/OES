@@ -67,6 +67,7 @@ select throws_ok($$ select public.admin_finalize_asset((select id from asset_ids
 select throws_ok($$ update public.speakers set photo_asset_id = (select id from asset_ids where name = 'photo')
                    where id = pg_temp.k('oes2027:speaker:spk-alex-rivera') $$,
   '23514', null, 'an unfinished upload cannot be attached to content');
+select pg_temp.service_validate((select id from asset_ids where name = 'photo'));
 select lives_ok($$ select public.admin_finalize_asset((select id from asset_ids where name = 'photo')) $$,
   'a stored file matching its metadata is accepted');
 select throws_ok($$ update public.sponsors set logo_asset_id = (select id from asset_ids where name = 'photo')
@@ -148,6 +149,7 @@ select lives_ok($$
   insert into storage.objects (bucket_id, name, metadata)
   values ('conference-assets', (select path from asset_ids where name = 'photo2'), '{"size": 1024, "mimetype": "image/webp"}') $$,
   'the replacement file is uploaded');
+select pg_temp.service_validate((select id from asset_ids where name = 'photo2'));
 select lives_ok($$ select public.admin_finalize_asset((select id from asset_ids where name = 'photo2')) $$, 'the replacement is accepted');
 select lives_ok($$ update public.speakers set photo_asset_id = (select id from asset_ids where name = 'photo2')
                    where id = pg_temp.k('oes2027:speaker:spk-alex-rivera') $$, 'the speaker switches to the replacement');
@@ -163,6 +165,7 @@ select lives_ok($$
   insert into storage.objects (bucket_id, name, metadata)
   values ('conference-assets', (select path from asset_ids where name = 'doc'), '{"size": 3000, "mimetype": "application/pdf"}') $$,
   'the PDF is uploaded');
+select pg_temp.service_validate((select id from asset_ids where name = 'doc'));
 select lives_ok($$ select public.admin_finalize_asset((select id from asset_ids where name = 'doc')) $$, 'the PDF is accepted');
 select lives_ok($$ update public.resources set asset_id = (select id from asset_ids where name = 'doc'), url = null,
                      availability_status = 'available' where id = pg_temp.k('oes2027:resource:res-program') $$,

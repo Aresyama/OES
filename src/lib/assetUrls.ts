@@ -8,8 +8,8 @@ import type { TypedSupabaseClient } from './supabase'
  * them until they expire, so they are short-lived and cached only in memory.
  */
 export const ASSET_BUCKET = 'conference-assets'
-export const SIGNED_URL_SECONDS = 60 * 60
-const REUSE_MARGIN_MS = 10 * 60 * 1000
+export const SIGNED_URL_SECONDS = 15 * 60
+const REUSE_MARGIN_MS = 5 * 60 * 1000
 
 export const assetPath = (conferenceId: string, assetId: string) => `${conferenceId}/${assetId}`
 

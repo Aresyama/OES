@@ -1,8 +1,9 @@
 /**
- * Browser-side file checks before upload. The database and Storage enforce
- * the type allow-list, size limits and that the stored object matches the
- * declared size and type; the content signature and image decoding are
- * checked here (no server-side content inspection or malware scanning exists).
+ * Browser-side file checks before upload, for immediate feedback only. They
+ * are not trusted: the stored bytes are inspected again on the server
+ * (supabase/functions/validate-conference-asset) before a file can be
+ * finalized, and the database and Storage enforce the type allow-list and
+ * size limits. No malware scanning exists (docs/STORAGE.md).
  */
 export type AssetKind = 'conference_logo' | 'speaker_photo' | 'sponsor_logo' | 'document'
 

@@ -23,6 +23,8 @@ export interface FakeOptions {
   write?: (request: WriteRequest) => Promise<{ data?: unknown; error: { code: string; message: string } | null }> | undefined
   /** Handles an RPC call; return undefined for the default behavior. */
   rpc?: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> | undefined
+  /** Edge Function calls; default: the file validator reports a pass. */
+  invoke?: (name: string, body: unknown) => Promise<{ data: unknown; error: unknown }> | undefined
   /** Every request fails without a response (status 0), like supabase-js without a connection. */
   offline?: boolean
 }
@@ -283,6 +285,10 @@ export function createFakeClient(options: FakeOptions = {}) {
   const client = {
     auth,
     storage: { from: vi.fn((_bucket: string) => bucket) },
+    functions: {
+      invoke: vi.fn(async (name: string, opts: { body?: unknown } = {}) =>
+        options.invoke?.(name, opts.body) ?? (offline ? { data: null, error: { name: 'FunctionsFetchError' } } : { data: { ok: true, status: 'passed' }, error: null })),
+    },
     rpc: vi.fn(async (name: string, args: Record<string, unknown> = {}) => {
       if (offline) return NETWORK_FAILURE
       const custom = options.rpc?.(name, args)

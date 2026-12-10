@@ -9,11 +9,13 @@ import { fromFormValues, toFormValues, type FieldDef, type FormValues } from '..
 import { useAdminConference, useAdminLoad, useAdminSession } from '../../admin/context'
 import { classifyAdminError, CONFLICT_MESSAGE } from '../../admin/errors'
 import { formatBytes, kindLabels, type AssetKind } from '../../admin/fileChecks'
+import { validateStoredAsset, validationMessages } from '../../admin/uploads'
 import { adminPath, sessionEditorPath, type AdminSection } from '../../admin/paths'
 import { lifecycleCopy } from '../../admin/lifecycle'
 import { readinessChecks, type ReadinessItem } from '../../admin/readiness'
 import { isHttpUrl } from '../../admin/validation'
 import { isValidTimeZone, supportedTimeZones } from '../../admin/zonedTime'
+import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
 import { Button, ButtonLink } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/States'
@@ -481,6 +483,8 @@ export function FilesPage() {
   const { api } = useAdminSession()
   const { conference } = useAdminConference()
   const state = useAdminLoad(() => api.listAssets(conference.id), [api, conference.id])
+  const [checking, setChecking] = useState<string | null>(null)
+  const [checkMessage, setCheckMessage] = useState<string | null>(null)
   const [pending, setPending] = useState<AssetListItem | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -502,13 +506,29 @@ export function FilesPage() {
     }
   }
 
+  const recheck = async (asset: AssetListItem) => {
+    if (checking) return
+    setChecking(asset.id)
+    setCheckMessage(null)
+    const outcome = await validateStoredAsset(api.client, asset.id)
+    setChecking(null)
+    if (outcome.ok) setFlash(`"${asset.label}" passed the server check.`)
+    else setCheckMessage(`"${asset.label}": ${outcome.message}`)
+    await state.reload()
+  }
+
   return (
     <>
       <PageIntro
         title="Files"
-        description="Logos, speaker photos, sponsor logos and PDFs uploaded for this conference. Files are stored privately; attendees receive short-lived links only for files used by published content. Files still in use cannot be removed."
+        description="Logos, speaker photos, sponsor logos and PDFs uploaded for this conference. Files are stored privately; attendees receive short-lived links only for files used by published content. Every new file is checked by the server before it can be used. Files still in use cannot be removed."
       />
       <Flash message={flash} />
+      {checkMessage && (
+        <Alert tone="error" live>
+          {checkMessage}
+        </Alert>
+      )}
       <LoadGate state={state} label="files">
         {(assets) =>
           assets.length === 0 ? (
@@ -529,14 +549,27 @@ export function FilesPage() {
                       )}
                       <span>Uploaded {formatDateTime(asset.created_at, conference.time_zone)}</span>
                       {asset.status !== 'ready' && <Badge tone="warning">Unfinished upload</Badge>}
+                      {asset.validation_status === 'passed' && <Badge tone="success">Checked</Badge>}
+                      {asset.validation_status === 'failed' && <Badge tone="error">Failed server check</Badge>}
+                      {asset.validation_status === 'legacy_unverified' && <Badge tone="warning">Not checked by the server</Badge>}
                       {asset.in_use ? <Badge tone="info">In use</Badge> : <Badge tone="neutral">Not used</Badge>}
                     </p>
+                    {asset.validation_status === 'failed' && asset.validation_error && (
+                      <p className="text-meta text-error">{validationMessages[asset.validation_error] ?? 'The file could not be accepted.'}</p>
+                    )}
                   </div>
-                  {!asset.in_use && (
-                    <Button variant="ghost" size="sm" onClick={() => { setError(null); setPending(asset) }}>
-                      Remove <span className="sr-only">{asset.label}</span>
-                    </Button>
-                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {asset.stored && (asset.validation_status === 'legacy_unverified' || (asset.status === 'pending' && asset.validation_status !== 'passed')) && (
+                      <Button variant="secondary" size="sm" loading={checking === asset.id} disabled={checking !== null && checking !== asset.id} onClick={() => void recheck(asset)}>
+                        Check file <span className="sr-only">{asset.label}</span>
+                      </Button>
+                    )}
+                    {!asset.in_use && (
+                      <Button variant="ghost" size="sm" onClick={() => { setError(null); setPending(asset) }}>
+                        Remove <span className="sr-only">{asset.label}</span>
+                      </Button>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

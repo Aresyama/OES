@@ -12,13 +12,43 @@ set local search_path = public, extensions;
 create function pg_temp.k(key text) returns uuid language sql immutable as
   $$ select extensions.uuid_generate_v5('6f1c2b0e-8a1d-4c55-9e1a-2f6b7c3d9e01'::uuid, key) $$;
 
--- Act as a signed-in user. aal1 = password or magic link only; aal2 = MFA.
+-- Act as a signed-in user. aal1 = email code only; aal2 = MFA. The amr claim
+-- carries the verification times, as Supabase Auth issues it; administrator
+-- authorization requires an MFA verification newer than 8 hours (Phase 014).
 -- Always call `reset role;` first when switching from another identity.
-create function pg_temp.act_as(p_user text, p_aal text default 'aal1') returns void language sql as $$
+create function pg_temp.act_as(p_user text, p_aal text default 'aal1', p_mfa_age interval default interval '1 minute') returns void language sql as $$
   select set_config('request.jwt.claims',
-    pg_catalog.json_build_object('sub', pg_temp.k('test-user:' || p_user), 'role', 'authenticated', 'aal', p_aal)::text,
+    pg_catalog.json_build_object('sub', pg_temp.k('test-user:' || p_user), 'role', 'authenticated', 'aal', p_aal,
+      'amr', case when p_aal = 'aal2'
+        then pg_catalog.json_build_array(
+          pg_catalog.json_build_object('method', 'totp', 'timestamp', extract(epoch from now() - p_mfa_age)::bigint),
+          pg_catalog.json_build_object('method', 'otp', 'timestamp', extract(epoch from now() - p_mfa_age - interval '1 minute')::bigint))
+        else pg_catalog.json_build_array(pg_catalog.json_build_object('method', 'otp', 'timestamp', extract(epoch from now())::bigint)) end)::text,
     true);
   select set_config('role', 'authenticated', true);
+$$;
+
+-- Simulates the trusted file validator (Edge Function, service role) recording
+-- a result for the asset's current stored object, then restores the caller.
+create function pg_temp.service_validate(p_asset uuid, p_passed boolean default true) returns void language plpgsql as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_role text := current_user;
+  v_object uuid;
+  v_width integer;
+  v_height integer;
+begin
+  perform set_config('role', 'service_role', true);
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  select o.id, a.width, a.height into v_object, v_width, v_height
+  from public.conference_assets a join storage.objects o on o.bucket_id = 'conference-assets' and o.name = a.storage_path
+  where a.id = p_asset;
+  perform public.service_record_asset_validation(p_asset, v_object, p_passed,
+    case when p_passed then null else 'signature_mismatch' end, v_width, v_height,
+    pg_catalog.repeat('ab', 32), pg_temp.k('test-user:admin'));
+  perform set_config('request.jwt.claims', v_claims, true);
+  perform set_config('role', v_role, true);
+end;
 $$;
 
 create function pg_temp.act_as_anon() returns void language sql as $$

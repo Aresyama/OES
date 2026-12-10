@@ -445,6 +445,10 @@ export interface AssetListItem {
   created_at: string
   in_use: boolean
   stored: boolean
+  /** Trusted server check: unchecked, passed, failed or legacy_unverified (finalized before Phase 014). */
+  validation_status?: string
+  validation_error?: string | null
+  validated_at?: string | null
 }
 
 export interface ImportRowInput {

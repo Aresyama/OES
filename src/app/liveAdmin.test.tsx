@@ -250,3 +250,84 @@ describe('conference administration', () => {
     expect(rpc).toHaveBeenCalledWith('admin_forget_asset')
   })
 })
+
+describe('trusted file validation in administration (Phase 014)', () => {
+  const ts = '2026-12-10T10:00:00Z'
+  const pngFile = () => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0, 0, 0])], 'photo.png', { type: 'image/png' })
+  const created = { id: 'asset-9', storage_path: 'conf-1/asset-9', status: 'pending' }
+
+  it('finalizes an upload only after the server check passes', async () => {
+    const { uploadAsset } = await import('../admin/uploads')
+    const calls: string[] = []
+    const fake = useAdmin({
+      rpc: (name) => {
+        calls.push(name)
+        return Promise.resolve({ data: name === 'admin_create_asset' ? created : { ...created, status: 'ready' }, error: null })
+      },
+      invoke: (name, body) => {
+        calls.push(`invoke:${name}:${JSON.stringify(body)}`)
+        return Promise.resolve({ data: { ok: true, status: 'passed' }, error: null })
+      },
+    })
+    const check = async () => ({ ok: true as const, type: 'image/png' as const, width: 10, height: 10 })
+    const result = await uploadAsset(fake.client, 'conf-1', 'speaker_photo', pngFile(), check)
+    expect(result.ok).toBe(true)
+    expect(calls).toEqual(['admin_create_asset', 'invoke:validate-conference-asset:{"assetId":"asset-9"}', 'admin_finalize_asset'])
+  })
+
+  it('does not finalize a file the server rejects, and explains why', async () => {
+    const { uploadAsset } = await import('../admin/uploads')
+    const calls: string[] = []
+    const fake = useAdmin({
+      rpc: (name) => {
+        calls.push(name)
+        return Promise.resolve({ data: created, error: null })
+      },
+      invoke: () => Promise.resolve({ data: { ok: false, status: 'failed', reason: 'trailing_data' }, error: null }),
+    })
+    const check = async () => ({ ok: true as const, type: 'image/png' as const, width: 10, height: 10 })
+    const result = await uploadAsset(fake.client, 'conf-1', 'speaker_photo', pngFile(), check)
+    expect(result).toMatchObject({ ok: false, stage: 'validate', message: expect.stringContaining('extra data after the picture') })
+    expect(calls).not.toContain('admin_finalize_asset')
+  })
+
+  it('never treats an unreachable validator as a pass', async () => {
+    const { uploadAsset } = await import('../admin/uploads')
+    const calls: string[] = []
+    const fake = useAdmin({
+      rpc: (name) => {
+        calls.push(name)
+        return Promise.resolve({ data: created, error: null })
+      },
+      invoke: () => Promise.resolve({ data: null, error: { name: 'FunctionsHttpError', message: 'not found' } }),
+    })
+    const check = async () => ({ ok: true as const, type: 'image/png' as const, width: 10, height: 10 })
+    const result = await uploadAsset(fake.client, 'conf-1', 'speaker_photo', pngFile(), check)
+    expect(result).toMatchObject({ ok: false, stage: 'validate', message: expect.stringContaining('could not be checked by the server') })
+    expect(calls).not.toContain('admin_finalize_asset')
+  })
+
+  it('marks files finalized before server checks and lets organizers check them', async () => {
+    let status = 'legacy_unverified'
+    const invoke = vi.fn(() => {
+      status = 'passed'
+      return Promise.resolve({ data: { ok: true, status: 'passed' }, error: null })
+    })
+    useAdmin({
+      rpc: (name) =>
+        name === 'admin_list_assets'
+          ? Promise.resolve({
+              data: [{ id: 'a-1', kind: 'speaker_photo', storage_path: 'conf-1/a-1', mime_type: 'image/jpeg', byte_size: 2048, width: 10, height: 10, label: 'photo.jpg', status: 'ready', created_at: ts, in_use: true, stored: true, validation_status: status }],
+              error: null,
+            })
+          : undefined,
+      invoke,
+    })
+    const user = userEvent.setup()
+    renderRoute('/admin/c/oes2027/files')
+    expect(await screen.findByText('Not checked by the server')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Check file photo.jpg' }))
+    expect(await screen.findByText('Checked')).toBeInTheDocument()
+    expect(invoke).toHaveBeenCalledWith('validate-conference-asset', { assetId: 'a-1' })
+  })
+})
