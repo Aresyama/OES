@@ -53,6 +53,11 @@ const hintMessages: Record<string, string> = {
   invalid_dates: 'Enter a start date and an end date on or after it, at most 14 days later.',
   invalid_time_zone: 'Choose a valid time zone.',
   rooms_need_venues: 'Rooms can only be copied together with their venues.',
+  speaker_not_found: 'This speaker no longer exists in this conference.',
+  attendee_not_eligible: 'Choose a verified attendee whose registration is currently eligible for this conference.',
+  speaker_already_linked: 'This speaker is already linked to an account. Remove that link first.',
+  account_already_linked: 'This attendee is already linked to another speaker. Remove that link first.',
+  link_changed: 'The link changed since you opened it. Review the current link and try again.',
   idempotency_mismatch: 'The details changed after this request was sent. Review the details and confirm again.',
   not_authorized:
     'Your account is not authorized to create conferences from this conference. Creation needs a separate grant from the project owner and a verified sign-in.',

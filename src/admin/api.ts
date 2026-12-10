@@ -366,7 +366,40 @@ export function createAdminApi(client: TypedSupabaseClient) {
         }),
       ) as unknown as { registration_status: string; membership: 'none' | 'active' | 'revoked'; account_email_matches: boolean | null }
     },
+
+    /** Current speaker-account links (registration name and email only; never account ids or attendee data). */
+    async listSpeakerLinks(conferenceId: string): Promise<SpeakerLink[]> {
+      return (must(await client.rpc('admin_list_speaker_links', { p_conference_id: conferenceId })) as unknown as SpeakerLink[]) ?? []
+    },
+    /** Verified, currently eligible attendees matching a name or email search (at least two characters). */
+    async findSpeakerLinkCandidates(conferenceId: string, search: string): Promise<SpeakerLinkCandidate[]> {
+      return (must(await client.rpc('admin_find_speaker_link_candidates', { p_conference_id: conferenceId, p_search: search })) as unknown as SpeakerLinkCandidate[]) ?? []
+    },
+    async linkSpeaker(conferenceId: string, speakerId: string, registrantId: string): Promise<void> {
+      must(await client.rpc('admin_link_speaker', { p_conference_id: conferenceId, p_speaker_id: speakerId, p_registrant_id: registrantId }))
+    },
+    async unlinkSpeaker(conferenceId: string, speakerId: string, linkedAt: string): Promise<void> {
+      must(await client.rpc('admin_unlink_speaker', { p_conference_id: conferenceId, p_speaker_id: speakerId, p_linked_at: linkedAt }))
+    },
   }
+}
+
+export interface SpeakerLink {
+  speaker_id: string
+  linked_at: string
+  registrant_id: string | null
+  name: string | null
+  email: string | null
+  /** The linked account is currently an eligible attendee. */
+  eligible: boolean
+}
+
+export interface SpeakerLinkCandidate {
+  registrant_id: string
+  name: string | null
+  email: string
+  /** Already linked to this speaker id (one link per account). */
+  linked_speaker_id: string | null
 }
 
 export type AdminApi = ReturnType<typeof createAdminApi>

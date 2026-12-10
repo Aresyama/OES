@@ -124,6 +124,8 @@ export const toSpeaker = (r: Tables<'speakers'>): Speaker => ({
   id: r.id,
   conferenceId: r.conference_id,
   name: `${r.first_name} ${r.last_name}`.trim(),
+  firstName: r.first_name,
+  lastName: r.last_name,
   title: r.professional_title,
   organization: r.organization,
   bio: r.biography,
@@ -220,7 +222,7 @@ export type DirectoryRow = Pick<
   | 'website_url'
   | 'linkedin_url'
   | 'public_email'
->
+> & { speaker_id?: string | null }
 
 /** A consented directory listing. A present public_email means the attendee chose to share it. */
 export const toDirectoryProfile = (r: DirectoryRow): AttendeeProfile => ({
@@ -237,6 +239,7 @@ export const toDirectoryProfile = (r: DirectoryRow): AttendeeProfile => ({
   publicEmail: r.public_email,
   showPublicEmail: r.public_email !== null,
   directoryOptIn: true,
+  speakerId: r.speaker_id ?? null,
 })
 
 export const OWN_PROFILE_COLUMNS =

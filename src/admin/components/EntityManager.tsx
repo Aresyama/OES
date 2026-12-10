@@ -39,6 +39,8 @@ export interface EntityConfig<T extends BaseRow> {
   sort?: (a: T, b: T) => number
   /** Extra text matched by the list search (the label is always matched). */
   searchText?: (row: T) => string
+  /** Related management shown below the form when editing an existing record (outside the form). */
+  editorExtra?: (row: T) => ReactNode
 }
 
 type Editing<T> = { mode: 'create' } | { mode: 'edit'; row: T; keep?: FormValues | null }
@@ -148,6 +150,7 @@ export function EntityManager<T extends BaseRow>({ config, intro }: { config: En
             setConflictNotice(null)
           }}
         />
+        {row && config.editorExtra?.(row)}
       </div>
     )
   }

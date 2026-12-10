@@ -1,3 +1,4 @@
+import { useUnsavedWork } from '../../pwa/unsavedWork'
 import { FileText, ImageOff, Upload } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Alert } from '../../components/ui/Alert'
@@ -28,6 +29,7 @@ export function AssetField({ label, kind, conferenceId, value, onChange, hint }:
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  useUnsavedWork(busy)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<{ assetId: string; url: string | null } | null>(null)
 

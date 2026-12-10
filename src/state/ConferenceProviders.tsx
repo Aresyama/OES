@@ -18,6 +18,9 @@ import { compareSessions, findConflicts, type ContentIndex } from '../data/selec
 import { useLiveAuth } from '../auth/LiveAuthContext'
 import { ConferenceUnavailable } from '../pages/StandaloneNotFoundPage'
 import { useContentSnapshot } from './useContentSnapshot'
+import { OfflineProvider } from '../offline/OfflineProvider'
+import { LiveSpeakerLinkProvider } from '../speaker/LiveSpeakerLinkProvider'
+import type { OfflineSnapshot } from '../offline/snapshot'
 import type { AttendeeProfile, Session } from '../data/types'
 import {
   defaultDemoProfile,
@@ -91,18 +94,48 @@ function activeDataSource(): ConferenceDataSource {
   return source
 }
 
-function ConferenceDataProvider({ conferenceId, children }: { conferenceId: string; children: ReactNode }) {
+function ConferenceDataProvider({
+  conference,
+  offline,
+  children,
+}: {
+  conference: ConferenceConfig
+  offline: OfflineSnapshot | null
+  children: ReactNode
+}) {
+  const conferenceId = conference.id
   const userId = useLiveAuth()?.user?.id ?? null
+  const fallback = useMemo(
+    () => (offline && offline.conferenceId === conferenceId ? { content: offline.content, savedAt: new Date(offline.savedAt) } : null),
+    [offline, conferenceId],
+  )
   const snapshot = useContentSnapshot({
     source: activeDataSource,
     conferenceId,
     contextKey: userId ?? 'anonymous',
     autoRefresh: appMode === 'live',
+    fallback,
   })
-  const { lastUpdated, stale, refreshing, refresh } = snapshot
-  const status = useMemo(() => ({ lastUpdated, stale, refreshing, refresh }), [lastUpdated, stale, refreshing, refresh])
+  const { lastUpdated, stale, offlineSavedAt, refreshing, refresh } = snapshot
+  const status = useMemo(
+    () => ({ lastUpdated, stale, offlineSavedAt, refreshing, refresh }),
+    [lastUpdated, stale, offlineSavedAt, refreshing, refresh],
+  )
+  const liveLoadedAt = snapshot.status === 'ready' && !offlineSavedAt ? lastUpdated : null
 
-  if (snapshot.status === 'unavailable') return <ConferenceUnavailable />
+  // The conference became reachable again: load live content now.
+  const reconnected = offline === null
+  useEffect(() => {
+    if (reconnected && offlineSavedAt) refresh()
+  }, [reconnected, offlineSavedAt, refresh])
+
+  if (snapshot.status === 'unavailable') {
+    return (
+      <OfflineProvider conference={conference} liveLoadedAt={null} unavailable>
+        <ConferenceUnavailable />
+      </OfflineProvider>
+    )
+  }
   if (snapshot.status === 'error') {
     return (
       <main className="mx-auto max-w-xl px-6 py-12">
@@ -123,7 +156,9 @@ function ConferenceDataProvider({ conferenceId, children }: { conferenceId: stri
   }
   return (
     <ContentStatusContext.Provider value={status}>
-      <ConferenceDataContext.Provider value={snapshot.index}>{children}</ConferenceDataContext.Provider>
+      <OfflineProvider conference={conference} liveLoadedAt={liveLoadedAt} unavailable={false}>
+        <ConferenceDataContext.Provider value={snapshot.index}>{children}</ConferenceDataContext.Provider>
+      </OfflineProvider>
     </ContentStatusContext.Provider>
   )
 }
@@ -414,12 +449,23 @@ function WithIndex({ conference, children }: { conference: ConferenceConfig; chi
  * local agenda with real sign-in, conference access and Supabase data; the
  * prototype's browser storage is never used for live data.
  */
-export function ConferenceProviders({ conference, children }: { conference: ConferenceConfig; children: ReactNode }) {
+export function ConferenceProviders({
+  conference,
+  offline = null,
+  children,
+}: {
+  conference: ConferenceConfig
+  /** Saved public information, when the conference could not be reached. */
+  offline?: OfflineSnapshot | null
+  children: ReactNode
+}) {
   const account =
     appMode === 'live' ? (
       <ConferenceAccessProvider conferenceId={conference.id}>
         <LiveProfileProvider conferenceId={conference.id} source={activeDataSource}>
-          <LiveAccountProvider conference={conference}>{children}</LiveAccountProvider>
+          <LiveSpeakerLinkProvider conferenceId={conference.id}>
+            <LiveAccountProvider conference={conference}>{children}</LiveAccountProvider>
+          </LiveSpeakerLinkProvider>
         </LiveProfileProvider>
       </ConferenceAccessProvider>
     ) : (
@@ -431,7 +477,9 @@ export function ConferenceProviders({ conference, children }: { conference: Conf
     )
   return (
     <ClockProvider conferenceId={conference.id}>
-      <ConferenceDataProvider conferenceId={conference.id}>{account}</ConferenceDataProvider>
+      <ConferenceDataProvider conference={conference} offline={offline}>
+        {account}
+      </ConferenceDataProvider>
     </ClockProvider>
   )
 }

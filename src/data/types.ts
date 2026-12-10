@@ -71,6 +71,9 @@ export interface Speaker {
   id: string
   conferenceId: string
   name: string
+  /** Separate name parts when known (live data). */
+  firstName?: string
+  lastName?: string
   title: string | null
   organization: string | null
   bio: string | null
@@ -168,6 +171,8 @@ export interface AttendeeProfile {
   publicEmail: string | null
   showPublicEmail: boolean
   directoryOptIn: boolean
+  /** Published speaker record, present only when the attendee chose to show it in the directory. */
+  speakerId?: string | null
 }
 
 export interface PersonalAgendaEntry {

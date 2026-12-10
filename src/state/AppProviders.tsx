@@ -4,6 +4,7 @@ import { LiveAuthProvider } from '../auth/LiveAuthProvider'
 import { appMode } from '../config/appMode'
 import { getSupabaseClient } from '../lib/supabase'
 import { ConfigurationErrorPage } from '../pages/ConfigurationErrorPage'
+import { AppUpdateBanner } from '../components/layout/AppUpdateBanner'
 import { DEMO_USER, prototypeEnabled, type DemoUser } from '../prototype/prototypeConfig'
 import { demoSessionKey } from './agendaStorage'
 import { AnnouncerContext, DemoAuthContext } from './contexts'
@@ -56,6 +57,7 @@ export function AppProviders() {
   if (appMode === 'live' && !client) return <ConfigurationErrorPage />
   const app = (
     <DemoAuthProvider>
+      <AppUpdateBanner />
       <Outlet />
     </DemoAuthProvider>
   )

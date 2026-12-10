@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { ConferenceLayout } from '../components/layout/ConferenceLayout'
 import { appConfig } from '../config/appConfig'
@@ -20,6 +21,9 @@ import {
   VenuesPage,
 } from '../pages/attendee/InfoPages'
 import { MorePage } from '../pages/attendee/MorePage'
+import { InstallPage, OfflinePage } from '../pages/attendee/AppPages'
+import { MyPresentationsPage } from '../pages/attendee/MyPresentationsPage'
+import { OnlineRequired } from '../components/conference/OnlineRequired'
 import { MyAgendaPage } from '../pages/attendee/MyAgendaPage'
 import { NotFoundPage } from '../pages/attendee/NotFoundPage'
 import { ProfilePage } from '../pages/attendee/ProfilePage'
@@ -30,6 +34,9 @@ import { RootNotFoundPage } from '../pages/StandaloneNotFoundPage'
 import { AppProviders } from '../state/AppProviders'
 
 const demoSlug = appConfig.demoConferenceSlug
+
+/** Private features need a connection; saved offline information never covers them. */
+const online = (feature: string, page: ReactNode) => <OnlineRequired feature={feature}>{page}</OnlineRequired>
 
 /** Phase 1 paths, redirected to the demonstration conference. */
 const legacyRedirects: ReadonlyArray<[string, ConferenceSection]> = [
@@ -96,14 +103,17 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: 'schedule', element: <SchedulePage /> },
           { path: 'sessions/:sessionId', element: <SessionDetailPage /> },
-          { path: 'my-agenda', element: <MyAgendaPage /> },
-          { path: 'attendees', element: directoryConnected ? <AttendeesPage /> : <FeatureUnavailablePage feature="attendees" /> },
+          { path: 'my-agenda', element: online('My Agenda', <MyAgendaPage />) },
+          { path: 'attendees', element: directoryConnected ? online('Attendees', <AttendeesPage />) : <FeatureUnavailablePage feature="attendees" /> },
           {
             path: 'attendees/:attendeeId',
-            element: directoryConnected ? <AttendeeDetailPage /> : <FeatureUnavailablePage feature="attendees" />,
+            element: directoryConnected ? online('Attendees', <AttendeeDetailPage />) : <FeatureUnavailablePage feature="attendees" />,
           },
           { path: 'more', element: <MorePage /> },
-          { path: 'profile', element: profilesConnected ? <ProfilePage /> : <FeatureUnavailablePage feature="profile" /> },
+          { path: 'profile', element: profilesConnected ? online('My profile', <ProfilePage />) : <FeatureUnavailablePage feature="profile" /> },
+          { path: 'my-presentations', element: online('My Presentations', <MyPresentationsPage />) },
+          { path: 'install', element: <InstallPage /> },
+          { path: 'offline', element: <OfflinePage /> },
           { path: 'speakers', element: <SpeakersPage /> },
           { path: 'speakers/:speakerId', element: <SpeakerDetailPage /> },
           { path: 'venues', element: <VenuesPage /> },

@@ -16,6 +16,7 @@ import { EntityManager, type EntityConfig } from '../../admin/components/EntityM
 import type { FieldDef } from '../../admin/forms'
 import { useAdminConference, useAdminLoad, useAdminSession } from '../../admin/context'
 import { speakerName } from '../../admin/schedule'
+import { SpeakerAccountLink } from '../../admin/components/SpeakerAccountLink'
 import { localInstant, toLocalParts } from '../../admin/zonedTime'
 import { Badge } from '../../components/ui/Badge'
 import { Tabs } from '../../components/ui/Tabs'
@@ -133,6 +134,7 @@ const speakerConfig: EntityConfig<SpeakerRow> = {
   ),
   transform: (values) => ({ ...values, last_name: values.last_name ?? '' }),
   publishNote: 'Published speakers appear on published sessions and the speaker list.',
+  editorExtra: (row) => <SpeakerAccountLink speakerId={row.id} speakerName={speakerName(row)} />,
 }
 
 export function SpeakersAdminPage() {

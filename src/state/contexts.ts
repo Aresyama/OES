@@ -133,6 +133,11 @@ export interface ContentStatusValue {
   lastUpdated: Date | null
   /** The last refresh failed; older content is shown. */
   stale: boolean
+  /**
+   * The service could not be reached and information saved on this device is
+   * shown (the time it was saved). Private features require a connection.
+   */
+  offlineSavedAt: Date | null
   refreshing: boolean
   refresh: () => void
 }

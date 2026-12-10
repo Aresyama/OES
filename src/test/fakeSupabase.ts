@@ -23,7 +23,11 @@ export interface FakeOptions {
   write?: (request: WriteRequest) => Promise<{ data?: unknown; error: { code: string; message: string } | null }> | undefined
   /** Handles an RPC call; return undefined for the default behavior. */
   rpc?: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }> | undefined
+  /** Every request fails without a response (status 0), like supabase-js without a connection. */
+  offline?: boolean
 }
+
+const NETWORK_FAILURE = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' }, status: 0 }
 
 export interface WriteRequest {
   table: string
@@ -100,6 +104,7 @@ type Listener = (event: string, session: FakeSession | null) => void
 export function createFakeClient(options: FakeOptions = {}) {
   let session = options.session ?? null
   let aal = options.aal ?? 'aal1'
+  let offline = options.offline ?? false
   const listeners: Listener[] = []
   // Copied so writes never leak into shared fixtures; tests reach the copy through `tables`.
   const tables: Record<string, unknown[]> = Object.fromEntries(
@@ -155,6 +160,7 @@ export function createFakeClient(options: FakeOptions = {}) {
     let limit: number | null = null
     let countMode: { head: boolean } | null = null
     const result = () => {
+      if (offline) return NETWORK_FAILURE
       if (options.tableErrors?.[table]) return { data: null, error: { message: 'failed' } }
       const all = ((tables[table] ?? []) as Array<Record<string, unknown>>).filter((row) => filters.every((f) => f(row)))
       const data = limit === null ? all : all.slice(0, limit)
@@ -207,8 +213,8 @@ export function createFakeClient(options: FakeOptions = {}) {
       return b
     })
     const runWrite = (request: WriteRequest) => options.write?.(request) ?? Promise.resolve(applyWrite(request))
-    const pick = (r: { data?: unknown; error: unknown }, mode: 'one' | 'maybe') => {
-      if (r.error) return { data: null, error: r.error }
+    const pick = (r: { data?: unknown; error: unknown; status?: number }, mode: 'one' | 'maybe') => {
+      if (r.error) return { data: null, error: r.error, status: r.status }
       const first = Array.isArray(r.data) ? (r.data[0] ?? null) : (r.data ?? null)
       return mode === 'one' && !first ? { data: null, error: { code: 'PGRST116', message: 'no rows' } } : { data: first, error: null }
     }
@@ -278,6 +284,7 @@ export function createFakeClient(options: FakeOptions = {}) {
     auth,
     storage: { from: vi.fn((_bucket: string) => bucket) },
     rpc: vi.fn(async (name: string, args: Record<string, unknown> = {}) => {
+      if (offline) return NETWORK_FAILURE
       const custom = options.rpc?.(name, args)
       if (custom) return custom
       if (name === 'withdraw_directory_consent') {
@@ -299,6 +306,10 @@ export function createFakeClient(options: FakeOptions = {}) {
     client: client as unknown as TypedSupabaseClient,
     raw: client,
     tables,
+    /** Simulates losing or regaining the connection. */
+    setOffline(next: boolean) {
+      offline = next
+    },
     /** Simulates a session change from another tab or a token refresh. */
     setSession(next: FakeSession | null, event = next ? 'SIGNED_IN' : 'SIGNED_OUT') {
       session = next

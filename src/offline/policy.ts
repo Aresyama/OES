@@ -5,7 +5,8 @@
  */
 export const OFFLINE_SNAPSHOT_FORMAT = 1
 /** A saved snapshot older than this is not presented until an online refresh succeeds. */
-export const OFFLINE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
+export const OFFLINE_MAX_AGE_DAYS = 7
+export const OFFLINE_MAX_AGE_MS = OFFLINE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000
 /** Upper bound for one conference's saved public information (serialized). */
 export const OFFLINE_MAX_BYTES = 2_000_000
 /** While online, a saved snapshot is refreshed after a successful load once it is this old. */

@@ -485,7 +485,7 @@ describe('attendee directory', () => {
     expect(directoryNames()).toEqual(['Blake Chen', 'Alex Rivera'])
     expect(calls(fake, 'attendee_directory', 'select')).toEqual([
       [
-        'attendee_profile_id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email',
+        'attendee_profile_id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email, speaker_id',
       ],
     ])
     expect(calls(fake, 'attendee_profiles', 'select').flat().join()).not.toMatch(/user_id|photo_url/)

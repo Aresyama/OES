@@ -1,3 +1,4 @@
+import { useUnsavedWork } from '../../pwa/unsavedWork'
 import { FileUp, Plus, Upload } from 'lucide-react'
 import { useFlash } from '../../admin/useFlash'
 import { useId, useMemo, useRef, useState } from 'react'
@@ -411,6 +412,8 @@ export function ImportRegistrationsPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
+  // A loaded file, preview or commit in progress: application updates wait.
+  useUnsavedWork(busy || (workbook !== null && step !== 'done'))
 
   const source = sourcesState.data?.find((s) => s.id === sourceId) ?? null
   const sheet = workbook?.sheets.find((s) => s.name === sheetName) ?? null

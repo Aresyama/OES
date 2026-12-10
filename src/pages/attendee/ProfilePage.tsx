@@ -20,6 +20,8 @@ import { bypassesUnsavedGuard } from '../../profile/unsavedGuard'
 import { useAgenda, useAnnounce, useOwnProfile, useSignInPrompt } from '../../state/contexts'
 import { DirectorySettings } from './profile/DirectorySettings'
 import { ProfileForm } from './profile/ProfileForm'
+import { SpeakerSection } from './profile/SpeakerSection'
+import { useUnsavedWork } from '../../pwa/unsavedWork'
 
 const copy = pageCopy.profile
 
@@ -52,6 +54,8 @@ function ProfileEditor() {
       dirty && !restricted && currentLocation.pathname !== nextLocation.pathname && !bypassesUnsavedGuard(nextLocation.state),
   )
   const leaveBlocked = blocker.state === 'blocked'
+  // An application update waits for unsaved edits and profile writes.
+  useUnsavedWork((dirty && !restricted) || own.pending)
 
   const onEdit = (changes: Partial<ProfileDraft>) =>
     setEdit((prev) => ({ base: prev ? prev.base : profile, draft: { ...(prev?.draft ?? toDraft(profile)), ...changes } }))
@@ -109,6 +113,8 @@ function ProfileEditor() {
         </Alert>
       )}
       {!profile && <p className="text-body">{copy.noProfile}</p>}
+
+      <SpeakerSection draft={draft} onCopy={onEdit} readOnly={restricted} />
 
       <DirectorySettings dirty={dirty} />
 

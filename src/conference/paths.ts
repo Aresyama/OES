@@ -12,6 +12,9 @@ export const conferenceSections = {
   sponsors: 'sponsors',
   resources: 'resources',
   help: 'help',
+  install: 'install',
+  offline: 'offline',
+  myPresentations: 'my-presentations',
 } as const
 
 export type ConferenceSection = keyof typeof conferenceSections

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { StaleContentBanner } from '../conference/ContentFreshness'
+import { OfflineBanner, StaleContentBanner } from '../conference/ContentFreshness'
 import { attendeeNavItems } from '../../config/navigation'
 import type { ConferenceConfig } from '../../conference/types'
 import { BottomNavigation } from './BottomNavigation'
@@ -38,6 +38,7 @@ export function AppShell({ conference }: { conference: ConferenceConfig }) {
         <ConferenceHeader conference={conference} />
         <PrototypeBanner conferenceSlug={conference.slug} />
         <SampleDataBanner />
+        <OfflineBanner />
         <StaleContentBanner />
         <main
           id="main-content"

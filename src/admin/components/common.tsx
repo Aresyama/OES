@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { ErrorState, LoadingState } from '../../components/ui/States'
 import { bypassesUnsavedGuard } from '../../profile/unsavedGuard'
+import { useUnsavedWork } from '../../pwa/unsavedWork'
 import type { AdminError } from '../errors'
 import type { LoadState } from '../context'
 
@@ -88,6 +89,8 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
     ({ currentLocation, nextLocation }) =>
       when && currentLocation.pathname !== nextLocation.pathname && !bypassesUnsavedGuard(nextLocation.state),
   )
+  // Application updates wait too.
+  useUnsavedWork(when)
   useEffect(() => {
     if (!when) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {

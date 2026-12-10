@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ConferenceDataSource } from '../data/dataSource'
 import { indexContent, type ContentIndex } from '../data/selectors'
-import { ConferenceUnavailableError } from '../data/supabaseDataSource'
+import { ConferenceUnavailableError, isConnectivityError } from '../data/supabaseDataSource'
+import type { ConferenceContent } from '../data/types'
 
 export const CONTENT_REFRESH_INTERVAL_MS = 60_000
 
@@ -15,8 +16,16 @@ export interface ContentSnapshot {
   lastUpdated: Date | null
   /** True when the most recent refresh failed and older content is shown. */
   stale: boolean
+  /** Saved offline content is shown (time it was saved); null while content is live. */
+  offlineSavedAt: Date | null
   refreshing: boolean
   refresh: () => void
+}
+
+/** Saved public content to show while the service cannot be reached. */
+export interface OfflineFallback {
+  content: ConferenceContent
+  savedAt: Date
 }
 
 interface Options {
@@ -28,6 +37,12 @@ interface Options {
   /** Interval, visibility and connectivity refreshes (live mode). */
   autoRefresh: boolean
   intervalMs?: number
+  /**
+   * Saved offline content, used only when the conference could not be
+   * reached. Live content replaces it as soon as a load succeeds; a
+   * successful "not available" response removes it.
+   */
+  fallback?: OfflineFallback | null
 }
 
 interface State {
@@ -37,6 +52,13 @@ interface State {
   stale: boolean
   error: boolean
   unavailable: boolean
+  offlineSavedAt: Date | null
+}
+
+function fromFallback(conferenceId: string, f: OfflineFallback | null): State | null {
+  return f && f.content.conferenceId === conferenceId
+    ? { conferenceId, index: indexContent(f.content), lastUpdated: f.savedAt, stale: false, error: false, unavailable: false, offlineSavedAt: f.savedAt }
+    : null
 }
 
 const isVisible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden'
@@ -55,8 +77,13 @@ export function useContentSnapshot({
   contextKey,
   autoRefresh,
   intervalMs = CONTENT_REFRESH_INTERVAL_MS,
+  fallback = null,
 }: Options): ContentSnapshot {
-  const [state, setState] = useState<State | null>(null)
+  const [state, setState] = useState<State | null>(() => fromFallback(conferenceId, fallback))
+  const fallbackRef = useRef(fallback)
+  useEffect(() => {
+    fallbackRef.current = fallback
+  }, [fallback])
   const [refreshing, setRefreshing] = useState(false)
   const generation = useRef(0)
   const inFlight = useRef<number | null>(null)
@@ -79,18 +106,21 @@ export function useContentSnapshot({
         (content) => {
           if (!done()) return
           lastSuccessAt.current = Date.now()
-          setState({ conferenceId, index: indexContent(content), lastUpdated: new Date(), stale: false, error: false, unavailable: false })
+          setState({ conferenceId, index: indexContent(content), lastUpdated: new Date(), stale: false, error: false, unavailable: false, offlineSavedAt: null })
         },
         (error: unknown) => {
           if (!done()) return
           if (error instanceof ConferenceUnavailableError) {
-            setState({ conferenceId, index: null, lastUpdated: new Date(), stale: false, error: false, unavailable: true })
+            setState({ conferenceId, index: null, lastUpdated: new Date(), stale: false, error: false, unavailable: true, offlineSavedAt: null })
             return
           }
           setState((prev) =>
             prev && prev.conferenceId === conferenceId && prev.index
-              ? { ...prev, stale: true }
-              : { conferenceId, index: null, lastUpdated: null, stale: false, error: true, unavailable: false },
+              ? // Saved content stays only while the service is unreachable.
+                prev.offlineSavedAt === null || isConnectivityError(error)
+                ? { ...prev, stale: prev.offlineSavedAt === null }
+                : { conferenceId, index: null, lastUpdated: null, stale: false, error: true, unavailable: false, offlineSavedAt: null }
+              : ((isConnectivityError(error) ? fromFallback(conferenceId, fallbackRef.current) : null) ?? { conferenceId, index: null, lastUpdated: null, stale: false, error: true, unavailable: false, offlineSavedAt: null }),
           )
         },
       )
@@ -138,6 +168,7 @@ export function useContentSnapshot({
     index: current?.index ?? null,
     lastUpdated: current?.lastUpdated ?? null,
     stale: current?.stale ?? false,
+    offlineSavedAt: current?.offlineSavedAt ?? null,
     refreshing,
     refresh: load,
   }

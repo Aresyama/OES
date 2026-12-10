@@ -63,7 +63,7 @@ const PUBLISHED = 'published'
  * never requested (account ids are also not readable by clients).
  */
 export const DIRECTORY_COLUMNS =
-  'attendee_profile_id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email'
+  'attendee_profile_id, conference_id, first_name, last_name, organization, professional_title, biography, interests, website_url, linkedin_url, public_email, speaker_id'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

@@ -9,6 +9,7 @@ import { emptyValue, validateFields, type FieldDef, type FormValues } from '../f
 import { isHexColor } from '../validation'
 import { AssetField } from './AssetField'
 import { UnsavedChangesGuard } from './common'
+import { useUnsavedWork } from '../../pwa/unsavedWork'
 
 interface FieldControlProps {
   field: FieldDef
@@ -140,6 +141,7 @@ export function RecordForm({ title, fields, initial, conferenceId, submitLabel =
   return (
     <form noValidate onSubmit={(e) => void submit(e)} aria-labelledby={headingId} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 shadow-card md:p-5">
       <UnsavedChangesGuard when={dirty && !busy} />
+      <BusyWork when={busy} />
       <h2 id={headingId} className="text-section-heading">
         {title}
       </h2>
@@ -174,4 +176,10 @@ export function RecordForm({ title, fields, initial, conferenceId, submitLabel =
       </div>
     </form>
   )
+}
+
+/** Registers an in-flight save so an application update waits for it. */
+function BusyWork({ when }: { when: boolean }) {
+  useUnsavedWork(when)
+  return null
 }

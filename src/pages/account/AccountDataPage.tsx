@@ -1,3 +1,4 @@
+import { OfflineNotice } from '../../components/layout/OfflineNotice'
 import { UserRound } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -171,6 +172,7 @@ export function AccountDataPage() {
       </header>
       <main id="main-content" className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-10 md:px-8">
         <h1 className="text-page-title">Your conference data</h1>
+        <OfflineNotice text="You're offline. Your conference data is never saved for offline use; connect to the internet to review or remove it." />
         <p className="text-body">
           Your attendee profiles, directory listings and saved agendas, including for conferences that have ended or are no longer available.
           Only you can see this page.

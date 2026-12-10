@@ -8,6 +8,8 @@ import { isExpired, validateSnapshot, type OfflineSnapshot } from './snapshot'
  * stored here.
  */
 export interface OfflineStore {
+  /** False when this browser offers no persistent storage for it. */
+  available(): boolean
   get(slug: string): Promise<unknown>
   put(snapshot: OfflineSnapshot): Promise<void>
   delete(slug: string): Promise<void>
@@ -60,6 +62,7 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
 }
 
 export const indexedDbStore: OfflineStore = {
+  available: () => typeof indexedDB !== 'undefined',
   get: (slug) => withStore('readonly', (s) => s.get(slug)),
   put: async (snapshot) => {
     await withStore('readwrite', (s) => s.put(snapshot, snapshot.slug))
@@ -73,6 +76,7 @@ export function createMemoryStore(): OfflineStore & { records: Map<string, unkno
   const records = new Map<string, unknown>()
   return {
     records,
+    available: () => true,
     get: async (slug) => (records.has(slug) ? structuredClone(records.get(slug)) : undefined),
     put: async (snapshot) => {
       records.set(snapshot.slug, structuredClone(snapshot))
@@ -83,7 +87,7 @@ export function createMemoryStore(): OfflineStore & { records: Map<string, unkno
   }
 }
 
-let activeStore: OfflineStore = typeof indexedDB === 'undefined' ? createMemoryStore() : indexedDbStore
+let activeStore: OfflineStore = indexedDbStore
 
 export const offlineStore = (): OfflineStore => activeStore
 

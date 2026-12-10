@@ -113,3 +113,16 @@ export function toZonedIso(date: string, time: string, timeZone: string): string
   const [h = '0', m = '0'] = time.split(':')
   return `${date}T${h.padStart(2, '0')}:${m.padStart(2, '0')}:00${sign}${hh}:${mm}`
 }
+
+/** "December 9, 2026 at 4:13 PM PST" in the given time zone (with its abbreviation). */
+export function formatDateTimeLabel(instant: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  }).format(instant)
+}

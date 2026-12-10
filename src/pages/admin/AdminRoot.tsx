@@ -1,3 +1,4 @@
+import { OfflineNotice } from '../../components/layout/OfflineNotice'
 import { ShieldCheck } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
@@ -152,6 +153,9 @@ export function AdminRoot() {
 
   return (
     <AdminSessionContext.Provider value={session}>
+      <div className="empty:hidden px-4 pt-3 md:px-8">
+        <OfflineNotice text="You're offline. Administration needs an internet connection: changes cannot be saved and nothing is queued until you reconnect." />
+      </div>
       <Outlet />
     </AdminSessionContext.Provider>
   )

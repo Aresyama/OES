@@ -1,4 +1,4 @@
-import { RotateCw, ShieldCheck, UserX, Users } from 'lucide-react'
+import { Mic, RotateCw, ShieldCheck, UserX, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { SignInRequired } from '../../components/conference/SignInRequired'
@@ -15,7 +15,7 @@ import { conferencePath, entityPath } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
 import { attendeeDisplayName, directoryInterests, searchProfiles } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { useDirectory, useOwnProfile, useSignInPrompt } from '../../state/contexts'
+import { useConferenceData, useDirectory, useOwnProfile, useSignInPrompt } from '../../state/contexts'
 
 const copy = pageCopy.attendees
 
@@ -92,6 +92,7 @@ export function DirectoryAccessState() {
 
 export function AttendeesPage() {
   const conference = useConference()
+  const index = useConferenceData()
   const { profile } = useOwnProfile()
   const directory = useDirectory()
   const [query, setQuery] = useState('')
@@ -197,6 +198,13 @@ export function AttendeesPage() {
                             {attendeeDisplayName(p)}
                             {p.id === profile?.id && <span className="text-meta"> (you)</span>}
                           </span>
+                          {p.speakerId && index.speakersById.has(p.speakerId) && (
+                            <span>
+                              <Badge tone="info" icon={<Mic aria-hidden="true" size={14} />}>
+                                Speaker
+                              </Badge>
+                            </span>
+                          )}
                           {(p.title || p.organization) && (
                             <span className="text-meta break-words">{[p.title, p.organization].filter(Boolean).join(', ')}</span>
                           )}

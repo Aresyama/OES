@@ -1,16 +1,19 @@
-import { UserX } from 'lucide-react'
+import { Mic, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { AttendeeProfileView } from '../../components/conference/AttendeeProfileView'
+import { SessionCard } from '../../components/conference/SessionCard'
+import { Badge } from '../../components/ui/Badge'
+import { ButtonLink } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
-import { conferencePath } from '../../conference/paths'
+import { conferencePath, entityPath } from '../../conference/paths'
 import { pageCopy } from '../../content/pageCopy'
 import { attendeeDisplayName } from '../../data/selectors'
 import type { AttendeeProfile } from '../../data/types'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { useDirectory, useOwnProfile } from '../../state/contexts'
+import { useConferenceData, useDirectory, useOwnProfile } from '../../state/contexts'
 import { DirectoryAccessState } from './AttendeesPage'
 import { BackLink } from './shared'
 
@@ -71,6 +74,7 @@ export function AttendeeDetailPage() {
         <Card>
           <AttendeeProfileView profile={profile} />
         </Card>
+        <ListedSpeaker speakerId={profile.speakerId ?? null} />
         <p className="text-meta">
           {storage === 'device'
             ? 'Fictional sample profile. Contact details are shown only when an attendee chooses to share them.'
@@ -85,5 +89,43 @@ export function AttendeeDetailPage() {
       <BackLink to={back} label="Back to attendees" />
       {body}
     </div>
+  )
+}
+
+/** Shown only when the attendee chose to show it and the speaker profile is published. */
+function ListedSpeaker({ speakerId }: { speakerId: string | null }) {
+  const conference = useConference()
+  const index = useConferenceData()
+  const speaker = speakerId ? index.speakersById.get(speakerId) : undefined
+  if (!speaker) return null
+  const sessions = index.sessionsBySpeaker.get(speaker.id) ?? []
+  return (
+    <section aria-labelledby="attendee-speaker" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="info" icon={<Mic aria-hidden="true" size={14} />}>
+          Speaker
+        </Badge>
+        <h2 id="attendee-speaker" className="text-section-heading">
+          Speaker at this conference
+        </h2>
+      </div>
+      <div>
+        <ButtonLink variant="secondary" to={entityPath.speaker(conference.slug, speaker.id)}>
+          View speaker profile
+        </ButtonLink>
+      </div>
+      {sessions.length > 0 && (
+        <>
+          <h3 className="text-card-heading">Presentations</h3>
+          <ul className="flex flex-col gap-3">
+            {sessions.map((s) => (
+              <li key={s.id}>
+                <SessionCard session={s} conferenceSlug={conference.slug} timeZone={conference.timeZone} headingLevel={4} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }
