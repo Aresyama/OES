@@ -146,7 +146,7 @@ Files are in `/mnt/project-files/phase-014/` (README.md gives the order):
 4. Optional: create the Turnstile widget and site key, redeploy, test, then enable CAPTCHA in Supabase.
 5. Confirm the Auth settings against AUTHENTICATION_CAPACITY.md.
 
-Until step 2 is done, new uploads stop with "could not be checked" and nothing is published. That is safe, but uploads do not work.
+**Owner progress 2026-12-10:** steps 1 to 3 done. The Edge Function is deployed and works through the server path: the two older files passed "Check file", and the uploaded OES logo passed the server check. The recommended colors are set on `oes2027` (verified read-only on dev). Steps 4 and 5 remain optional or pending.
 
 The remaining hosted acceptance tests (12 items) and the readiness classification are in PRODUCTION_READINESS.md. Overall: **ready for continued demonstration on development; not ready for production** until Phase 015 provisioning, institutional reviews, the opening-day email plan, iPhone and screen-reader acceptance, and retention decisions.
 

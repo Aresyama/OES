@@ -1,6 +1,6 @@
 # Development Status
 
-**Current phase:** 014, production hardening, official branding and operational readiness: implemented on `development` (workstreams A to G). Migration applied on dev by the owner; suites 01–16 pass on dev (693); types regenerated. Remaining owner steps: Edge Function deployment, Check file on older files, logo and colors, optional Turnstile keys; see COMPLETION_REPORT_PHASE_014.md section 27 and /mnt/project-files/phase-014/README.md. Do not start Phase 015 without its specification.
+**Current phase:** 014, production hardening, official branding and operational readiness: implemented on `development` (workstreams A to G). Migration applied on dev by the owner; suites 01–16 pass on dev (693); types regenerated. Owner deployed the Edge Function, checked the older files (passed), uploaded the OES logo (passed) and set the OES colors. Remaining: optional Turnstile keys and the hosted acceptance list in PRODUCTION_READINESS.md; see COMPLETION_REPORT_PHASE_014.md section 27 and /mnt/project-files/phase-014/README.md. Do not start Phase 015 without its specification.
 
 ## Phase 014 (2026-12-10)
 - A (branding, `03fc212`): supplied OES PNG kept unmodified as master; derived logos and install icons (`scripts/derive-oes-brand-assets.py`); build-time install brand (`VITE_INSTALL_BRAND`, `oes` on the `development` branch, MeetCairn default); generated `_headers` with environment-specific CSP; brand color contrast checks in Settings. Docs: BRANDING.md.
