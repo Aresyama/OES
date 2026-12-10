@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#1f4d3a" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Credentials so the manifest loads behind Cloudflare Access (browsers fetch it without cookies otherwise). -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <meta name="apple-mobile-web-app-title" content="MeetCairn" />
     <title>MeetCairn</title>
   </head>

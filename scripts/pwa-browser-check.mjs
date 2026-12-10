@@ -2,7 +2,7 @@
 // offline cold launch, reconnection, app update and saved-data privacy.
 // Usage: build live into /tmp/browser/dist (VITE_APP_MODE=live, dev Supabase URL,
 // any publishable key), then node scripts/pwa-browser-check.mjs [distDir].
-// Serves the build itself on :4174 with an SPA fallback and the Pages /index.html redirect; all Supabase requests are
+// Serves the build itself on :4174 with an SPA fallback, the Pages /index.html redirect and an Access-style cookie requirement; all Supabase requests are
 // intercepted with fictional data (no real Supabase request is made).
 // Screenshots go to /tmp/browser/pwa-shots.
 import { createRequire } from 'node:module'
@@ -23,6 +23,11 @@ mkdirSync(shots, { recursive: true })
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain' }
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, base).pathname)
+  // Like Cloudflare Access: every request needs the Access cookie, otherwise a redirect to sign-in.
+  if (!(req.headers.cookie ?? '').includes('CF_Authorization=')) {
+    res.writeHead(302, { location: 'https://example.cloudflareaccess.com/cdn-cgi/access/login' })
+    return res.end()
+  }
   // Like Cloudflare Pages: /index.html redirects to /.
   if (path === '/index.html') {
     res.writeHead(308, { location: '/' })
@@ -140,6 +145,7 @@ const browser = await chromium.launch()
 for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 900 }]]) {
   offline = false
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1 })
+  await context.addCookies([{ name: 'CF_Authorization', value: 'test', domain: 'localhost', path: '/', httpOnly: true, secure: false, sameSite: 'Lax' }])
   await intercept(context)
   context.on('requestfailed', (r) => r.url().includes('supabase.co') && !offline && problems.push(`${label}: request failed ${r.method()} ${new URL(r.url()).pathname} ${r.failure()?.errorText}`))
   const page = await context.newPage()

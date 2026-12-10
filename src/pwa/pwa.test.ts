@@ -38,7 +38,7 @@ describe('web app manifest', () => {
 
   it('is linked from the HTML with theme color and an Apple touch icon (180 px)', () => {
     const html = read('index.html').toString('utf8')
-    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />')
+    expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />')
     expect(html).toContain(`<meta name="theme-color" content="${String(manifest.theme_color)}" />`)
     expect(html).toContain('rel="apple-touch-icon" href="/icons/apple-touch-icon.png"')
     expect(html).toContain('viewport-fit=cover')

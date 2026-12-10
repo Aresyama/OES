@@ -36,6 +36,7 @@ Build with `VITE_SERVICE_WORKER=off`: `sw.js` becomes a worker that deletes the 
 - Android Chrome and desktop Chrome/Edge: the app can offer an Install app button; otherwise use the browser menu. Storage is usually shared with the browser, but do not rely on it.
 - Desktop Safari (macOS Sonoma or later): File > Add to Dock.
 - Firefox: no installation on desktop; the site works normally in the browser.
+- The manifest link uses `crossorigin="use-credentials"`: browsers otherwise fetch the manifest without cookies, Cloudflare Access redirects that request to its sign-in page, and Chrome reports "This app cannot be installed" (found in owner testing on Android, 2026-12-10).
 - The development site stays behind Cloudflare Access. An installed app cannot open it without a valid Access session; offline launch shows only what was saved and does not establish Access authorization.
 
 ## Verification
