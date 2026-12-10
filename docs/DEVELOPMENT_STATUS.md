@@ -1,6 +1,13 @@
 # Development Status
 
-**Current phase:** 012, conference lifecycle, annual reuse and demonstration readiness: implemented, migration applied on the development project, all database suites pass on dev, deployed to `development`; accepted by the owner 2026-12-09 (all hosted acceptance steps passed). Do not start Phase 013 without its specification.
+**Current phase:** 013, installable PWA, offline public information and speaker-attendee identity linking: implemented, migration applied on the development project, all 15 database suites pass on dev, deployed to `development` (see completion report for the deployment check). Owner hosted and physical-device acceptance pending. Do not start Phase 014 without its specification.
+
+## Phase 013 (2026-12-10)
+- Stage A (PWA): MeetCairn manifest (id and start `/`, standalone, icons 192/512/maskable, Apple touch icon), custom service worker from `pwa/` (explicit precache of this build's shell, no runtime caching, Supabase and non-GET never intercepted), install page with prompt and platform steps, update banner held back by unsaved work, rollback with `VITE_SERVICE_WORKER=off`. Docs: PWA.md.
+- Stage B (offline): saved public snapshot per conference in IndexedDB (anonymous public client, no file URLs, validated, 7-day limit, 2 MB), offline cold launch with "You're offline" notice and reconnect, online-required states for private pages, no agenda changes offline, snapshot removed when the conference is no longer public. Docs: OFFLINE.md.
+- Stage C (speakers): migration `20261210010000_phase013_speaker_accounts` (applied on dev by the owner via SQL Editor; types regenerated; advisors: intentional `rls_enabled_no_policy` INFO for `speaker_accounts`, existing leaked-password WARN, unused-index INFO). Admin linking in the speaker editor, My Presentations, speaker section in My profile (copy to draft, directory speaker consent), directory Speaker badge. Docs: SPEAKER_IDENTITY.md.
+- Stage D: `npm run check` 29 files, 439 tests. Database suites 01–15: 645 assertions on local PostgreSQL 16 and on dev (owner ran ALL_SUITES.sql, all passed; new suite 15: 99). Real-browser check `scripts/pwa-browser-check.mjs` (Chromium, 390 and 1280 px): installability, Cache Storage and IndexedDB inspection, offline cold launch, reconnect, update and cache replacement, axe. Details: COMPLETION_REPORT_PHASE_013.md.
+- Not done without owner approval: linking the owner's account to a speaker, approving a second eligible development account.
 
 ## Phase 012 (2026-12-09)
 - Migration `20261209230000_phase012_conference_lifecycle`: conference-creation authority (`conference_creators`), idempotent atomic `create_next_conference`, `conferences.directory_open` enforced in the directory policy, revocation resets directory participation, `my_conference_data`. Applied on dev by the owner 2026-12-09; types regenerated from dev; advisors show no new findings.

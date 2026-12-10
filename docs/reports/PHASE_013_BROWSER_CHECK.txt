@@ -1,0 +1,106 @@
+PASS phone service worker controls the page, scope http://localhost:4174/
+PASS phone manifest parsed without errors
+PASS phone installable (no installability errors)
+PASS phone one versioned shell cache: conferenceapp-shell-e97b98c8d643ff66
+PASS phone shell cache holds 19 same-origin build files only
+PASS phone My Presentations lists the linked speaker session
+PASS phone my-presentations: axe no violations
+PASS phone my-presentations: no horizontal overflow (0px)
+PASS phone no Supabase, private or runtime responses in Cache Storage after signed-in browsing
+PASS phone offline page: axe no violations
+PASS phone offline page: no horizontal overflow (0px)
+PASS phone one saved snapshot, keyed by conference: oes2027
+PASS phone snapshot holds the public schedule
+PASS phone snapshot does not contain "casey.private@example.test"
+PASS phone snapshot does not contain "avery.listed"
+PASS phone snapshot does not contain "Casey"
+PASS phone snapshot does not contain "token="
+PASS phone snapshot does not contain "SIGNED"
+PASS phone snapshot does not contain "storage/v1"
+PASS phone snapshot does not contain "access_token"
+PASS phone snapshot does not contain "user-1"
+PASS phone no offline data in localStorage (sb-njrhqkhmeipbuqptesyx-auth-token)
+PASS phone offline cold launch shows the saved schedule
+PASS phone offline banner shows the saved time
+PASS phone no agenda changes offered while offline
+PASS phone offline schedule: axe no violations
+PASS phone offline schedule: no horizontal overflow (0px)
+PASS phone offline sessions/ses-1 renders from saved data
+PASS phone offline speakers/spk-1 renders from saved data
+PASS phone offline announcements renders from saved data
+PASS phone offline info renders from saved data
+PASS phone offline venues renders from saved data
+PASS phone offline my-agenda requires a connection and shows no private data
+PASS phone offline attendees requires a connection and shows no private data
+PASS phone offline profile requires a connection and shows no private data
+PASS phone offline my-presentations requires a connection and shows no private data
+PASS phone offline online-required: axe no violations
+PASS phone offline online-required: no horizontal overflow (0px)
+PASS phone a failed reconnect keeps the saved information and notice
+PASS phone reconnecting returns to live information
+PASS phone removing deletes the saved snapshot
+PASS phone offline launch without a saved copy explains it
+PASS phone offline unavailable: axe no violations
+PASS phone offline unavailable: no horizontal overflow (0px)
+PASS phone install page: axe no violations
+PASS phone install page: no horizontal overflow (0px)
+PASS phone standalone display (simulated media query) shown on the install page
+PASS phone standalone display shown in More
+PASS phone more page: axe no violations
+PASS phone more page: no horizontal overflow (0px)
+PASS phone update banner appears when a new version is waiting
+PASS phone update banner: axe no violations
+PASS phone update banner: no horizontal overflow (0px)
+PASS phone update replaced the shell cache (conferenceapp-shell-66ff346d8c89b79e)
+PASS desktop service worker controls the page, scope http://localhost:4174/
+PASS desktop manifest parsed without errors
+PASS desktop installable (no installability errors)
+PASS desktop one versioned shell cache: conferenceapp-shell-e97b98c8d643ff66
+PASS desktop shell cache holds 19 same-origin build files only
+PASS desktop My Presentations lists the linked speaker session
+PASS desktop my-presentations: axe no violations
+PASS desktop my-presentations: no horizontal overflow (0px)
+PASS desktop no Supabase, private or runtime responses in Cache Storage after signed-in browsing
+PASS desktop offline page: axe no violations
+PASS desktop offline page: no horizontal overflow (0px)
+PASS desktop one saved snapshot, keyed by conference: oes2027
+PASS desktop snapshot holds the public schedule
+PASS desktop snapshot does not contain "casey.private@example.test"
+PASS desktop snapshot does not contain "avery.listed"
+PASS desktop snapshot does not contain "Casey"
+PASS desktop snapshot does not contain "token="
+PASS desktop snapshot does not contain "SIGNED"
+PASS desktop snapshot does not contain "storage/v1"
+PASS desktop snapshot does not contain "access_token"
+PASS desktop snapshot does not contain "user-1"
+PASS desktop no offline data in localStorage (sb-njrhqkhmeipbuqptesyx-auth-token)
+PASS desktop offline cold launch shows the saved schedule
+PASS desktop offline banner shows the saved time
+PASS desktop no agenda changes offered while offline
+PASS desktop offline schedule: axe no violations
+PASS desktop offline schedule: no horizontal overflow (0px)
+PASS desktop offline sessions/ses-1 renders from saved data
+PASS desktop offline speakers/spk-1 renders from saved data
+PASS desktop offline announcements renders from saved data
+PASS desktop offline info renders from saved data
+PASS desktop offline venues renders from saved data
+PASS desktop offline my-agenda requires a connection and shows no private data
+PASS desktop offline attendees requires a connection and shows no private data
+PASS desktop offline profile requires a connection and shows no private data
+PASS desktop offline my-presentations requires a connection and shows no private data
+PASS desktop offline online-required: axe no violations
+PASS desktop offline online-required: no horizontal overflow (0px)
+PASS desktop a failed reconnect keeps the saved information and notice
+PASS desktop reconnecting returns to live information
+PASS desktop removing deletes the saved snapshot
+PASS desktop offline launch without a saved copy explains it
+PASS desktop offline unavailable: axe no violations
+PASS desktop offline unavailable: no horizontal overflow (0px)
+PASS desktop install page: axe no violations
+PASS desktop install page: no horizontal overflow (0px)
+PASS desktop standalone display (simulated media query) shown on the install page
+PASS desktop standalone display shown in More
+PASS desktop more page: axe no violations
+PASS desktop more page: no horizontal overflow (0px)
+PASS only Supabase REST, Auth and Storage endpoints were requested
+No problems found
