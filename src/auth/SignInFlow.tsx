@@ -3,6 +3,7 @@ import { Alert } from '../components/ui/Alert'
 import { Button } from '../components/ui/Button'
 import { TextInput } from '../components/ui/TextInput'
 import { authErrorCopy, type AuthErrorKind } from './authErrors'
+import { useCaptcha } from './CaptchaChallenge'
 import { isValidCode, isValidEmail, normalizeEmail } from './email'
 import { useRequiredLiveAuth } from './LiveAuthContext'
 
@@ -72,6 +73,7 @@ export function useSignInFlow({ onAuthenticated }: { onAuthenticated: () => void
   const [busy, setBusy] = useState(false)
   const [requested, setRequested] = useState(false)
   const [cooldown, startCooldown] = useCountdown()
+  const captcha = useCaptcha()
 
   const reset = useCallback(() => {
     setStep('email')
@@ -89,8 +91,13 @@ export function useSignInFlow({ onAuthenticated }: { onAuthenticated: () => void
       return
     }
     setFieldError(null)
+    if (captcha.enabled && !captcha.token) {
+      setServerError('captcha')
+      return
+    }
     setBusy(true)
-    const result = await auth.requestCode(normalizeEmail(email))
+    // Each security-check token works once; a new challenge starts immediately.
+    const result = await auth.requestCode(normalizeEmail(email), captcha.consume())
     setBusy(false)
     if (result.ok) {
       setEmail(normalizeEmail(email))
@@ -100,7 +107,7 @@ export function useSignInFlow({ onAuthenticated }: { onAuthenticated: () => void
       startCooldown(RESEND_COOLDOWN_SECONDS)
     } else {
       setServerError(result.error)
-      if (result.error === 'rate-limited') startCooldown(RESEND_COOLDOWN_SECONDS)
+      if (result.error === 'rate-limited' || result.error === 'email-rate-limited') startCooldown(RESEND_COOLDOWN_SECONDS)
     }
   }
 
@@ -158,11 +165,17 @@ export function useSignInFlow({ onAuthenticated }: { onAuthenticated: () => void
             onChange={(event) => setEmail(event.target.value)}
           />
           <p className="text-meta">{signInCopy.noPassword}</p>
+          {captcha.element}
           {errorAlert}
         </form>
       ),
       footer: (
-        <Button type="submit" form={formId} loading={busy} disabled={cooldown > 0 && serverError === 'rate-limited'}>
+        <Button
+          type="submit"
+          form={formId}
+          loading={busy}
+          disabled={(cooldown > 0 && (serverError === 'rate-limited' || serverError === 'email-rate-limited')) || (captcha.enabled && !captcha.token)}
+        >
           {signInCopy.sendCode}
         </Button>
       ),
@@ -196,11 +209,12 @@ export function useSignInFlow({ onAuthenticated }: { onAuthenticated: () => void
         />
         {errorAlert}
         <p className="text-meta">{signInCopy.delivery}</p>
+        {cooldown === 0 && captcha.element}
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
             size="sm"
-            disabled={cooldown > 0 || busy}
+            disabled={cooldown > 0 || busy || (captcha.enabled && !captcha.token)}
             onClick={() => void sendCode()}
           >
             {cooldown > 0 ? `${signInCopy.resend} (${cooldown}s)` : signInCopy.resend}

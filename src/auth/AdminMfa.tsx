@@ -4,7 +4,7 @@ import { Button } from '../components/ui/Button'
 import { LoadingState } from '../components/ui/States'
 import { TextInput } from '../components/ui/TextInput'
 import { mfaCopy } from './authCopy'
-import { classifyAuthError } from './authErrors'
+import { authErrorCopy, classifyAuthError } from './authErrors'
 import { isValidCode, normalizeCode } from './email'
 import { useRequiredLiveAuth } from './LiveAuthContext'
 
@@ -15,7 +15,8 @@ function errorText(error: unknown): string {
   const kind = classifyAuthError(error)
   if (kind === 'invalid-code') return mfaCopy.invalidCode
   if (kind === 'rate-limited') return mfaCopy.rateLimited
-  if (kind === 'network') return mfaCopy.network
+  if (kind === 'network' || kind === 'offline') return mfaCopy.network
+  if (kind === 'unavailable') return authErrorCopy.unavailable
   return mfaCopy.unknown
 }
 
@@ -69,7 +70,7 @@ function CodeForm({ onVerify, busy, error }: { onVerify: (code: string) => void;
  * screen; they are never stored or logged. Verified factors are never
  * removed here, and there is no bypass.
  */
-export function AdminMfa() {
+export function AdminMfa({ onVerified }: { onVerified?: () => void } = {}) {
   const auth = useRequiredLiveAuth()
   const mfa = auth.client.auth.mfa
   const [factors, setFactors] = useState<Factor[] | null>(null)
@@ -113,6 +114,7 @@ export function AdminMfa() {
     }
     setEnrollment(null)
     await auth.refreshAssurance()
+    onVerified?.()
   }
 
   const startEnrollment = async () => {

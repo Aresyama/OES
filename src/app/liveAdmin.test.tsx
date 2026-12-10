@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CONFLICT_MESSAGE } from '../admin/errors'
 import { createFakeClient, fakeSession, type FakeOptions } from '../test/fakeSupabase'
 import { liveTables } from '../test/liveFixtures'
@@ -329,5 +329,51 @@ describe('trusted file validation in administration (Phase 014)', () => {
     await user.click(screen.getByRole('button', { name: 'Check file photo.jpg' }))
     expect(await screen.findByText('Checked')).toBeInTheDocument()
     expect(invoke).toHaveBeenCalledWith('validate-conference-asset', { assetId: 'a-1' })
+  })
+})
+
+describe('administrator session protection (Phase 014)', () => {
+  const tokenWithMfaAt = (ms: number) => {
+    const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+    return `${encode({ alg: 'none' })}.${encode({ aal: 'aal2', amr: [{ method: 'totp', timestamp: Math.floor(ms / 1000) }, { method: 'otp', timestamp: Math.floor(ms / 1000) - 60 }] })}.sig`
+  }
+  const verifiedFactor = [{ id: 'factor-1', factor_type: 'totp', status: 'verified' }]
+
+  afterEach(() => window.localStorage.removeItem('conferenceapp:admin:last-activity'))
+
+  it('reads the MFA verification time from the token for the interface', async () => {
+    const { mfaVerifiedAtFromToken } = await import('../auth/mfaToken')
+    expect(mfaVerifiedAtFromToken(tokenWithMfaAt(1_800_000_000_000))).toBe(1_800_000_000_000)
+    expect(mfaVerifiedAtFromToken('not-a-token')).toBeNull()
+    expect(mfaVerifiedAtFromToken(undefined)).toBeNull()
+  })
+
+  it('locks administration after 30 minutes without activity, keeps the page, and unlocks with a current code', async () => {
+    window.localStorage.setItem('conferenceapp:admin:last-activity', String(Date.now() - 31 * 60 * 1000))
+    const fake = useAdmin({ factors: verifiedFactor })
+    const user = userEvent.setup()
+    renderRoute('/admin/c/oes2027')
+    const dialog = await screen.findByRole('dialog', { name: 'Administration locked' })
+    expect(within(dialog).getByText(/Unsaved changes on this page are kept/)).toBeInTheDocument()
+    await user.type(await within(dialog).findByLabelText(/code/i), '123456')
+    await user.click(within(dialog).getByRole('button', { name: 'Verify' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Administration locked' })).not.toBeInTheDocument())
+    expect(fake.raw.auth.mfa.challengeAndVerify).toHaveBeenCalled()
+    expect(Number(window.localStorage.getItem('conferenceapp:admin:last-activity'))).toBeGreaterThan(Date.now() - 5000)
+  })
+
+  it('asks for verification again when the MFA verification is older than 8 hours', async () => {
+    const session = { ...fakeSession('admin-1', 'organizer@example.test'), access_token: tokenWithMfaAt(Date.now() - 8 * 60 * 60 * 1000 - 60_000) }
+    useAdmin({ session, factors: verifiedFactor })
+    renderRoute('/admin/c/oes2027')
+    expect(await screen.findByRole('dialog', { name: 'Verify again to continue' })).toBeInTheDocument()
+  })
+
+  it('warns before the 8-hour limit and does not lock a recently verified, active administrator', async () => {
+    const session = { ...fakeSession('admin-1', 'organizer@example.test'), access_token: tokenWithMfaAt(Date.now() - 8 * 60 * 60 * 1000 + 5 * 60_000) }
+    useAdmin({ session, factors: verifiedFactor })
+    renderRoute('/admin/c/oes2027')
+    expect(await screen.findByText(/verification expires in less than 10 minutes/)).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

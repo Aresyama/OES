@@ -28,12 +28,25 @@ describe('email handling', () => {
 describe('auth error classification', () => {
   it('maps Supabase errors to user-facing categories without exposing messages', () => {
     expect(classifyAuthError({ status: 403, code: 'otp_expired', message: 'Token has expired or is invalid' })).toBe('invalid-code')
-    expect(classifyAuthError({ status: 429, code: 'over_email_send_rate_limit' })).toBe('rate-limited')
+    expect(classifyAuthError({ status: 429, code: 'over_email_send_rate_limit' })).toBe('email-rate-limited')
+    expect(classifyAuthError({ status: 429, code: 'over_request_rate_limit' })).toBe('rate-limited')
+    expect(classifyAuthError({ status: 400, code: 'captcha_failed', message: 'captcha protection: request disallowed' })).toBe('captcha')
+    expect(classifyAuthError({ status: 503, code: 'unexpected_failure' })).toBe('unavailable')
     expect(classifyAuthError({ status: 400, code: 'over_request_rate_limit' })).toBe('rate-limited')
     expect(classifyAuthError({ name: 'AuthRetryableFetchError', status: 0 })).toBe('network')
     expect(classifyAuthError(new TypeError('Failed to fetch'))).toBe('network')
     expect(classifyAuthError({ status: 422, code: 'mfa_verification_failed' })).toBe('invalid-code')
-    expect(classifyAuthError({ status: 500, code: 'unexpected_failure' })).toBe('unknown')
+    expect(classifyAuthError({ status: 400, code: 'validation_failed' })).toBe('unknown')
+  })
+
+  it('distinguishes an offline device from an unreachable service', () => {
+    const online = Object.getOwnPropertyDescriptor(window.navigator, 'onLine')
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false })
+    expect(classifyAuthError({ name: 'AuthRetryableFetchError', status: 0 })).toBe('offline')
+    expect(authErrorCopy.offline).toBe("You're offline. Connect to the internet to sign in.")
+    if (online) Object.defineProperty(window.navigator, 'onLine', online)
+    else delete (window.navigator as { onLine?: boolean }).onLine
+    expect(authErrorCopy.unavailable).toBe('Conference services are temporarily unavailable. Please try again shortly.')
   })
 
   it('uses the specified copy', () => {

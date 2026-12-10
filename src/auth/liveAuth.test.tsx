@@ -136,9 +136,19 @@ describe('live authentication', () => {
     await user.type(screen.getByLabelText(/^Email address/), 'person@example.test')
     await user.click(screen.getByRole('button', { name: signInCopy.sendCode }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Too many verification requests have been made. Please wait before requesting another code.',
+      'Too many verification emails have been sent recently. Please wait a few minutes before requesting another code. If a code already arrived, you can still use it.',
     )
     expect(screen.queryByText('raw server text')).not.toBeInTheDocument()
+    // Repeated attempts are held back until the cooldown ends.
+    expect(screen.getByRole('button', { name: signInCopy.sendCode })).toBeDisabled()
+  })
+
+  it('shows the per-network rate-limit message', async () => {
+    const { fake, user } = setup()
+    fake.raw.auth.signInWithOtp.mockResolvedValueOnce({ data: { user: null, session: null }, error: { status: 429, code: 'over_request_rate_limit', message: 'x' } })
+    await user.type(screen.getByLabelText(/^Email address/), 'person@example.test')
+    await user.click(screen.getByRole('button', { name: signInCopy.sendCode }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many verification requests have been made. Please wait before requesting another code.')
   })
 
   it('shows the network message when the service cannot be reached', async () => {
@@ -217,5 +227,88 @@ describe('live authentication', () => {
     await user.click(screen.getByRole('button', { name: 'Test sign out' }))
     await waitFor(() => expect(status()).toBe('signed-out:none:none'))
     expect(fake.raw.auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+})
+
+describe('sign-in security check (Cloudflare Turnstile)', () => {
+  async function withTurnstile(run: (widget: { callbacks: Record<string, (v?: string) => void>; reset: ReturnType<typeof vi.fn> }) => Promise<void>) {
+    const { appConfig } = await import('../config/appConfig')
+    const previous = appConfig.turnstileSiteKey
+    appConfig.turnstileSiteKey = '1x00000000000000000000AA'
+    const widget = { callbacks: {} as Record<string, (v?: string) => void>, reset: vi.fn() }
+    window.turnstile = {
+      render: vi.fn((_el: HTMLElement, options: object) => {
+        widget.callbacks = options as unknown as Record<string, (v?: string) => void>
+        return 'widget-1'
+      }),
+      reset: widget.reset,
+      remove: vi.fn(),
+    }
+    try {
+      await run(widget)
+    } finally {
+      appConfig.turnstileSiteKey = previous
+      delete window.turnstile
+    }
+  }
+
+  it('requires a completed check, sends its token once and starts a new challenge', async () => {
+    await withTurnstile(async (widget) => {
+      const { fake, user } = setup()
+      await user.type(screen.getByLabelText(/^Email address/), 'person@example.test')
+      const send = screen.getByRole('button', { name: signInCopy.sendCode })
+      await waitFor(() => expect(window.turnstile!.render).toHaveBeenCalled())
+      expect(send).toBeDisabled()
+      act(() => widget.callbacks.callback('token-1'))
+      expect(send).toBeEnabled()
+      await user.click(send)
+      await screen.findByRole('heading', { name: signInCopy.codeTitle })
+      expect(fake.raw.auth.signInWithOtp).toHaveBeenCalledWith({ email: 'person@example.test', options: { shouldCreateUser: true, captchaToken: 'token-1' } })
+      expect(widget.reset).toHaveBeenCalled()
+    })
+  })
+
+  it('explains a failed server check and an expired challenge', async () => {
+    await withTurnstile(async (widget) => {
+      const { fake, user } = setup()
+      fake.raw.auth.signInWithOtp.mockResolvedValueOnce({ data: { user: null, session: null }, error: { status: 400, code: 'captcha_failed', message: 'captcha protection' } })
+      await user.type(screen.getByLabelText(/^Email address/), 'person@example.test')
+      await waitFor(() => expect(window.turnstile!.render).toHaveBeenCalled())
+      act(() => widget.callbacks.callback('token-1'))
+      await user.click(screen.getByRole('button', { name: signInCopy.sendCode }))
+      expect(await screen.findByText(/The security check didn't succeed or has expired/)).toBeInTheDocument()
+      act(() => widget.callbacks['expired-callback']())
+      expect(await screen.findByText('The security check expired. Complete it again.')).toBeInTheDocument()
+    })
+  })
+
+  it('explains when the challenge cannot load and offers a retry', async () => {
+    const { appConfig } = await import('../config/appConfig')
+    const { resetTurnstileLoaderForTests } = await import('./turnstile')
+    const previous = appConfig.turnstileSiteKey
+    appConfig.turnstileSiteKey = '1x00000000000000000000AA'
+    resetTurnstileLoaderForTests()
+    try {
+      setup()
+      const script = await waitFor(() => {
+        const found = document.head.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com"]')
+        expect(found).not.toBeNull()
+        return found!
+      })
+      act(() => script.onerror?.(new Event('error')))
+      expect(await screen.findByText(/security check couldn't load/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Try the security check again' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: signInCopy.sendCode })).toBeDisabled()
+    } finally {
+      appConfig.turnstileSiteKey = previous
+      resetTurnstileLoaderForTests()
+      document.head.querySelectorAll('script[src*="challenges.cloudflare.com"]').forEach((s) => s.remove())
+    }
+  })
+
+  it('stays off without a configured site key', async () => {
+    setup()
+    expect(document.head.querySelector('script[src*="challenges.cloudflare.com"]')).toBeNull()
+    expect(screen.queryByText(/security check/i)).not.toBeInTheDocument()
   })
 })

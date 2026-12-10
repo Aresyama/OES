@@ -17,8 +17,10 @@ export interface LiveAuthValue {
   user: LiveUser | null
   /** Current session assurance level (aal2 after MFA). */
   aal: AssuranceLevel | null
+  /** When the session last completed MFA (ms since epoch, from the token's amr claim), or null. */
+  mfaVerifiedAt: number | null
   client: TypedSupabaseClient
-  requestCode: (email: string) => Promise<AuthActionResult>
+  requestCode: (email: string, captchaToken?: string | null) => Promise<AuthActionResult>
   verifyCode: (email: string, code: string) => Promise<AuthActionResult>
   signOut: () => Promise<void>
   refreshAssurance: () => Promise<void>

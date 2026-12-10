@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { TypedSupabaseClient } from '../lib/supabase'
 import { classifyAuthError } from './authErrors'
 import { normalizeCode, normalizeEmail } from './email'
+import { mfaVerifiedAtFromToken } from './mfaToken'
 import { LiveAuthContext, type AssuranceLevel, type AuthActionResult, type LiveAuthValue, type LiveUser } from './LiveAuthContext'
 
 function userFromSession(session: Session | null): LiveUser | null {
@@ -19,6 +20,7 @@ export function LiveAuthProvider({ client, children }: { client: TypedSupabaseCl
   const [status, setStatus] = useState<LiveAuthValue['status']>('initializing')
   const [user, setUser] = useState<LiveUser | null>(null)
   const [aal, setAal] = useState<AssuranceLevel | null>(null)
+  const [mfaVerifiedAt, setMfaVerifiedAt] = useState<number | null>(null)
   const profileInitialized = useRef<string | null>(null)
 
   const refreshAssurance = useCallback(async () => {
@@ -31,6 +33,7 @@ export function LiveAuthProvider({ client, children }: { client: TypedSupabaseCl
       const next = userFromSession(session)
       setUser((prev) => (prev?.id === next?.id && prev?.email === next?.email ? prev : next))
       setStatus(next ? 'signed-in' : 'signed-out')
+      setMfaVerifiedAt(mfaVerifiedAtFromToken(session?.access_token))
       if (!next) {
         setAal(null)
         profileInitialized.current = null
@@ -70,11 +73,11 @@ export function LiveAuthProvider({ client, children }: { client: TypedSupabaseCl
   }, [client, applySession])
 
   const requestCode = useCallback(
-    async (email: string): Promise<AuthActionResult> => {
+    async (email: string, captchaToken?: string | null): Promise<AuthActionResult> => {
       try {
         const { error } = await client.auth.signInWithOtp({
           email: normalizeEmail(email),
-          options: { shouldCreateUser: true },
+          options: { shouldCreateUser: true, ...(captchaToken ? { captchaToken } : {}) },
         })
         return error ? { ok: false, error: classifyAuthError(error) } : { ok: true }
       } catch (error) {
@@ -111,8 +114,8 @@ export function LiveAuthProvider({ client, children }: { client: TypedSupabaseCl
   }, [client, applySession])
 
   const value = useMemo<LiveAuthValue>(
-    () => ({ status, user, aal, client, requestCode, verifyCode, signOut, refreshAssurance }),
-    [status, user, aal, client, requestCode, verifyCode, signOut, refreshAssurance],
+    () => ({ status, user, aal, mfaVerifiedAt, client, requestCode, verifyCode, signOut, refreshAssurance }),
+    [status, user, aal, mfaVerifiedAt, client, requestCode, verifyCode, signOut, refreshAssurance],
   )
 
   return <LiveAuthContext.Provider value={value}>{children}</LiveAuthContext.Provider>

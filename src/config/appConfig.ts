@@ -9,6 +9,8 @@ export interface AppConfig {
     url: string | null
     publishableKey: string | null
   }
+  /** Public Cloudflare Turnstile site key; null disables the sign-in security check. */
+  turnstileSiteKey: string | null
 }
 
 function readEnv(value: string | undefined): string | null {
@@ -24,4 +26,5 @@ export const appConfig: AppConfig = {
     url: readEnv(import.meta.env.VITE_SUPABASE_URL),
     publishableKey: readEnv(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY),
   },
+  turnstileSiteKey: readEnv(import.meta.env.VITE_TURNSTILE_SITE_KEY),
 }
