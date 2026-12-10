@@ -1,7 +1,8 @@
 import { BookmarkCheck, BookmarkPlus, CircleAlert, LoaderCircle } from 'lucide-react'
 import { agendaConnected } from '../../config/features'
 import type { Session } from '../../data/types'
-import { useAgenda } from '../../state/contexts'
+import { useContext } from 'react'
+import { ContentStatusContext, useAgenda } from '../../state/contexts'
 import { Button } from '../ui/Button'
 
 interface AgendaToggleProps {
@@ -12,7 +13,9 @@ interface AgendaToggleProps {
 
 /** Add/remove control. Reads shared agenda state, so every instance stays in sync. */
 export function AgendaToggle(props: AgendaToggleProps) {
-  if (!agendaConnected) return null
+  // While showing information saved for offline use, agenda changes are not offered (no offline writes).
+  const offline = Boolean(useContext(ContentStatusContext)?.offlineSavedAt)
+  if (!agendaConnected || offline) return null
   return <AgendaToggleControl {...props} />
 }
 

@@ -100,7 +100,38 @@ describe('opening the app without a connection', () => {
     expect(await screen.findByRole('heading', { name: "You're offline" })).toBeInTheDocument()
     expect(screen.getByText(/Showing conference information saved on/)).toBeInTheDocument()
     expect(await screen.findByText('The Future of the Outdoor Economy (live)')).toBeInTheDocument()
+    // No agenda changes are offered while offline (no offline writes).
+    expect(screen.queryByRole('button', { name: /Add to My Agenda/ })).toBeNull()
     expect(await axeViolations()).toEqual([])
+  })
+
+  it('evaluates saved announcement expiry against the current time', async () => {
+    const { snapshot } = await saveWhileOnline()
+    connect(true)
+    renderRoute('/c/oes2027/announcements')
+    expect(await screen.findByText('Hello from the database.')).toBeInTheDocument()
+    cleanup()
+    const past = new Date(Date.now() - 60_000).toISOString()
+    store.records.set('oes2027', { ...snapshot, content: { ...snapshot.content, announcements: snapshot.content.announcements.map((a) => ({ ...a, expiresAt: past })) } })
+    connect(true)
+    renderRoute('/c/oes2027/announcements')
+    await screen.findByRole('heading', { name: "You're offline" })
+    await screen.findByRole('heading', { level: 1, name: 'Announcements' })
+    expect(screen.queryByText('Welcome')).toBeNull()
+    expect(screen.queryByText('Hello from the database.')).toBeNull()
+  })
+
+  it('re-checks eligibility when the connection returns', async () => {
+    await saveWhileOnline()
+    const { fake } = connect(true)
+    renderRoute('/c/oes2027/schedule')
+    await screen.findByRole('heading', { name: "You're offline" })
+    fake.setOffline(false)
+    const before = fake.raw.rpc.mock.calls.filter(([name]) => name === 'verify_conference_membership').length
+    await act(async () => {
+      window.dispatchEvent(new Event('online'))
+    })
+    await waitFor(() => expect(fake.raw.rpc.mock.calls.filter(([name]) => name === 'verify_conference_membership').length).toBeGreaterThan(before))
   })
 
   it('explains that nothing is available when no copy was saved', async () => {

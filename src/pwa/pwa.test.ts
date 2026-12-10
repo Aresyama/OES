@@ -55,8 +55,9 @@ describe('service worker build', () => {
     const emitted: Array<{ fileName: string; source: string }> = []
     const previous = process.env.VITE_SERVICE_WORKER
     if (env) process.env.VITE_SERVICE_WORKER = env
-    const plugin = serviceWorkerPlugin() as unknown as { generateBundle: (this: unknown, o: unknown, b: Record<string, unknown>) => void }
-    plugin.generateBundle.call({ emitFile: (f: { fileName: string; source: string }) => emitted.push(f) }, {}, bundle)
+    const plugin = serviceWorkerPlugin() as unknown as { generateBundle: { order: string; handler: (this: unknown, o: unknown, b: Record<string, unknown>) => void } }
+    expect(plugin.generateBundle.order).toBe('post')
+    plugin.generateBundle.handler.call({ emitFile: (f: { fileName: string; source: string }) => emitted.push(f) }, {}, bundle)
     process.env.VITE_SERVICE_WORKER = previous
     return emitted[0]
   }

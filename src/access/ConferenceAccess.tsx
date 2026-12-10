@@ -47,14 +47,20 @@ export function ConferenceAccessProvider({ conferenceId, children }: { conferenc
     })
   }, [client, userId, conferenceId, identity, nonce])
 
-  // Re-check when the person returns to the tab (revocations apply immediately in the database).
+  // Re-check when the person returns to the tab or the connection returns
+  // (revocations apply immediately in the database).
   useEffect(() => {
     if (!userId) return
+    const recheck = () => setNonce((n) => n + 1)
     const onVisible = () => {
-      if (document.visibilityState === 'visible') setNonce((n) => n + 1)
+      if (document.visibilityState === 'visible') recheck()
     }
     document.addEventListener('visibilitychange', onVisible)
-    return () => document.removeEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', recheck)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', recheck)
+    }
   }, [userId])
 
   const refresh = useCallback(() => setNonce((n) => n + 1), [])

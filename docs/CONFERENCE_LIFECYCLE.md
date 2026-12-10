@@ -28,7 +28,7 @@ A conference is always in one of three states, changed only by an administrator 
 What the new conference gets:
 - One draft day for every date from the start date to the end date.
 - New copies of the selected records, with new identifiers. Rooms point at the copied venues. Editing a copy never changes the previous conference.
-- No sessions, session times, speakers or speaker assignments, sponsors, announcements, resources, registration or evaluation links, registrations, registration sources or status meanings, import history, memberships, attendee profiles, directory records or consent, saved agendas, activity history, files, or other administrators.
+- No sessions, session times, speakers or speaker assignments, speaker-account links (Phase 013), sponsors, announcements, resources, registration or evaluation links, registrations, registration sources or status meanings, import history, memberships, attendee profiles, directory records or consent, saved agendas, activity history, files, or other administrators.
 
 The previous conference is not changed. Existing MeetCairn accounts can be reused, but nobody can use the new conference's attendee features until they are registered for it (imported or added by hand).
 

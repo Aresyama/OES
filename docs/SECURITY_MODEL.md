@@ -58,6 +58,12 @@ Being an admin does not make someone an attendee, and grants no access to attend
 ## Attendee directory projection
 `attendee_directory` is a table maintained only by the `private.sync_attendee_directory` trigger on `attendee_profiles` (same transaction). A row exists only while `directory_opt_in` is true. `public_email` is copied only while `show_public_email` is true. Withdrawal, email withdrawal and profile deletion update or remove the row immediately. Read access additionally requires the viewer's and the listed attendee's current eligibility (`private.is_listed_attendee_eligible`), so a stale row of a revoked attendee is never shown. Direct id queries go through the same policy. `directory_consent_at` is set and cleared by `private.maintain_directory_consent`, which also turns `show_public_email` off whenever `directory_opt_in` is false or `public_email` is null (Phase 008), so email sharing never survives a withdrawal. Since Phase 009 it also turns sharing off whenever the contact email changes, so a replacement address is never published without a new consent, and `photo_url` is neither client-writable on profiles nor client-readable in the directory. The client reads only the approved columns (no `photo_url`, `updated_at`), and every directory load re-confirms the viewer's eligibility with `verify_conference_membership`. A failed refresh hides previously loaded listings and details until a later load succeeds.
 
+## Speaker-account links (Phase 013)
+`speaker_accounts` has RLS enabled, no policies and no client privileges. Organizers (conference admin, aal2) link only currently eligible verified attendees they choose (no automatic matching) through `admin_*speaker*` functions; links grant nothing else (no eligibility, membership, admin role or consent). The linked attendee reads their own link with `my_speaker_link` only while eligible. Directory speaker identification is a separate, default-off consent set only by the linked attendee (`set_speaker_directory_disclosure`), requiring eligibility, a directory listing and a published speaker; it is reset whenever directory participation ends, including revocation. `attendee_directory.speaker_id` is trigger-maintained. Link and unlink are audited without personal data. Details: SPEAKER_IDENTITY.md.
+
+## Offline storage and service worker (Phase 013)
+Only public, published content is stored on the device (IndexedDB snapshot built through an anonymous client, all file URLs removed). Never stored: agendas, profiles, directory, speaker links, registrations, admin data, auth data, signed URLs. The service worker caches only this build's static shell; it ignores non-GET and cross-origin requests (Supabase), never caches error responses or redirects (such as an Access sign-in page), and offline fallback is used only on network failure, never for authorization or server errors. No offline writes. Private pages require a connection. See PWA.md and OFFLINE.md.
+
 ## Private information boundaries
 Never client-readable: sign-in emails (`auth.users`), registrant records (except to admins), memberships of others, other users' profiles and agendas, account ids in the directory, `resources.storage_path`, organizations. Audit metadata contains no emails, tokens or full profiles (verified by test).
 
@@ -99,6 +105,8 @@ pgTAP suites in `supabase/tests/` (shared fixture `fixtures/auth_fixtures.psql`)
 | `11_admin_content.sql` (Phase 010) | 54 |
 | `12_storage_assets.sql` (Phase 010) | 51 |
 | `13_registration_imports.sql` (Phase 010) | 67 |
+| `14_conference_lifecycle.sql` (Phase 012) | 98 |
+| `15_speaker_accounts.sql` (Phase 013) | 99 |
 
 Suite 05 now has 38 assertions. Suites must not assume the development database is empty: it holds a real owner registration and directory listing, so assertions are scoped to the synthetic `@example.test` accounts.
 

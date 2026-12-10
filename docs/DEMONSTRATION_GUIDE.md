@@ -31,6 +31,10 @@ Review of the current demonstration data (2026-12-09): 3 published days with 14,
 10. **Announcement publication**: publish the draft announcement; it appears on the attendee home page after refresh.
 11. **DSE Excel import preview**: Attendees > Import registrations > choose a **synthetic** `.xlsx` file > map columns and statuses > show the preview. Cancel instead of committing unless the file is disposable test data.
 
+12. **Install the app** (Phase 013): More > Install the conference app. On a phone, follow the steps shown (iPhone: Share > Add to Home Screen; Android Chrome: Install app). Open it from the home screen.
+13. **Offline use**: More > Save conference information for offline use > Save for offline use. Turn on airplane mode, reopen the app: the schedule and session details load with a "You're offline" notice showing when the information was saved; My Agenda and Attendees say they need a connection. Turn airplane mode off and choose Try to reconnect.
+14. **Speaker linking** (needs a second, fictional eligible account; ask the project owner first): Admin > Speakers > edit a speaker > Linked attendee account > search > Link. In the attendee app that account sees More > My Presentations and a speaker section in My Profile.
+
 Optional: Settings > Create next conference (fictional future dates and a test web address), then archive that test conference afterwards.
 
 ## 4. Before and after

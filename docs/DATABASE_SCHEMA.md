@@ -59,11 +59,14 @@ auth.users 1─0..1 user_profiles
 | `registration_import_batches` (Phase 010) | One committed import | source, idempotency key, file label, rows read, `counts` (numbers only) |
 | `conference_creators` (Phase 012) | Conference-creation authority per organization | PK `(organization_id, user_id)`; written only by trusted operators; users read their own rows |
 | `conference_creation_requests` (Phase 012) | Idempotency record of each completed `create_next_conference` | PK `idempotency_key`; user, source, new conference, parameter fingerprint, result; no client access |
+| `speaker_accounts` (Phase 013) | Link between a speaker record and an account in one conference | PK `(conference_id, speaker_id)`, unique `(user_id, conference_id)`; composite FK to speakers (cascade); `directory_disclosure` default false, `disclosure_consent_at` by trigger; RLS, no client privileges (functions only). See SPEAKER_IDENTITY.md |
 | `registration_source_observations` (Phase 010) | Last status a source reported for a registrant | PK `(source_id, registrant_id)`; first and last batch |
 
 Phase 010 columns: `conferences.registration_links` (labeled additional links, validated) and `logo_asset_id`; `sessions.first_published_at`; `conference_registrants.full_name`, `access_source`, `revoked_reason`, `decided_at`, `decided_by`, `source_registered_at`; `resources.asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`.
 
 Phase 012 column: `conferences.directory_open` (default true; administrators may update it).
+
+Phase 013 column: `attendee_directory.speaker_id` (published speaker id of a consenting linked attendee; trigger-maintained; FK `on delete set null (speaker_id)`).
 
 Generated TypeScript types: `src/types/database.generated.ts` (kept separate from the frontend domain models in `src/data/types.ts`; a drift test fails when migrations add or drop a table without regenerating).
 
@@ -101,6 +104,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 - Full `attendee_profiles` rows are readable only by their owner; other attendees see the `attendee_directory` projection, which omits account ids and includes `public_email` only with explicit consent.
 - Agendas are readable only by their owner (not by admins). Canceled sessions cannot be newly saved; entries saved earlier remain until the owner removes them or the session is deleted (cascade).
 - Sign-in emails live only in `auth.users`.
+- Speaker-account links are readable only through `my_speaker_link` (own link, while eligible) and the admin functions (registration name and email, never account ids).
 
 ## Migrations
 | File | Content |
@@ -124,6 +128,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 | `20261209193934_phase010_conference_logo_fk_index.sql` | covering index for the conference logo foreign key (performance advisor) |
 
 | `20261209230000_phase012_conference_lifecycle.sql` | conference-creation authority, idempotent `create_next_conference`, `directory_open` and directory policy, revocation resets directory participation, `my_conference_data` (Phase 012) |
+| `20261210010000_phase013_speaker_accounts.sql` | `speaker_accounts`, directory speaker identification and its consent, link and disclosure functions, audit (Phase 013) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.
 

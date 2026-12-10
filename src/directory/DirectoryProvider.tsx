@@ -218,17 +218,23 @@ export function DirectoryProvider({ source, conferenceId, viewer, eligibility, o
                 ? 'error'
                 : 'checking'
 
+  // When the access check itself failed (for example while offline), Retry checks access again.
+  const refresh = useCallback(() => {
+    if (eligibility === 'uncertain') onDeniedRef.current()
+    else load()
+  }, [eligibility, load])
+
   const value = useMemo<DirectoryValue>(
     () => ({
       status,
       profiles: status === 'ready' ? (current.profiles ?? []) : [],
       refreshing,
       lastUpdated: current.lastSuccess ? new Date(current.lastSuccess) : null,
-      refresh: load,
+      refresh,
       watch,
       lookup,
     }),
-    [status, current.profiles, current.lastSuccess, refreshing, load, watch, lookup],
+    [status, current.profiles, current.lastSuccess, refreshing, refresh, watch, lookup],
   )
 
   return <DirectoryContext.Provider value={value}>{children}</DirectoryContext.Provider>

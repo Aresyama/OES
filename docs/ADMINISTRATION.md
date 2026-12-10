@@ -18,7 +18,7 @@ Organizer interface for one or more assigned conferences. Live mode only; the pr
 | `preview` | Read-only draft preview of schedule, session details, speakers, locations, announcements and information (drafts included, persistent label); no agenda or directory access; separate link to the published attendee app |
 | `schedule`, `schedule/:id`, `schedule/new` (`?from=` duplicates as a new draft) | Session list with search and day, type, track, location, publication and schedule-status filters; editor with conference-time-zone entry, daylight-saving handling, room and speaker conflict warnings (explicit "save anyway"), ordered speakers with roles, inline speaker creation, cancel/restore, change announcements |
 | `program` | Days, session types, tracks |
-| `speakers`, `locations` | Speakers (photos), venues and rooms. Every content list has a search box |
+| `speakers`, `locations` | Speakers (photos), venues and rooms. Every content list has a search box. The speaker editor has **Linked attendee account** (Phase 013, SPEAKER_IDENTITY.md) |
 | `announcements`, `resources`, `sponsors`, `info` | Content; scheduled publication and expiry for announcements; PDFs for resources; logos for sponsors |
 | `files` | Uploaded files with usage; unused files can be removed |
 | `attendees`, `attendees/import`, `attendees/history` | Registrations, import wizard, import history and sources (see REGISTRATION_IMPORTS.md) |
@@ -35,5 +35,9 @@ Organizer interface for one or more assigned conferences. Live mode only; the pr
 - Directory closed state: every directory load also reads `conferences.directory_open`; when closed the provider clears listings and pages show the closed message.
 - `/account/data` (live only, lazy): `my_conference_data()` plus owner-only withdrawal, agenda clearing and profile deletion for any conference, including draft or archived ones.
 
+## Phase 013 additions
+- Speaker-account linking in the speaker editor (`src/admin/components/SpeakerAccountLink.tsx`, `api.listSpeakerLinks/findSpeakerLinkCandidates/linkSpeaker/unlinkSpeaker`): search eligible verified attendees by registration name or email, confirm, remove with confirmation (concurrency-checked).
+- Admin screens show an offline notice without a connection; nothing administrative is cached or saved offline. Unsaved forms, uploads and the import wizard hold back app updates (PWA.md).
+
 ## Code map
-`src/admin/` (API boundary `api.ts`, lifecycle rules and copy `lifecycle.ts`, errors, forms, time zones, schedule rules, readiness, uploads, import parsers) and `src/pages/admin/` (screens). Tests: `src/admin/admin.test.ts`, `src/admin/lifecycle.test.ts`, `src/app/liveAdmin.test.tsx`, `src/app/liveLifecycle.test.tsx`, `src/app/liveMode.test.tsx`; database suites `supabase/tests/11–14`. Browser check: `scripts/admin-browser-check.mjs`.
+`src/admin/` (API boundary `api.ts`, lifecycle rules and copy `lifecycle.ts`, errors, forms, time zones, schedule rules, readiness, uploads, import parsers) and `src/pages/admin/` (screens). Tests: `src/admin/admin.test.ts`, `src/admin/lifecycle.test.ts`, `src/app/liveAdmin.test.tsx`, `src/app/liveLifecycle.test.tsx`, `src/app/liveMode.test.tsx`; `src/app/liveSpeaker.test.tsx`; database suites `supabase/tests/11–15`. Browser check: `scripts/admin-browser-check.mjs`.

@@ -28,6 +28,8 @@ Work in this order, because sessions refer to the other items:
    - When clocks change for daylight saving time, a time that does not exist is refused and a time that happens twice asks you which one you mean.
    - Use the filters (day, type, track, location, publication, schedule status) and Clear filters to find sessions. Duplicate creates a new draft copy.
 
+**Linking a speaker to their attendee account** (optional): open the speaker > Linked attendee account > search by the name or email they registered with > Link > confirm it is the same person. Only verified attendees appear. The speaker then sees **My Presentations** in the attendee app and can copy their published speaker details into their own attendee profile. Linking does not register them or show anything in the directory; showing a speaker badge there is their own choice. Use Remove link if you chose the wrong account. If their registration is revoked, linked features stop until it is eligible again.
+
 Items you cannot delete: anything used by a session, sessions that were ever published, and sessions someone saved to their agenda. Cancel those instead.
 
 ## 4. Publishing and preview
@@ -101,8 +103,11 @@ Settings > Attendee directory > **Close directory**. Attendees then see "The att
 ## 15. Attendees' own data
 Attendees can stop their directory listing, clear their saved agenda or delete their profile at any time, also after the directory is closed, their access is revoked or the conference is archived, from **Your conference data** (linked from My Profile). If someone's registration is revoked, their directory listing is turned off; after reinstatement they choose again whether to be listed.
 
+## 16. Installed app and offline use
+Attendees can install the app (More > Install the conference app) and save the conference's public information for offline use (More > Save conference information for offline use). Saved information can be out of date: changes reach a device only when it reconnects, so announce important changes on site as well. Personal agendas, the directory and administration always need a connection.
+
 ## Known limitations
-- No bulk email, invitations or notifications.
+- No bulk email, invitations or notifications (no push notifications in the installed app).
 - No automatic virus scanning of uploaded files.
 - Signed file links already handed out keep working until they expire (up to an hour) after content is unpublished.
 - No undo or revision history; the activity log records changes but cannot reverse them.
