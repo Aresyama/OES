@@ -57,8 +57,12 @@ export const RESOURCE_COLUMNS =
   'id, conference_id, title, description, kind, url, asset_id, status, availability_status, display_order, created_at, updated_at'
 
 /** Throws the database error (classified by the caller) or returns data. */
-export function must<T>(result: { data: T | null; error: unknown }): T {
-  if (result.error) throw result.error
+export function must<T>(result: { data: T | null; error: unknown; status?: number }): T {
+  if (result.error) {
+    // Keep the HTTP status so server outages are told apart from rejected requests.
+    if (typeof result.error === 'object' && result.status && !('status' in result.error)) Object.assign(result.error, { status: result.status })
+    throw result.error
+  }
   return result.data as T
 }
 

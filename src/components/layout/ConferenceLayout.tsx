@@ -1,3 +1,4 @@
+import { serviceProblem } from '../../content/serviceCopy'
 import { useParams } from 'react-router'
 import { ConferenceContext } from '../../conference/context'
 import { brandingToCssVariables } from '../../conference/theme'
@@ -28,13 +29,13 @@ export function ConferenceLayout() {
     return (
       <main className="mx-auto max-w-xl px-6 py-12">
         <ErrorState
-          title={lookup.offlineCopy ? OFFLINE_UNAVAILABLE_TITLE : 'The conference could not be loaded'}
+          title={lookup.offlineCopy ? OFFLINE_UNAVAILABLE_TITLE : serviceProblem().title}
           description={
             lookup.offlineCopy === 'none'
               ? OFFLINE_UNAVAILABLE_TEXT
               : lookup.offlineCopy === 'expired'
                 ? OFFLINE_EXPIRED_TEXT
-                : 'Check your connection and try again.'
+                : serviceProblem().description
           }
           onRetry={lookup.retry}
         />

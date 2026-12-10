@@ -95,8 +95,22 @@ describe('live mode', () => {
   it('reports content failures without falling back to sample content', async () => {
     useFake({ tableErrors: { sessions: true } })
     renderRoute('/c/oes2027')
-    expect(await screen.findByText('The conference could not be loaded')).toBeInTheDocument()
+    expect(await screen.findByText('Conference services are temporarily unavailable')).toBeInTheDocument()
+    expect(screen.getByText('Conference services are temporarily unavailable. Please try again shortly.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument()
     expect(screen.queryByText(/Sam Carter/)).not.toBeInTheDocument()
+  })
+
+  it('gives connection advice instead when the device is offline (Phase 014)', async () => {
+    useFake({ tableErrors: { sessions: true } })
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      renderRoute('/c/oes2027')
+      expect(await screen.findByText('Connect to the internet and try again.')).toBeInTheDocument()
+      expect(screen.queryByText(/temporarily unavailable/)).not.toBeInTheDocument()
+    } finally {
+      onLine.mockRestore()
+    }
   })
 
   it('ignores prototype browser data: a stored demo session grants nothing', async () => {

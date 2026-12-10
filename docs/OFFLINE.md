@@ -31,3 +31,4 @@ Saved information can be out of date; announcements reach the device only when i
 ## Verification
 - Unit: `src/offline/snapshot.test.ts`; live integration `src/app/liveOffline.test.tsx` (anonymous client, no private data or signed URLs, failed save keeps the old copy, remove, cold launch with, without, expired and corrupt copies, online-required pages, reconnect, not-found removal).
 - Browser: `scripts/pwa-browser-check.mjs` inspects IndexedDB and Cache Storage after signed-in browsing and saving, launches offline with `context.setOffline(true)`, and reconnects.
+- Phase 014 re-run (2026-12-10, OES build): all offline checks in `scripts/pwa-browser-check.mjs` pass; snapshot contents unchanged (public data only, no file links or personal data).

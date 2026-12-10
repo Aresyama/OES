@@ -215,3 +215,13 @@ describe('brand color contrast (Phase 014)', () => {
     expect(validateFields(fields, { primary_color: '#4C8363' })).toEqual({ primary_color: 'too light' })
   })
 })
+
+describe('service outages (Phase 014)', () => {
+  it('reports server errors as temporarily unavailable, not as a rejected change', () => {
+    const outage = classifyAdminError({ message: 'Service Unavailable', code: '', status: 503 })
+    expect(outage.kind).toBe('unavailable')
+    expect(outage.message).toContain('Conference services are temporarily unavailable. Please try again shortly.')
+    expect(classifyAdminError({ message: 'Failed to fetch', name: 'TypeError' }).kind).toBe('network')
+    expect(classifyAdminError({ message: 'permission denied', code: '42501', status: 403 }).kind).toBe('denied')
+  })
+})

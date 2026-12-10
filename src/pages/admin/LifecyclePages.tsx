@@ -480,12 +480,12 @@ export function CreateNextConferencePage() {
           </div>
           <Alert tone="info">Review all copied information before publishing the new conference.</Alert>
           <ErrorAlert error={error} />
-          {error && (error.kind === 'network' || error.kind === 'unknown') && (
+          {error && (error.kind === 'network' || error.kind === 'unavailable' || error.kind === 'unknown') && (
             <p className="text-meta">It is safe to try again: if the conference was already created, it is not created twice.</p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void create()} loading={busy}>
-              {error && (error.kind === 'network' || error.kind === 'unknown') ? 'Try again' : 'Create draft conference'}
+              {error && (error.kind === 'network' || error.kind === 'unavailable' || error.kind === 'unknown') ? 'Try again' : 'Create draft conference'}
             </Button>
             <Button variant="ghost" onClick={() => setStep('configuration')} disabled={busy}>
               Back

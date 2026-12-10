@@ -13,6 +13,7 @@ export type AdminErrorKind =
   | 'dependency'
   | 'not-found'
   | 'network'
+  | 'unavailable'
   | 'unknown'
 
 export interface AdminError {
@@ -126,6 +127,10 @@ export function classifyAdminError(raw: unknown): AdminError {
     // Messages raised by our own triggers are written for organizers.
     if (!/violates|relation|column|syntax|invalid input/i.test(message) && message) return { kind: 'validation', message, hint }
     return { kind: 'validation', message: 'Some values are not valid. Check the form and try again.', hint }
+  }
+  if (Number(error.status) >= 500) {
+    // The service answered with a server error (for example a paused or overloaded project).
+    return { kind: 'unavailable', message: 'Conference services are temporarily unavailable. Please try again shortly. Your changes have not been lost on this page.', hint }
   }
   if (isNetworkError(error)) {
     return { kind: 'network', message: "We couldn't reach the server. Check your connection; your changes have not been lost on this page.", hint }

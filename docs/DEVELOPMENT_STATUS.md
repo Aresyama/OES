@@ -1,11 +1,13 @@
 # Development Status
 
-**Current phase:** 014, production hardening, official branding and operational readiness: in progress on `development` (workstreams A to C committed). Hosted rollout needs owner steps (Edge Function deployment, migration via SQL Editor, Turnstile keys); see COMPLETION_REPORT_PHASE_014.md once written. Do not start Phase 015 without its specification.
+**Current phase:** 014, production hardening, official branding and operational readiness: in progress on `development` (workstreams A to E committed). Hosted rollout needs owner steps (Edge Function deployment, migration via SQL Editor, Turnstile keys); see COMPLETION_REPORT_PHASE_014.md once written. Do not start Phase 015 without its specification.
 
 ## Phase 014 (2026-12-10)
 - A (branding, `03fc212`): supplied OES PNG kept unmodified as master; derived logos and install icons (`scripts/derive-oes-brand-assets.py`); build-time install brand (`VITE_INSTALL_BRAND`, `oes` on the `development` branch, MeetCairn default); generated `_headers` with environment-specific CSP; brand color contrast checks in Settings. Docs: BRANDING.md.
 - B (security, `c2a4607`): migration `20261210190000_phase014_security_hardening` (8-hour administrator MFA age; trusted server-side file validation states), Edge Function `validate-conference-asset`, suite 16 (48 assertions), 15-minute signed URLs, two-connection concurrency checks on local PostgreSQL 16 (16 of 16 pass). Not yet applied on dev.
 - C (authentication, `df28bca`): optional Turnstile check for code requests, clearer rate-limit, CAPTCHA, offline and outage copy, administrator 30-minute inactivity lock and 8-hour re-verification prompt. Docs: AUTHENTICATION_CAPACITY.md.
+- D (performance and accessibility, `14bc960`): `scripts/perf-a11y-browser-check.mjs` (throttled Chromium, generated CSP applied, 250-listing fixture): all pages paint in under 2.5 s, no axe or CSP violations; a lazy split of signed-in pages was measured and reverted. Admin browser check extended to the lock dialog and file check badges. Docs: ACCESSIBILITY_REVIEW.md, PRODUCTION_READINESS.md (performance).
+- E (offline and installed app): PWA browser check 105 of 105 with OES branding; PWA.md updated for brand-driven identity, icon update behavior, iPhone and Android procedures. Outage handling: conference pages say "Conference services are temporarily unavailable. Please try again shortly." when online and connection advice when offline; administration reports server errors (5xx) the same way.
 
 ## Phase 013 (2026-12-10)
 - Stage A (PWA): MeetCairn manifest (id and start `/`, standalone, icons 192/512/maskable, Apple touch icon), custom service worker from `pwa/` (explicit precache of this build's shell, no runtime caching, Supabase and non-GET never intercepted), install page with prompt and platform steps, update banner held back by unsaved work, rollback with `VITE_SERVICE_WORKER=off`. Docs: PWA.md.

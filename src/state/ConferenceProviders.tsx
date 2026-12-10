@@ -1,3 +1,4 @@
+import { serviceProblem } from '../content/serviceCopy'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Avatar } from '../components/ui/Avatar'
@@ -139,11 +140,7 @@ function ConferenceDataProvider({
   if (snapshot.status === 'error') {
     return (
       <main className="mx-auto max-w-xl px-6 py-12">
-        <ErrorState
-          title="The conference could not be loaded"
-          description="Check your connection and try again."
-          onRetry={refresh}
-        />
+        <ErrorState {...serviceProblem()} onRetry={refresh} />
       </main>
     )
   }
