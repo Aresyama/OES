@@ -30,7 +30,7 @@ After the first visit, the service worker serves the whole shell from cache, so 
 | Database authorization | Ready, pending owner application of `20261210190000` and `ALL_SUITES.sql` on development | SECURITY_REVIEW.md |
 | Trusted file validation | Implemented and tested locally; **pending Edge Function deployment** and hosted test | STORAGE.md |
 | Authentication capacity | **Not ready for opening day on free Resend** (100 emails per day); settings changes needed for the event window | AUTHENTICATION_CAPACITY.md |
-| Turnstile | Implemented; off until the owner creates the widget and enables enforcement | AUTHENTICATION_CAPACITY.md |
+| Turnstile | Enabled and enforced on development (2026-12-11); production needs its own widget | AUTHENTICATION_CAPACITY.md |
 | Administrator session policy | Ready (8 hours server, 30 minutes interface) | |
 | Accessibility | Automated checks clean; **manual screen-reader testing outstanding**; institutional review required | ACCESSIBILITY_REVIEW.md |
 | Performance | Ready at event scale (measured locally) | Re-measure on the production domain |
@@ -48,7 +48,7 @@ Overall: **ready for continued demonstration on development; not yet ready for p
 4. Upload the OES logo (`phase-014/branding/oes-logo-full-1200.png`) in Settings and set the recommended colors; check the attendee home page.
 5. Browser developer tools on attendee, sign-in, administration and upload pages: no Content Security Policy errors; response headers match SECURITY_REVIEW.md.
 6. Administrator: leave administration idle 30 minutes: lock appears; enter the code: same page, input kept.
-7. Turnstile (after the owner creates the widget): challenge appears, code request works, then enable enforcement and repeat.
+7. ~~Turnstile~~: challenge and enforced sign-in passed 2026-12-11.
 8. Android: installed app updates to the OES name and icon (or reinstall); offline steps.
 9. ~~iPhone~~: install, sign-in and offline launch passed 2026-12-11.
 10. Screen readers: ACCESSIBILITY_REVIEW.md procedures (at least TalkBack or VoiceOver, plus NVDA or Narrator for administration).

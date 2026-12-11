@@ -22,7 +22,7 @@ The Supabase docs describe the `/otp` limit as project-wide, while the developme
 ## Development values (owner-reported 2026-12-05; not re-read in Phase 014)
 The Supabase MCP connection cannot read Auth configuration, so these could not be re-verified from here. Emails sent 25 per hour; sign-ins 30 per 5 minutes; verifications 30 per 5 minutes; token refreshes 150 per 5 minutes; interval per address 60 seconds; OTP length 6; OTP expiry 600 seconds; custom SMTP through Resend (`no-reply@auth.meetcairn.app`), tracking off; TOTP MFA enabled; CAPTCHA off.
 
-**Development status (2026-12-11):** Turnstile widget "OES Development" (hostname `development.oes-dev.pages.dev`, Managed) created; site key set in the Pages Preview environment; the challenge shows and passes on the development site. Supabase enforcement: see the enablement order below.
+**Development status (2026-12-11):** Turnstile widget "OES Development" (hostname `development.oes-dev.pages.dev`, Managed) created; site key set in the Pages Preview environment; the challenge shows and passes on the development site. Supabase CAPTCHA enforcement (Turnstile, secret key in Supabase) enabled by the owner 2026-12-11; sign-in verified working afterwards.
 
 **Owner verification (Phase 014 step):** open each page and compare with the table in "Settings inventory" below; report differences only.
 
