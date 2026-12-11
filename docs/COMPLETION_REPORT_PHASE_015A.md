@@ -15,7 +15,8 @@ All Phase 014 implementation and verified results are reused unchanged: 693 data
 The twelve Phase 014 items are consolidated in PRODUCTION_READINESS.md "Outstanding acceptance checklist":
 - **Accepted and kept:** suites on development, Edge Function and file checks, logo and colors, Turnstile, Auth settings, Android and iPhone installation and offline, Phase 013 steps 1 to 16, 19 and 20.
 - **Automated in this phase:** see section 13.
-- **Owner, one account (not yet done):** A1 hosted CSP, A2 30-minute inactivity lock, A3 8-hour reauthentication, A4 file validation regression, A5 file replacement, A6 speaker information copied into an unsaved profile draft, A7 pre-demonstration checklist.
+- **Owner results after the report:** A1 hosted CSP passed 2026-12-11 (owner: no CSP errors across the pages; screenshot of the `Content-Security-Policy` header shows only `'self'`, the development Supabase origin and `challenges.cloudflare.com`).
+- **Owner, one account (not yet done):** A2 30-minute inactivity lock, A3 8-hour reauthentication, A4 file validation regression, A5 file replacement, A6 speaker information copied into an unsaved profile draft, A7 pre-demonstration checklist.
 - **Needs a second person, account or device (not yet done):** B1 two-account directory and email-consent withdrawal, B2 speaker-identification withdrawal, B3 speaker-account unlinking (on the second account's link, never the owner's), B4 account isolation on a shared device, B5 experienced screen-reader user.
 
 None of these is represented as passed.
