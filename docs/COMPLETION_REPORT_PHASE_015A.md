@@ -16,7 +16,8 @@ The twelve Phase 014 items are consolidated in PRODUCTION_READINESS.md "Outstand
 - **Accepted and kept:** suites on development, Edge Function and file checks, logo and colors, Turnstile, Auth settings, Android and iPhone installation and offline, Phase 013 steps 1 to 16, 19 and 20.
 - **Automated in this phase:** see section 13.
 - **Owner results after the report:** A1 hosted CSP passed 2026-12-11 (owner: no CSP errors across the pages; screenshot of the `Content-Security-Policy` header shows only `'self'`, the development Supabase origin and `challenges.cloudflare.com`).
-- **Owner, one account (not yet done):** A2 30-minute inactivity lock, A3 8-hour reauthentication, A4 file validation regression, A5 file replacement, A6 speaker information copied into an unsaved profile draft, A7 pre-demonstration checklist.
+- **Owner results 2026-12-11 (continued):** A2 inactivity lock, A3 8-hour reauthentication, A5 file replacement and A6 speaker information copied into an unsaved draft passed.
+- **Owner, one account (not yet done):** A4 file validation regression (instructions corrected: uploads happen in the form that uses the file), A7 pre-demonstration checklist.
 - **Needs a second person, account or device (not yet done):** B1 two-account directory and email-consent withdrawal, B2 speaker-identification withdrawal, B3 speaker-account unlinking (on the second account's link, never the owner's), B4 account isolation on a shared device, B5 experienced screen-reader user.
 
 None of these is represented as passed.
@@ -50,7 +51,7 @@ OWNER_DECISIONS.md: D1 to D16, each marked as needed before private preparation 
 
 ## 12. Remaining production blockers
 Before private production preparation: D2 start date, D3 domain, D4 billing approval (if paid plans are used), D5 organizers, D11 backup destination, D12 file-upload risk, D15 applicable institutional reviews; then runbook steps 1 to 22.
-Before attendee onboarding: D1 dates, D6 DSE mappings, D7 participant data authorization, D8 privacy notice, D9 retention, D10 directory closure, D13 inactivity policy, D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items A1 to A6 and B1 to B4, and the public launch checklist.
+Before attendee onboarding: D1 dates, D6 DSE mappings, D7 participant data authorization, D8 privacy notice, D9 retention, D10 directory closure, D13 inactivity policy, D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items A4 and B1 to B4, and the public launch checklist.
 
 ## 13. Tests executed
 | Check | Result |
