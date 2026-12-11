@@ -22,6 +22,8 @@ The Supabase docs describe the `/otp` limit as project-wide, while the developme
 ## Development values (owner-reported 2026-12-05; not re-read in Phase 014)
 The Supabase MCP connection cannot read Auth configuration, so these could not be re-verified from here. Emails sent 25 per hour; sign-ins 30 per 5 minutes; verifications 30 per 5 minutes; token refreshes 150 per 5 minutes; interval per address 60 seconds; OTP length 6; OTP expiry 600 seconds; custom SMTP through Resend (`no-reply@auth.meetcairn.app`), tracking off; TOTP MFA enabled; CAPTCHA off.
 
+**Development status (2026-12-11):** Turnstile widget "OES Development" (hostname `development.oes-dev.pages.dev`, Managed) created; site key set in the Pages Preview environment; the challenge shows and passes on the development site. Supabase enforcement: see the enablement order below.
+
 **Owner verification (Phase 014 step):** open each page and compare with the table in "Settings inventory" below; report differences only.
 
 ## Calculations
@@ -46,7 +48,7 @@ Implemented in the frontend in Phase 014 (`src/auth/CaptchaChallenge.tsx`). Shar
 
 **Enablement order (owner, development first):**
 1. Cloudflare dashboard > Turnstile > Add widget: name "OES development", hostname `development.oes-dev.pages.dev` (production later gets its own widget), mode Managed. Keep the secret key private.
-2. Cloudflare Pages `oes-dev` > Settings > Environment variables > Preview: add `VITE_TURNSTILE_SITE_KEY` (the public site key). Redeploy `development`.
+2. Cloudflare Pages `oes-dev` > Settings > Environment variables > **Preview** (not Production: the `development` branch builds as a preview): add `VITE_TURNSTILE_SITE_KEY` (the public site key). Redeploy `development`.
 3. Check on the hosted site that the challenge appears and the send button enables. Codes still work because enforcement is still off.
 4. Supabase dashboard (development) > Authentication > Bot and Abuse Protection (Attack Protection): enable CAPTCHA protection, provider Turnstile, paste the **secret** key. Save.
 5. Sign in again: it must still work. Then test a failure (block `challenges.cloudflare.com` in browser developer tools): sending must stay disabled with the blocked message.
