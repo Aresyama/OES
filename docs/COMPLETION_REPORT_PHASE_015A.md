@@ -52,8 +52,8 @@ OWNER_DECISIONS.md: D1 to D16, each marked as needed before private preparation 
 
 ## 12. Remaining production blockers
 Owner decisions recorded 2026-12-11 (OWNER_DECISIONS.md): dates June 9 to 11, 2027; preparation underway, with committees to use administration after next week's demonstration (so Phase 015B is likely needed around January); domain `oes.meetcairn.app`; billing; administrators; DSE mappings; retention; directory closure; backups; inactivity policy; indexing at launch.
-Before private production preparation: Phase 015B approval, D12 file-upload risk, D15 whether Humboldt requires reviews, and the single-role caveat in D5 (committee members with portal access can see registrations); then runbook steps 1 to 22.
-Before attendee onboarding: D7 written OES agreement for participant data, D8 privacy notice, D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items B1 to B4, and the public launch checklist.
+Before private production preparation: Phase 015B approval, D15 confirmation that the app is not paid from a university account (D12 accepted 2026-12-11), and the single-role caveat in D5 (committee members with portal access can see registrations); then runbook steps 1 to 22.
+Before attendee onboarding: D7 written OES agreement for participant data, D8 privacy notice approval (draft in PRIVACY_NOTICE_DRAFT.md), D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items B1 to B4, and the public launch checklist.
 
 ## 13. Tests executed
 | Check | Result |

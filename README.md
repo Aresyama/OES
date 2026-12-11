@@ -94,5 +94,6 @@ Branch `development` deploys automatically to Cloudflare Pages (access-restricte
 - `docs/PRODUCTION_ACTIVATION_RUNBOOK.md`: ordered production activation and private preparation (Phase 015B)
 - `docs/PUBLIC_LAUNCH_CHECKLIST.md`: public launch (Phase 015C)
 - `docs/SEASONAL_MAINTENANCE.md`: quiet-period, demonstration and pre-activation checklists
-- `docs/OWNER_DECISIONS.md`: open owner decisions
+- `docs/OWNER_DECISIONS.md`: owner decisions
+- `docs/PRIVACY_NOTICE_DRAFT.md`: attendee privacy notice draft (not yet approved)
 - `docs/PRODUCTION_READINESS.md`: readiness classification and outstanding acceptance tests

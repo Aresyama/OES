@@ -13,7 +13,7 @@ Responsible: owner unless stated; "organizers" are the authorized organizers.
 
 ## Data and privacy
 - [ ] **Participant import authorized** (D7): who may import, from which DSE export, on which computer; then import and review the preview before committing.
-- [ ] **Privacy notice approved and published** in the app's information pages (D8).
+- [ ] **Privacy notice approved and published** in the app's information pages (D8; draft in PRIVACY_NOTICE_DRAFT.md).
 - [ ] **Retention and deletion policy approved** (D9), including directory closure timing (D10).
 
 ## Infrastructure and operations

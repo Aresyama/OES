@@ -174,7 +174,7 @@ B1. **Site restriction (Cloudflare Access on the production Pages project and do
 
 B2. **Account restriction (Supabase Auth):** "Allow new users to sign up" off during preparation. The operator creates each organizer's account in Dashboard > Authentication > Users > Add user (email only, no password, auto-confirm). Existing users still sign in with email codes; unknown addresses cannot create accounts through the public API. Verify in step 21 that an unknown address is refused (the app shows "Something went wrong while signing in"; only organizers behind B1 can reach the form) and that organizers can sign in.
 
-B3. **Content:** organizers follow ORGANIZER_GUIDE.md: program, speakers, venues, information, resources, sponsors, logo, colors, registration destination (official values only; unknown values stay "to be announced"). Speaker photos and PDFs pass the server check. Speaker-account links wait until speakers have accounts after launch.
+B3. **Content:** organizers follow ORGANIZER_GUIDE.md and publish the approved privacy notice (PRIVACY_NOTICE_DRAFT.md) as a Conference information item: program, speakers, venues, information, resources, sponsors, logo, colors, registration destination (official values only; unknown values stay "to be announced"). Speaker photos and PDFs pass the server check. Speaker-account links wait until speakers have accounts after launch.
 
 B4. **No participant data yet:** no registration import and no manual registrations of real attendees until the participant data-handling authorization exists (OWNER_DECISIONS.md D7). Development data is never copied into production, wholesale or in part; only content re-entered by organizers or imported from approved sources.
 
