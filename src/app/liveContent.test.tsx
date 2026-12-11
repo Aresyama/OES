@@ -226,6 +226,39 @@ describe('help and navigation', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Schedule' })).toBeInTheDocument()
   })
 
+  it('shows the privacy notice from the organizers\' "Privacy" information item, linked from Help', async () => {
+    const privacy = {
+      ...(liveTables.information_items[0] as Record<string, unknown>),
+      id: 'info-privacy',
+      title: 'Privacy notice',
+      category: ' Privacy ',
+      content: 'What we collect.\nYour email address.\n\nWho can see it.',
+      is_pending: false,
+      display_order: 9,
+    }
+    useFake({ information_items: [...liveTables.information_items, privacy] })
+    const user = userEvent.setup()
+    const view = renderRoute('/c/oes2027/help')
+    await screen.findByRole('heading', { level: 1, name: 'Help' })
+    await user.click(screen.getByRole('link', { name: 'Privacy' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Privacy notice' })).toBeInTheDocument()
+    const notice = screen.getByRole('region', { name: 'Privacy notice' })
+    expect(within(notice).getAllByText(/./, { selector: 'p' })).toHaveLength(2)
+    expect(within(notice).getByText(/Your email address/)).toBeInTheDocument()
+    expect(await axeViolations()).toEqual([])
+    view.unmount()
+
+    renderRoute('/c/oes2027/info')
+    await screen.findByRole('heading', { level: 2, name: 'Parking' })
+    expect(screen.queryByRole('heading', { name: 'Privacy notice' })).toBeNull()
+  })
+
+  it('says the privacy notice is coming when none is published', async () => {
+    useFake()
+    renderRoute('/c/oes2027/privacy')
+    expect(await screen.findByRole('heading', { name: 'Privacy notice coming soon' })).toBeInTheDocument()
+  })
+
   it('has no accessibility violations on announcements, resources and help', async () => {
     useFake({
       announcements: [announcement('Urgent one', { priority: 'urgent' })],

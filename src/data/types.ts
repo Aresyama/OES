@@ -154,6 +154,8 @@ export interface ConferenceInformationItem {
   /** True when the item is a placeholder awaiting confirmed information. */
   isPending: boolean
   order: number
+  /** Organizer-chosen category; "Privacy" marks the conference's privacy notice. */
+  category?: string | null
 }
 
 export interface AttendeeProfile {

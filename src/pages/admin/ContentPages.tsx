@@ -442,7 +442,7 @@ const infoConfig: EntityConfig<InformationRow> = {
       kind: 'text',
       max: 100,
       suggestions: [...new Set(rows.map((r) => r.category).filter((c): c is string => Boolean(c)))],
-      hint: 'Such as Travel, Lodging, Accessibility or Code of conduct.',
+      hint: 'Such as Travel, Lodging, Accessibility or Code of conduct. Use Privacy for the privacy notice linked from Help.',
     },
     { name: 'content', label: 'Content', kind: 'textarea', required: true, max: 10000, hint: 'Plain text. Line breaks are kept.' },
     { name: 'is_pending', label: 'Details still to be announced', kind: 'checkbox', hint: 'Shows a "to be announced" label.' },

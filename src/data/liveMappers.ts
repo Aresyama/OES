@@ -207,6 +207,7 @@ export const toInformationItem = (r: Tables<'information_items'>): ConferenceInf
   body: r.content,
   isPending: r.is_pending,
   order: r.display_order,
+  category: r.category,
 })
 
 export type DirectoryRow = Pick<

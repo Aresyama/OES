@@ -12,6 +12,7 @@ export const conferenceSections = {
   sponsors: 'sponsors',
   resources: 'resources',
   help: 'help',
+  privacy: 'privacy',
   install: 'install',
   offline: 'offline',
   myPresentations: 'my-presentations',

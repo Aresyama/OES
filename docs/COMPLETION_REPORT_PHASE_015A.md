@@ -29,6 +29,8 @@ None of these is represented as passed.
 
 No authorization or database defect was found; no migration was needed.
 
+**Owner-requested addition (2026-12-11):** a Privacy page. The published Conference information item with category "Privacy" appears at `/c/<slug>/privacy`, linked at the bottom of Help, and is left out of the information list (DECISIONS 132). Verified: `npm run check` 482 tests pass (2 new), PWA browser check 105 of 105, release build check passed.
+
 ## 5. Security release classification
 SECURITY_REVIEW.md "Phase 015A release review": every requirement in the specification is confirmed (8-hour MFA age in the database, interface-only inactivity lock documented, no direct-API validation bypass, Edge Function checks the caller itself, pending or failed files never public, legacy revalidation procedure, 15-minute signed links, no private data in offline caches, reconciliation and revocation intact, credentials isolated). PDF residual risk without malware scanning is documented; no paid scanner was added. `npm audit` 0 vulnerabilities is not presented as proof of absence. **No material unresolved security defect.** Security-related production blockers: production-domain verification (runbook step 21), production Turnstile enforcement (step 11), owner decisions D12 and D13.
 

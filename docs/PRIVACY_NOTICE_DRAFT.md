@@ -1,14 +1,14 @@
 # Privacy notice (draft for OES 2027)
 
-Status: **draft, not approved** (OWNER_DECISIONS.md D8). Prepared 2026-12-11 from PRIVACY_DATA_INVENTORY.md and the owner's retention decisions. Text in [brackets] must be filled in or confirmed before publication. Not legal advice.
+Status: **draft, not approved** (OWNER_DECISIONS.md D8). Prepared 2026-12-11 from PRIVACY_DATA_INVENTORY.md and the owner's retention decisions. Owner wording and hosting region added 2026-12-11. Text in [brackets] must still be filled in before publication. Not legal advice.
 
-**Where it goes:** in production, an organizer adds it in Admin > Conference information as a published item titled "Privacy", during private preparation (PRODUCTION_ACTIVATION_RUNBOOK.md section B3), so it is visible before anyone is invited (PUBLIC_LAUNCH_CHECKLIST.md). The registration confirmation and the OES web page that link to the app can link to it too. The app itself has no separate privacy page.
+**Where it goes:** Admin > Conference information > add an item with category **Privacy**, paste the text below (blank lines separate paragraphs), and publish. The app shows it on its own Privacy page (`/c/<slug>/privacy`), linked at the bottom of Help, and leaves it out of the Conference information list. In production this is done during private preparation (PRODUCTION_ACTIVATION_RUNBOOK.md section B3), before anyone is invited. The registration confirmation and the OES web page can link to that address too.
 
 ---
 
 ## Privacy
 
-The Outdoor Economy Summit app is run for the Outdoor Economy Summit by MeetCairn, an independent conference app, operated by [operator name]. It is not a Cal Poly Humboldt service. [Confirm this wording with Gen and Calder.]
+The Outdoor Economy Summit app is run for the Outdoor Economy Summit by MeetCairn, an independent conference app, developed by and for the Outdoor Economy Summit by members of its team. Using it is entirely optional.
 
 **What we collect**
 - **Your email address,** to send you a sign-in code. There are no passwords.
@@ -22,7 +22,7 @@ The Outdoor Economy Summit app is run for the Outdoor Economy Summit by MeetCair
 - Speaker information shown in the program is provided by the organizers with the speakers' agreement.
 
 **Services we use**
-Supabase (database and sign-in, [region: confirm]), Cloudflare (website hosting and a bot check on the sign-in form) and Resend (sending sign-in codes). They process data only to run the app. There are no ads, analytics or tracking.
+Supabase (database and sign-in, hosted in the western United States, Northern California), Cloudflare (website hosting and a bot check on the sign-in form) and Resend (sending sign-in codes). They process data only to run the app. There are no ads, analytics or tracking.
 
 **On your device**
 The app keeps your sign-in on your device until you sign out, and it can save the public schedule for offline use. On a shared device, sign out when you are done.

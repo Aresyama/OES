@@ -138,7 +138,7 @@ const contentChecks: Record<string, Check> = {
   sponsors: list(
     shape({ id: str, conferenceId: str, name: str, tier: strOrNull, description: strOrNull, logoUrl: (v) => v === null, websiteUrl: strOrNull, isPlaceholder: bool, order: num }),
   ),
-  information: list(shape({ id: str, conferenceId: str, title: str, body: str, isPending: bool, order: num })),
+  information: list(shape({ id: str, conferenceId: str, title: str, body: str, isPending: bool, order: num }, { category: strOrNull })),
 }
 
 /**

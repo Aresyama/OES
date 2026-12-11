@@ -5,6 +5,7 @@
 ## Phase 015A (2026-12-11)
 - Release candidate inventory: RELEASE_CANDIDATE.md (development migrations, types and advisors re-checked; Edge Function copy matches the repository).
 - Defect fixed: a hosted production build without `VITE_INSTALL_BRAND` would have fallen back to the generic MeetCairn installed brand. Cloudflare Pages builds of any branch other than `development` now refuse incomplete or development configuration (`deploy/releaseGuard.ts`, 4 tests). Live builds also no longer carry unreachable prototype labels (`prototypeConfig.ts` folds at build time). `scripts/verify-release-build.mjs` checks a finished build.
+- Privacy page (owner request): `/c/:slug/privacy` shows the published information item with category "Privacy", linked from Help (2 tests); draft text in PRIVACY_NOTICE_DRAFT.md.
 - Docs: PRODUCTION_READINESS.md (outstanding acceptance checklist A1–A7, B1–B5), SECURITY_REVIEW.md (release review), BACKUP_AND_RECOVERY.md (hosted recovery procedure), new SEASONAL_MAINTENANCE.md, PRODUCTION_ACTIVATION_RUNBOOK.md (replaces PRODUCTION_DEPLOYMENT.md), PUBLIC_LAUNCH_CHECKLIST.md, OWNER_DECISIONS.md; DEMONSTRATION_GUIDE version and branding checks.
 
 ## Phase 014 (2026-12-10)

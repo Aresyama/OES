@@ -16,12 +16,17 @@ import { PageHeader, SectionHeader } from '../../components/ui/Headers'
 import { EmptyState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
 import type { OrganizerContact } from '../../conference/types'
+import type { ConferenceInformationItem } from '../../data/types'
 import { conferencePath, entityPath } from '../../conference/paths'
 import { announcementPriorityLabel, publishedAnnouncements } from '../../data/selectors'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { formatDateTime } from '../../lib/time'
 import { useClock, useConferenceData } from '../../state/contexts'
 import { BackLink, EntityNotFound } from './shared'
+
+/** The category organizers give the information item that is the conference's privacy notice. */
+const PRIVACY_CATEGORY = 'privacy'
+const isPrivacyItem = (item: ConferenceInformationItem) => item.category?.trim().toLowerCase() === PRIVACY_CATEGORY
 
 function useMoreBack() {
   const conference = useConference()
@@ -253,7 +258,7 @@ export function InfoPage() {
   const index = useConferenceData()
   const back = useMoreBack()
   useDocumentTitle('Conference information', conference.shortName)
-  const items = [...index.content.information].sort((a, b) => a.order - b.order)
+  const items = index.content.information.filter((i) => !isPrivacyItem(i)).sort((a, b) => a.order - b.order)
   return (
     <div className="flex flex-col gap-6">
       {back}
@@ -508,6 +513,41 @@ export function HelpPage() {
         </ul>
       </HelpSection>
       <OrganizerContactSection contact={contact} />
+      <p className="text-meta text-text-secondary">
+        <Link to={conferencePath(conference.slug, 'privacy')} className="underline underline-offset-4">
+          Privacy
+        </Link>
+      </p>
+    </div>
+  )
+}
+
+/** The conference's privacy notice: the published information item whose category is "Privacy". */
+export function PrivacyPage() {
+  const conference = useConference()
+  const index = useConferenceData()
+  useDocumentTitle('Privacy', conference.shortName)
+  const notice = [...index.content.information].sort((a, b) => a.order - b.order).find(isPrivacyItem)
+  return (
+    <div className="flex flex-col gap-6">
+      <BackLink to={conferencePath(conference.slug, 'help')} label="Back to Help" />
+      <PageHeader title={notice?.title ?? 'Privacy'} />
+      {notice ? (
+        <Card as="section" aria-label="Privacy notice" className="flex flex-col gap-3">
+          {notice.isPending && <Badge tone="neutral">To be confirmed</Badge>}
+          {notice.body
+            .split(/\n\s*\n/)
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
+            .map((paragraph, i) => (
+              <p key={i} className="text-body whitespace-pre-line">
+                {paragraph}
+              </p>
+            ))}
+        </Card>
+      ) : (
+        <EmptyState icon={<Info size={24} />} title="Privacy notice coming soon" description="The organizers will publish the privacy notice here." />
+      )}
     </div>
   )
 }
