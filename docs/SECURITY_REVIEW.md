@@ -26,7 +26,7 @@ Technical review by the development team on 2026-12-10. It does not replace the 
 | Audit events | Actor, action, entity id and minimal metadata; no file names, emails or contents in Phase 014 events | OK |
 | Cascades | Deleting a conference cascades to its content and memberships; only trusted operators can delete conferences (no client grant) | OK |
 
-Advisors on development (2026-12-10, before applying `20261210190000`): security INFO `rls_enabled_no_policy` ×3 (intentional), WARN leaked-password protection (passwords are not used; enabling it is harmless and recommended to silence the warning); performance INFO unused indexes ×19 (foreign-key and lookup indexes on a small development dataset; keep). Re-run after the owner applies the migration.
+Advisors on development (2026-12-10, before applying `20261210190000`): security INFO `rls_enabled_no_policy` ×3 (intentional), WARN leaked-password protection (passwords are not used; the setting needs the Pro plan, so the warning is accepted on Free); performance INFO unused indexes ×19 (foreign-key and lookup indexes on a small development dataset; keep). Re-run after the owner applies the migration.
 
 ## Trusted file validation
 - Edge Function `validate-conference-asset` (Deno). Called by the administrator's browser after upload; it authenticates with the caller's own token and calls `admin_asset_validation_target`, which requires an assigned administrator at aal2 and returns the storage path from the database record (callers never supply paths).
@@ -60,6 +60,6 @@ Generated at build time (`deploy/securityHeadersPlugin.ts` → `dist/_headers`),
 ## Open items (owner or Phase 015)
 1. Apply `20261210190000` on development (SQL Editor), deploy the Edge Function, run `ALL_SUITES.sql`, re-run advisors.
 2. Hosted CSP and header verification on the development site.
-3. Enable Turnstile (AUTHENTICATION_CAPACITY.md order).
-4. Enable leaked-password protection (harmless; silences the WARN) or document acceptance.
+3. ~~Enable Turnstile~~ Done on development 2026-12-11.
+4. Leaked-password protection is a Pro-plan feature; the WARN is accepted on Free (no passwords are used) and can be switched on with Pro.
 5. Production: separate Turnstile widget, Supabase URL in CSP, `ALLOWED_ORIGINS=https://meetcairn.app`.

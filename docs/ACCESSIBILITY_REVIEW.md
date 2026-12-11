@@ -22,7 +22,7 @@ Automated tools find roughly a third of WCAG issues. The manual procedures below
 
 ## Known gaps
 - Real Turnstile behavior with screen readers is untested here (no site key in this environment).
-- Screen-reader testing has not been performed by the team; procedures follow.
+- Screen-reader testing: the owner tried TalkBack on Android on 2026-12-11. Content was read, but the result is inconclusive for a first-time user. A pass by an experienced screen-reader user (for example through the university's accessibility office) is recommended before production.
 - PDF resources uploaded by organizers are not checked for accessibility (tagging, reading order). Organizers must supply accessible PDFs (ORGANIZER_GUIDE.md).
 - Map links and external registration pages are outside this app's control.
 

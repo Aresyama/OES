@@ -51,7 +51,7 @@ Overall: **ready for continued demonstration on development; not yet ready for p
 7. ~~Turnstile~~: challenge and enforced sign-in passed 2026-12-11.
 8. Android: installed app updates to the OES name and icon (or reinstall); offline steps.
 9. ~~iPhone~~: install, sign-in and offline launch passed 2026-12-11.
-10. Screen readers: ACCESSIBILITY_REVIEW.md procedures (at least TalkBack or VoiceOver, plus NVDA or Narrator for administration).
+10. Screen readers (owner TalkBack attempt 2026-12-11 inconclusive; needs an experienced user): ACCESSIBILITY_REVIEW.md procedures (at least TalkBack or VoiceOver, plus NVDA or Narrator for administration).
 11. Phase 013 steps not separately reported: 17, 18 (copy to draft, nothing saved until Save changes), 21 to 23 (speaker setting off, public page, unlink).
 12. Pre-demonstration checklist (DEMONSTRATION_GUIDE.md section 4) once before the next demonstration.
 

@@ -17,14 +17,13 @@ Planning for the Outdoor Economy Summit 2027: up to 250 attendees over 3 days, a
 | Supabase Free | 50,000 MAU, paused after 1 week of inactivity, no downloadable backups | | [Supabase pricing](https://supabase.com/pricing) |
 | Cloudflare Turnstile | Free | | Cloudflare |
 
-The Supabase docs describe the `/otp` limit as project-wide, while the development dashboard values reported in Phase 006 were "30 per 5 minutes per IP". Confirm the label in **Authentication > Rate Limits** before relying on either reading; the recommendations below are safe under both.
+The Supabase docs describe the `/otp` limit as project-wide, while the development dashboard values reported in Phase 006 were "30 per 5 minutes per IP". The development dashboard (2026-12-11) labels sign-ups and sign-ins, token verifications and token refreshes as **per IP address**, so plan for the per-IP reading.
 
-## Development values (owner-reported 2026-12-05; not re-read in Phase 014)
-The Supabase MCP connection cannot read Auth configuration, so these could not be re-verified from here. Emails sent 25 per hour; sign-ins 30 per 5 minutes; verifications 30 per 5 minutes; token refreshes 150 per 5 minutes; interval per address 60 seconds; OTP length 6; OTP expiry 600 seconds; custom SMTP through Resend (`no-reply@auth.meetcairn.app`), tracking off; TOTP MFA enabled; CAPTCHA off.
+## Development values (verified from dashboard screenshots 2026-12-11)
+The Supabase MCP connection cannot read Auth configuration; the owner supplied screenshots of Rate Limits and the Email provider on 2026-12-11 and every value matched. Emails sent 25 per hour; sign-ins 30 per 5 minutes; verifications 30 per 5 minutes; token refreshes 150 per 5 minutes; interval per address 60 seconds; OTP length 6; OTP expiry 600 seconds; custom SMTP through Resend (`no-reply@auth.meetcairn.app`), tracking off; TOTP MFA enabled; CAPTCHA (Turnstile) on since 2026-12-11; IP address forwarding off; secure email change on.
 
 **Development status (2026-12-11):** Turnstile widget "OES Development" (hostname `development.oes-dev.pages.dev`, Managed) created; site key set in the Pages Preview environment; the challenge shows and passes on the development site. Supabase CAPTCHA enforcement (Turnstile, secret key in Supabase) enabled by the owner 2026-12-11; sign-in verified working afterwards.
 
-**Owner verification (Phase 014 step):** open each page and compare with the table in "Settings inventory" below; report differences only.
 
 ## Calculations
 - **Emails per day.** 250 first sign-ins plus about 30% resends and new-device sign-ins gives 325; adding a margin for people who use several devices gives 350 to 500 on opening day. Resend Free stops at 100 per UTC day (5 PM Pacific during daylight time), so **Resend Free cannot carry opening day**, whatever the Supabase settings. Spreading sign-ins over the two weeks before the event (about 20 per day) fits the free cap only if most people sign in early, which cannot be guaranteed.
@@ -70,7 +69,7 @@ Do not do step 4 before step 3 passes: enforcement without the site key blocks e
 | CAPTCHA | Off | Turnstile on (production widget) | After frontend verified |
 | Site URL / redirect URLs | Development site | `https://meetcairn.app` only | Codes do not use links, keep the list minimal |
 | Session time-box / inactivity timeout | Not available (Free) | Not used | See below |
-| Leaked-password protection, password sign-in | Not used | Not used | No passwords |
+| Leaked-password protection, password sign-in | Off (Pro plan only) | On if Pro (harmless) | No passwords; the advisor WARN is accepted on Free |
 | Account recovery | None | Manual, documented in ORGANIZER_GUIDE | |
 
 ## Administrator session policy
