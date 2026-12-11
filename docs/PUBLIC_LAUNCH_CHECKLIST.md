@@ -32,5 +32,6 @@ Responsible: owner unless stated; "organizers" are the authorized organizers.
 - [ ] **Publication approval:** the owner (and institution, if required) approves going public on a stated date.
 - [ ] **Remove the preparation restriction** (runbook section B5) and verify from an unlisted device.
 - [ ] **Publish the conference** in Admin > Settings; verify signed out that it appears.
+- [ ] **Allow search indexing** (D16): set `DEPLOY_ALLOW_INDEXING=true` in the production Pages environment and redeploy; confirm the `X-Robots-Tag: noindex` header is gone.
 - [ ] **Distribute the app URL** (`https://<DOMAIN>/c/<slug>` or the home page) through the organizers' channels: registration confirmation, website, signage, QR code. Do not distribute before publication.
 - [ ] Record the launch date and results.

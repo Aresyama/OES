@@ -7,7 +7,7 @@ Roles used below:
 - **Operator:** a trusted technical person acting for the owner (the owner themselves or Claude Code under the owner's supervision). Claude Code never connects MCP to production; anything run against production is run by the owner, or by Claude with commands the owner reviews and executes.
 - **Organizer:** authorized conference organizer (OWNER_DECISIONS.md D5).
 
-Placeholders: `<PROD_REF>` = `azmszfrkufuforbgnpjn`; `<DOMAIN>` = the approved production domain (OWNER_DECISIONS.md D3; `meetcairn.app` was the planned platform domain).
+Placeholders: `<PROD_REF>` = `azmszfrkufuforbgnpjn`; `<DOMAIN>` = `oes.meetcairn.app` (OWNER_DECISIONS.md D3, 2026-12-11; `meetcairn.app` itself stays the platform address). Each year is a new conference under the same domain (`/c/oes2027`, `/c/oes2028`).
 
 Every step has the same five parts: **Who**, **Needs** (prerequisites), **Approval**, **Verify**, **If it fails**. Record the date, who did it and the result of each step in the Phase 015B completion report.
 

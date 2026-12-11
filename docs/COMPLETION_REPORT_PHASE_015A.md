@@ -51,8 +51,9 @@ PUBLIC_LAUNCH_CHECKLIST.md (Phase 015C), separate from infrastructure deployment
 OWNER_DECISIONS.md: D1 to D16, each marked as needed before private preparation or before attendee onboarding. Institutional authorization is not assumed.
 
 ## 12. Remaining production blockers
-Before private production preparation: D2 start date, D3 domain, D4 billing approval (if paid plans are used), D5 organizers, D11 backup destination, D12 file-upload risk, D15 applicable institutional reviews; then runbook steps 1 to 22.
-Before attendee onboarding: D1 dates, D6 DSE mappings, D7 participant data authorization, D8 privacy notice, D9 retention, D10 directory closure, D13 inactivity policy, D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items B1 to B4, and the public launch checklist.
+Owner decisions recorded 2026-12-11 (OWNER_DECISIONS.md): dates June 9 to 11, 2027; preparation underway, with committees to use administration after next week's demonstration (so Phase 015B is likely needed around January); domain `oes.meetcairn.app`; billing; administrators; DSE mappings; retention; directory closure; backups; inactivity policy; indexing at launch.
+Before private production preparation: Phase 015B approval, D12 file-upload risk, D15 whether Humboldt requires reviews, and the single-role caveat in D5 (committee members with portal access can see registrations); then runbook steps 1 to 22.
+Before attendee onboarding: D7 written OES agreement for participant data, D8 privacy notice, D14 and acceptance B5 (screen reader), opening-day email plan (D4), production backup coverage, outstanding acceptance items B1 to B4, and the public launch checklist.
 
 ## 13. Tests executed
 | Check | Result |
