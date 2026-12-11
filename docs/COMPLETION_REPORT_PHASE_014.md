@@ -3,16 +3,16 @@
 Date: 2026-12-10. Branch: `development`. Commits: `03fc212` (A), `c2a4607` (B), `df28bca` and `2ebe0c7` (C), `14bc960` (D), `dc0eedf` (E), `01b6080` (F), and the Phase 014 (G) documentation commit.
 
 ## 1. Summary
-Workstreams A to G are implemented and verified locally. The development site now installs as **Outdoor Economy Summit** with icons derived from the supplied artwork. Administrator verification expires after 8 hours, enforced in the database. The interface locks administration after 30 minutes idle. Uploaded files must pass a trusted server-side check before use. Signed links last 15 minutes. Turnstile protection for sign-in is ready to enable. Outage messages are clearer. Performance, accessibility, backup and restore, operations and privacy are documented with measured results. Hosted rollout needs owner steps (section 27): applying the migration, deploying the Edge Function and creating Turnstile keys. Phase 015 was not started.
+Workstreams A to G are implemented and verified locally. The development site now installs as **Outdoor Economy Summit** with icons derived from the supplied artwork. Administrator verification expires after 8 hours, enforced in the database. The interface locks administration after 30 minutes idle. Uploaded files must pass a trusted server-side check before use. Signed links last 15 minutes. Turnstile protects sign-in and is enforced on development. Outage messages are clearer. Performance, accessibility, backup and restore, operations and privacy are documented with measured results. The owner completed the hosted rollout on 2026-12-10 and 11 (section 27): migration applied, all 16 database suites pass on development, Edge Function deployed, file checks passed, OES logo and colors set, Turnstile enforced, Auth settings verified, and iPhone install and offline passed. A screen-reader pass by an experienced user is still outstanding. Phase 015 was not started.
 
 ## 2. Workstreams
 | Workstream | Status | Main documents |
 |---|---|---|
 | A. Branding | Done | BRANDING.md, PWA.md |
-| B. Security review and hardening | Done locally; hosted steps pending owner | SECURITY_REVIEW.md, STORAGE.md |
-| C. Authentication | Done; Turnstile enforcement pending owner | AUTHENTICATION_CAPACITY.md, AUTHENTICATION.md |
-| D. Performance and accessibility | Done (automated); manual screen-reader tests pending | PRODUCTION_READINESS.md, ACCESSIBILITY_REVIEW.md |
-| E. Offline and installed app | Done; iPhone pending | PWA.md, OFFLINE.md |
+| B. Security review and hardening | Done; migration, suites and Edge Function verified on development | SECURITY_REVIEW.md, STORAGE.md |
+| C. Authentication | Done; Turnstile enforced and Auth settings verified on development | AUTHENTICATION_CAPACITY.md, AUTHENTICATION.md |
+| D. Performance and accessibility | Done (automated); owner screen-reader attempt inconclusive, experienced-user pass outstanding | PRODUCTION_READINESS.md, ACCESSIBILITY_REVIEW.md |
+| E. Offline and installed app | Done; Android and iPhone accepted | PWA.md, OFFLINE.md |
 | F. Operations, backup, demo readiness | Done (local rehearsal) | INFRASTRUCTURE_OPERATIONS.md, BACKUP_AND_RECOVERY.md, DEMONSTRATION_GUIDE.md |
 | G. Privacy, production planning, verification | Done | PRIVACY_DATA_INVENTORY.md, PRODUCTION_DEPLOYMENT.md, PRODUCTION_READINESS.md |
 
@@ -76,10 +76,10 @@ Signed links now last 15 minutes (previously 1 hour). They are reused in memory 
 Result: **16 of 16 pass**.
 
 ## 14. Authentication settings inventory
-The Supabase MCP connection cannot read Auth configuration. AUTHENTICATION_CAPACITY.md therefore lists the development values the owner reported in Phase 006 and proposed production values, and asks the owner to confirm them in the dashboard.
+The Supabase MCP connection cannot read Auth configuration, so AUTHENTICATION_CAPACITY.md lists the development values and proposed production values for the owner to confirm. On 2026-12-11 the owner's dashboard screenshots matched the documented development values: emails 25 per hour, token refreshes 150, verifications 30 and sign-ins 30 per 5 minutes (all per IP), 60-second minimum interval, OTP valid 600 seconds with 6 digits, IP forwarding off, secure email change on.
 
 ## 15. Turnstile
-The frontend is ready: `CaptchaChallenge.tsx` handles loading, expiry with automatic renewal, failure with retry, and a blocked script. The token is single-use, Send stays disabled without it, and enforcement happens on the server through Supabase. It is enabled by `VITE_TURNSTILE_SITE_KEY`, and the secret stays in Supabase. The owner enablement order is in AUTHENTICATION_CAPACITY.md. Enforcement was **not** enabled. Tests: 4.
+The frontend is ready: `CaptchaChallenge.tsx` handles loading, expiry with automatic renewal, failure with retry, and a blocked script. The token is single-use, Send stays disabled without it, and enforcement happens on the server through Supabase. It is enabled by `VITE_TURNSTILE_SITE_KEY`, and the secret stays in Supabase. The owner enablement order is in AUTHENTICATION_CAPACITY.md. Tests: 4. On 2026-12-11 the owner created the widget, the site key was placed in the Pages Preview environment (it had first been saved under Production and was moved), the challenge was confirmed on development, and Supabase CAPTCHA enforcement was turned on with sign-in verified.
 
 ## 16. Authentication capacity
 Limits come from official Supabase and Resend pages, checked 2026-12-10. Resend Free (100 per day) cannot carry an opening day of 350 to 500 emails, so the proposal is Resend Pro (US$20) for the event month, with owner approval. Proposed event-window settings: 300 emails per hour and 150 sign-ins or verifications per 5 minutes. The document covers shared venue Wi-Fi mitigations and explains why IP forwarding is not used. No mass emails or accounts were created.
@@ -104,10 +104,10 @@ Measured with throttled Chromium on an event-sized fictional fixture (PRODUCTION
 ## 20. Accessibility
 - axe reports no violations on all attendee pages in jsdom and Chromium, all 19 administration screens, the lock dialog and the file badges.
 - Touch targets are at least 44 px and there is no overflow.
-- Manual TalkBack, VoiceOver and NVDA/Narrator procedures are written but **not performed** (ACCESSIBILITY_REVIEW.md).
+- Manual TalkBack, VoiceOver and NVDA/Narrator procedures are written (ACCESSIBILITY_REVIEW.md). The owner tried TalkBack on 2026-12-11: content was read aloud, but the result is **inconclusive** because navigating with the screen reader was unfamiliar. A pass by an experienced screen-reader user is still needed.
 
 ## 21. Offline and service worker review
-The PWA browser check passes **105 of 105** with the OES build. The shell cache holds only build files, including the brand files; there is no runtime caching and no private data. The iPhone procedure and the Android regression list are in PWA.md.
+The PWA browser check passes **105 of 105** with the OES build. The shell cache holds only build files, including the brand files; there is no runtime caching and no private data. The iPhone procedure and the Android regression list are in PWA.md. **iPhone passed on 2026-12-11:** a tester's iPhone got the iPhone install steps, installed the app, passed Cloudflare Access and sign-in, and saved and launched offline in Airplane Mode.
 
 ## 22. Supabase pausing and infrastructure plan
 There is no keep-alive traffic. Pause and resume steps and the behavior while paused are documented. The seasonal plan (Pro from preparation through the event, Resend Pro for the event month, about US$100 to US$120 per season) uses prices checked 2026-12-10. Nothing was purchased (INFRASTRUCTURE_OPERATIONS.md).
@@ -135,35 +135,40 @@ PRIVACY_DATA_INVENTORY.md covers every personal data item (table, source, reader
 | `scripts/perf-a11y-browser-check.mjs` (Chromium, CSP applied) | No axe, overflow or CSP problems |
 | Advisors on development (after migration) | No new findings. Security: `rls_enabled_no_policy` INFO ×3 (intentional), leaked-password WARN (passwords unused). Performance: unused-index INFO ×18 (small dataset) |
 | `npm audit` | 0 vulnerabilities |
+| Edge Function on development (owner, 2026-12-10) | Deployed; both older files and the uploaded OES logo passed "Check file" |
+| Turnstile on development (owner, 2026-12-11) | Challenge shown; Supabase enforcement on; sign-in works |
+| Auth settings (owner screenshots, 2026-12-11) | Match AUTHENTICATION_CAPACITY.md development values |
+| iPhone (tester, 2026-12-11) | Install, Access, sign-in and offline launch pass |
+| Screen reader (owner TalkBack, 2026-12-11) | Inconclusive |
 
 TypeScript database types were regenerated from development after the migration (`src/types/database.generated.ts`).
 
 ## 27. Owner actions, hosted acceptance and readiness
 Files are in `/mnt/project-files/phase-014/` (README.md gives the order):
 1. ~~Development SQL Editor: `APPLY_PHASE_014_MIGRATION.sql`, then `db-tests/ALL_SUITES.sql`~~ Done 2026-12-10: all 16 suites pass on dev.
-2. Deploy Edge Function `validate-conference-asset` (files in `edge-function/`), with Verify JWT off and secret `ALLOWED_ORIGINS=https://development.oes-dev.pages.dev`.
-3. Settings: upload `branding/oes-logo-full-1200.png` as the logo and set the recommended colors.
-4. Optional: create the Turnstile widget and site key, redeploy, test, then enable CAPTCHA in Supabase.
-5. Confirm the Auth settings against AUTHENTICATION_CAPACITY.md.
+2. Deploy Edge Function `validate-conference-asset` (files in `edge-function/`), with Verify JWT off and secret `ALLOWED_ORIGINS=https://development.oes-dev.pages.dev`. Done 2026-12-10.
+3. Settings: upload `branding/oes-logo-full-1200.png` as the logo and set the recommended colors. Done 2026-12-10.
+4. Optional: create the Turnstile widget and site key, redeploy, test, then enable CAPTCHA in Supabase. Done 2026-12-11.
+5. Confirm the Auth settings against AUTHENTICATION_CAPACITY.md. Done 2026-12-11.
 
-**Owner progress 2026-12-10:** steps 1 to 3 done. The Edge Function is deployed and works through the server path: the two older files passed "Check file", and the uploaded OES logo passed the server check. The recommended colors are set on `oes2027` (verified read-only on dev). Step 4 done 2026-12-11: Turnstile widget created, site key in the Pages Preview environment, Supabase CAPTCHA enforcement on, sign-in verified. Step 5 done 2026-12-11: dashboard screenshots match the documented development values (rate limits per IP, OTP 600 s and 6 digits, IP forwarding off). Screen reader: owner TalkBack attempt inconclusive; an experienced user's pass is recommended. **iPhone acceptance 2026-12-11:** a tester's iPhone got the iPhone install steps, installed the app, and passed Cloudflare Access and sign-in as expected; offline save and launch in Airplane Mode also worked as intended.
+**Owner progress 2026-12-10 and 11:** steps 1 to 3 done. The Edge Function is deployed and works through the server path: the two older files passed "Check file", and the uploaded OES logo passed the server check. The recommended colors are set on `oes2027` (verified read-only on dev). Step 4 done 2026-12-11: Turnstile widget created, site key in the Pages Preview environment, Supabase CAPTCHA enforcement on, sign-in verified. Step 5 done 2026-12-11: dashboard screenshots match the documented development values (rate limits per IP, OTP 600 s and 6 digits, IP forwarding off). Screen reader: owner TalkBack attempt inconclusive; an experienced user's pass is recommended. **iPhone acceptance 2026-12-11:** a tester's iPhone got the iPhone install steps, installed the app, and passed Cloudflare Access and sign-in as expected; offline save and launch in Airplane Mode also worked as intended.
 
-The remaining hosted acceptance tests (12 items) and the readiness classification are in PRODUCTION_READINESS.md. Overall: **ready for continued demonstration on development; not ready for production** until Phase 015 provisioning, institutional reviews, the opening-day email plan, iPhone and screen-reader acceptance, and retention decisions.
+The remaining hosted acceptance tests (12 items) and the readiness classification are in PRODUCTION_READINESS.md. Overall: **ready for continued demonstration on development; not ready for production** until Phase 015 provisioning, institutional reviews, the opening-day email plan, a screen-reader pass by an experienced user, and retention decisions.
 
 ## 28. Deviations, limitations, Phase 013 reconciliation and production confirmation
 - **Deviations:**
   - PNG master instead of WebP (section 3).
   - Signed links are 15 minutes rather than shorter, so pages do not re-sign constantly.
   - The inactivity lock is interface-only (section 17).
-  - Auth settings could not be read by tool.
-  - Hosted CSP, Edge Function timing and iPhone are untested from this environment, because the container cannot reach `*.supabase.co` or the development site.
-- **Phase 013 reconciliation:** sections 20 and 21 of COMPLETION_REPORT_PHASE_013.md now reflect the owner results in section 19. Android install, online and offline steps, speaker linking and the second-account Speaker badge passed. iPhone was not tested. Steps 17, 18 and 21–23 were not reported separately and are listed again in the hosted tests.
+  - Auth settings could not be read by tool; the owner verified them from the dashboard instead.
+  - Hosted CSP and Edge Function timing were not measured from this environment, because the container cannot reach `*.supabase.co` or the development site. The Edge Function works on development (owner), and the owner reported no blocked content on the hosted site, but a hosted CSP console check was not reported explicitly.
+- **Phase 013 reconciliation:** sections 20 and 21 of COMPLETION_REPORT_PHASE_013.md now reflect the owner results in section 19. Android install, online and offline steps, speaker linking and the second-account Speaker badge passed. iPhone was not tested in Phase 013; it passed in Phase 014 (section 21). Steps 17, 18 and 21–23 were not reported separately and are listed again in the hosted tests.
 - **Production confirmation:**
   - Production Supabase `azmszfrkufuforbgnpjn` stayed paused and was not resumed, accessed, queried, configured or migrated.
   - No production deployment was enabled, and `main` was not pushed or merged.
-  - DNS, Cloudflare Access and deployment permissions were not changed.
+  - DNS, Cloudflare Access and deployment permissions were not changed. The only Pages change was moving `VITE_TURNSTILE_SITE_KEY` (a public site key) from the Production to the Preview environment and retrying the development deployment; Production variables are empty again.
   - No service was purchased or upgraded, and no new hosted project was created.
   - No real participant records were imported.
   - The development database was not reset, and the owner's test data was not modified; Phase 014 made only read-only queries on development.
   - No secrets appear in code, documentation or this report.
-- **Recommendations for Phase 015:** production provisioning per PRODUCTION_DEPLOYMENT.md; a hosted restore rehearsal into a scratch project (with approval); optionally a server-side administrator inactivity limit; real-device iPhone and screen-reader acceptance; and re-measuring performance on `meetcairn.app`.
+- **Recommendations for Phase 015:** production provisioning per PRODUCTION_DEPLOYMENT.md; a hosted restore rehearsal into a scratch project (with approval); optionally a server-side administrator inactivity limit; a screen-reader pass by an experienced user; and re-measuring performance on `meetcairn.app`.
