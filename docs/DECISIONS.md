@@ -129,3 +129,6 @@
 | 125 | 2026-12-10 | Lazy-loading signed-in attendee pages measured and reverted | Spec D: public pages within noise, signed-in pages slower on cold loads. |
 | 126 | 2026-12-10 | No keep-alive traffic for Free projects; seasonal Pro plan recommended instead | Spec F: do not work around provider policy. |
 | 127 | 2026-12-10 | Empty Phase 010 placeholder migrations kept | Local file names must equal recorded versions; no schema effect. |
+| 128 | 2026-12-11 | Hosted release builds (Cloudflare Pages, any branch but `development`) refuse to build without an explicit installed brand, live mode and non-development Supabase configuration | Phase 015A: production must select the OES brand deliberately and never fall back to MeetCairn branding or development data. |
+| 129 | 2026-12-11 | Private production preparation uses Cloudflare Access (organizers only) plus Supabase sign-ups off with operator-created organizer accounts; both removed at public launch | Phase 015A: Draft status does not protect the site or the public Auth endpoints; attendees are never put on an allowlist. |
+| 130 | 2026-12-11 | PRODUCTION_DEPLOYMENT.md replaced by PRODUCTION_ACTIVATION_RUNBOOK.md | One ordered procedure; avoids duplicated checklists. |

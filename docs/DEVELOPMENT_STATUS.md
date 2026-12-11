@@ -1,6 +1,11 @@
 # Development Status
 
-**Current phase:** 014, production hardening, official branding and operational readiness: implemented on `development` (workstreams A to G). Migration applied on dev by the owner; suites 01–16 pass on dev (693); types regenerated. Owner deployed the Edge Function, checked the older files (passed), uploaded the OES logo (passed) and set the OES colors. Remaining: optional Turnstile keys and the hosted acceptance list in PRODUCTION_READINESS.md; see COMPLETION_REPORT_PHASE_014.md section 27 and /mnt/project-files/phase-014/README.md. Do not start Phase 015 without its specification.
+**Current phase:** 015A, final release preparation and seasonal readiness: complete on `development` (2026-12-11). Feature freeze continues. Release candidate, outstanding acceptance, security release review, seasonal maintenance, backup readiness, production activation runbook, public launch checklist and owner decisions: COMPLETION_REPORT_PHASE_015A.md. Production is paused and untouched. Do not start Phase 015B without explicit owner approval.
+
+## Phase 015A (2026-12-11)
+- Release candidate inventory: RELEASE_CANDIDATE.md (development migrations, types and advisors re-checked; Edge Function copy matches the repository).
+- Defect fixed: a hosted production build without `VITE_INSTALL_BRAND` would have fallen back to the generic MeetCairn installed brand. Cloudflare Pages builds of any branch other than `development` now refuse incomplete or development configuration (`deploy/releaseGuard.ts`, 4 tests). Live builds also no longer carry unreachable prototype labels (`prototypeConfig.ts` folds at build time). `scripts/verify-release-build.mjs` checks a finished build.
+- Docs: PRODUCTION_READINESS.md (outstanding acceptance checklist A1–A7, B1–B5), SECURITY_REVIEW.md (release review), BACKUP_AND_RECOVERY.md (hosted recovery procedure), new SEASONAL_MAINTENANCE.md, PRODUCTION_ACTIVATION_RUNBOOK.md (replaces PRODUCTION_DEPLOYMENT.md), PUBLIC_LAUNCH_CHECKLIST.md, OWNER_DECISIONS.md; DEMONSTRATION_GUIDE version and branding checks.
 
 ## Phase 014 (2026-12-10)
 - A (branding, `03fc212`): supplied OES PNG kept unmodified as master; derived logos and install icons (`scripts/derive-oes-brand-assets.py`); build-time install brand (`VITE_INSTALL_BRAND`, `oes` on the `development` branch, MeetCairn default); generated `_headers` with environment-specific CSP; brand color contrast checks in Settings. Docs: BRANDING.md.

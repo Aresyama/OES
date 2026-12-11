@@ -1,4 +1,4 @@
-# Backup and recovery (Phase 014)
+# Backup and recovery (Phase 014, hosted procedure Phase 015A)
 
 The database and Storage files are backed up **separately**: Supabase database backups contain only file metadata (`storage.objects` rows), never the file bytes, and restoring an old database backup does not bring back deleted files ([Supabase backups](https://supabase.com/docs/guides/platform/backups)).
 
@@ -45,6 +45,37 @@ Run from the owner's computer with the Supabase CLI. Credentials stay on that co
 4. Both scratch databases and the dump were deleted afterwards.
 
 Not rehearsed: a hosted restore (needs a new project, owner approval) and Storage file restore (no file bytes exist locally). Recommended in Phase 015 with the production project before real data arrives.
+
+## Hosted recovery procedure (Phase 015A)
+Prepared for production; not yet performed on any hosted project. The Phase 014 **local** rehearsal above stands; a hosted or production recovery rehearsal has **not** happened.
+
+**Who and where.** The owner (or a trusted operator the owner names) runs it from their own computer with the Supabase CLI and `psql`. The **backup destination** must be approved before the first production backup (OWNER_DECISIONS.md D11): an encrypted location the owner and institution accept (for example an encrypted institutional drive or an encrypted disk image), never GitHub, project files, email or chat.
+
+1. **Database:** the three `supabase db dump` commands above (roles, schema, data with `--use-copy`). The data dump includes `auth.users`, `auth.mfa_factors`, `storage.objects` metadata and `supabase_migrations.schema_migrations`.
+2. **Storage objects:** copy bucket `conference-assets` with its folder structure (`<conference id>/<asset id>`), so every object keeps its path.
+3. **Manifest:** as above, plus the object count and total bytes from `select count(*), sum((metadata->>'size')::bigint) from storage.objects where bucket_id = 'conference-assets'`.
+4. **Provider configuration (not in any dump):** record Auth settings, SMTP, CAPTCHA, Edge Function and its secret name, Pages variables, Access policy, Turnstile widget, domain (RELEASE_CANDIDATE.md sections 3 to 5). Secrets are re-entered from the providers, never stored with the backup.
+5. **Restore only into a separately authorized scratch environment** first: a local PostgreSQL (as in the rehearsal) or a new Supabase project **created only with owner approval**. Never restore over development or production without an explicit owner decision.
+6. **Metadata and file association integrity** after restoring the database and uploading the objects to the same paths:
+   ```sql
+   -- Ready assets whose file is missing or differs in size or type (expect 0 rows)
+   select a.id, a.storage_path from public.conference_assets a
+   left join storage.objects o on o.bucket_id = 'conference-assets' and o.name = a.storage_path
+   where a.status = 'ready' and (o.id is null or (o.metadata->>'size')::bigint is distinct from a.byte_size
+                                 or o.metadata->>'mimetype' is distinct from a.mime_type);
+   -- Objects with no asset record (expect 0 rows; investigate before deleting anything)
+   select o.name from storage.objects o
+   where o.bucket_id = 'conference-assets'
+     and not exists (select 1 from public.conference_assets a where a.storage_path = o.name);
+   -- Validation bound to a different object id (expected after re-uploading files; run Check file on these)
+   select a.id from public.conference_assets a join storage.objects o on o.bucket_id = 'conference-assets' and o.name = a.storage_path
+   where a.validation_status = 'passed' and a.validated_object_id is distinct from o.id;
+   ```
+   Re-uploaded files get new Storage object ids, so existing ready files keep working, but "Check file" (Admin > Files) must be run before they are attached anywhere new.
+7. **Auth and MFA limitations:** a restored project has different signing keys, so every session ends and everyone signs in again with an email code. Authenticator (TOTP) factors are only as good as the restored `auth.mfa_factors` rows; if they do not work, administrators remove and re-enroll their factor (CONFERENCE_LIFECYCLE.md "Lost authenticator device"). Confirm the current Supabase guidance for restoring the `auth` schema before relying on it.
+8. **Verification before any production restoration:** migration history equals the repository (21 versions or later), `ALL_SUITES.sql` passes (rolled back), advisors show no new findings, the integrity queries return the expected rows, a test sign-in works, and the conference shows its logo and files. Only then may the owner decide whether to restore into production.
+
+**Development backup in Phase 015A: not performed.** No approved backup destination exists yet, and this environment cannot reach the database directly; exporting through the Supabase MCP connection would route the owner's real test records through chat tools, which is not a secure path. Development content is fictional apart from the owner's own test records, so a development backup is optional (SEASONAL_MAINTENANCE.md section 1).
 
 ## Migration reproducibility
 - The full chain rebuilds from an empty database (`scripts/local-db/rebuild.sh`), and matches the 21 versions recorded on the development project (20 before Phase 014, plus `20261210190000` once applied).

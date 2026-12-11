@@ -66,7 +66,7 @@ Do not do step 4 before step 3 passes: enforcement without the site key blocks e
 | Token refreshes | 150 per 5 min | At least 150 per 5 min | |
 | Custom SMTP | Resend, `auth.meetcairn.app` | Same domain; Resend Pro for the event month (owner purchase decision) | Free plan is insufficient on opening day |
 | MFA (TOTP) | Enabled | Enabled; other factors off | |
-| CAPTCHA | Off | Turnstile on (production widget) | After frontend verified |
+| CAPTCHA | Turnstile on, enforced (widget "OES Development", 2026-12-11) | Turnstile on (separate production widget) | Enforce only after the deployed frontend shows the challenge |
 | Site URL / redirect URLs | Development site | `https://meetcairn.app` only | Codes do not use links, keep the list minimal |
 | Session time-box / inactivity timeout | Not available (Free) | Not used | See below |
 | Leaked-password protection, password sign-in | Off (Pro plan only) | On if Pro (harmless) | No passwords; the advisor WARN is accepted on Free |

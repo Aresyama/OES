@@ -2,7 +2,7 @@
 
 *Find your way through every event.* MeetCairn is a mobile-first conference and event companion (schedule, personal agenda, opt-in attendee directory, announcements, conference info), built to be reused across conferences. First deployment: Outdoor Economy Summit 2027. Repository, Supabase and Cloudflare project names keep their original identifiers.
 
-Current phase: **010**: conference administration (schedule, content, secure files, registration imports) for MFA-verified organizers at `/admin`. Builds run in **live mode** (Supabase); `npm run dev` runs the **prototype** (fictional content, simulated sign-in). See `docs/DEVELOPMENT_STATUS.md` and `docs/AUTHENTICATION.md`.
+Current phase: **015A** complete: release candidate for Outdoor Economy Summit 2027 prepared on `development`; production not yet activated (feature freeze). Builds run in **live mode** (Supabase); `npm run dev` runs the **prototype** (fictional content, simulated sign-in). See `docs/DEVELOPMENT_STATUS.md` and `docs/AUTHENTICATION.md`.
 
 > The prototype is not authorized for public launch. Sample dates, sessions, speakers, venues and attendees are fictional.
 
@@ -90,3 +90,9 @@ Branch `development` deploys automatically to Cloudflare Pages (access-restricte
 - `docs/STORAGE.md`: private file storage and signed URLs
 - `docs/REGISTRATION_IMPORTS.md`: registration management and DSE spreadsheet imports
 - `docs/ORGANIZER_GUIDE.md`: plain-language guide for conference organizers
+- `docs/RELEASE_CANDIDATE.md`: release candidate inventory, environment variables, build guard
+- `docs/PRODUCTION_ACTIVATION_RUNBOOK.md`: ordered production activation and private preparation (Phase 015B)
+- `docs/PUBLIC_LAUNCH_CHECKLIST.md`: public launch (Phase 015C)
+- `docs/SEASONAL_MAINTENANCE.md`: quiet-period, demonstration and pre-activation checklists
+- `docs/OWNER_DECISIONS.md`: open owner decisions
+- `docs/PRODUCTION_READINESS.md`: readiness classification and outstanding acceptance tests

@@ -1,4 +1,4 @@
-# Production readiness (Phase 014)
+# Production readiness (Phase 014, acceptance consolidated in Phase 015A)
 
 ## Performance baseline
 Measured 2026-12-10 with `scripts/perf-a11y-browser-check.mjs`: live OES build, Chromium, 390×844, cold load with the service worker blocked, gzip as on Cloudflare, Lighthouse-style mobile throttling (150 ms round trip, 1.6 Mbps, 4× CPU slowdown), and a bounded fictional fixture (3 days, 75 sessions, 60 speakers, 250 directory listings, 20 announcements). Supabase responses are local, so real network latency to Supabase adds to these figures.
@@ -26,9 +26,9 @@ After the first visit, the service worker serves the whole shell from cache, so 
 |---|---|---|
 | Attendee features (schedule, sessions, speakers, information, agenda, directory, profile) | Ready for production after Phase 015 steps | Accepted on development across Phases 006 to 013 |
 | Installable app and offline use | Ready on Android and iPhone (owner acceptance 2026-12-11, including iPhone offline launch) | PWA.md procedure |
-| Branding (installed OES identity) | Ready on development; owner to upload the logo and set colors in Settings | BRANDING.md |
-| Database authorization | Ready, pending owner application of `20261210190000` and `ALL_SUITES.sql` on development | SECURITY_REVIEW.md |
-| Trusted file validation | Implemented and tested locally; **pending Edge Function deployment** and hosted test | STORAGE.md |
+| Branding (installed OES identity) | Ready on development (logo and colors set 2026-12-10); production builds must set `VITE_INSTALL_BRAND=oes` (enforced by the build guard, Phase 015A) | BRANDING.md, RELEASE_CANDIDATE.md |
+| Database authorization | Ready (16 suites, 693 assertions on development 2026-12-10) | SECURITY_REVIEW.md |
+| Trusted file validation | Ready on development (Edge Function deployed, hosted checks passed 2026-12-10); regression items in the checklist below | STORAGE.md |
 | Authentication capacity | **Not ready for opening day on free Resend** (100 emails per day); settings changes needed for the event window | AUTHENTICATION_CAPACITY.md |
 | Turnstile | Enabled and enforced on development (2026-12-11); production needs its own widget | AUTHENTICATION_CAPACITY.md |
 | Administrator session policy | Ready (8 hours server, 30 minutes interface) | |
@@ -37,23 +37,37 @@ After the first visit, the service worker serves the whole shell from cache, so 
 | Backup and recovery | Procedure written and rehearsed locally; **production backups depend on the plan decision** | BACKUP_AND_RECOVERY.md |
 | Operations (pause, seasonal plan) | Documented; purchases need approval | INFRASTRUCTURE_OPERATIONS.md |
 | Privacy | Inventory written; **retention, privacy notice and processor agreements need decisions** | PRIVACY_DATA_INVENTORY.md |
-| Production infrastructure | Not started (Phase 015) | PRODUCTION_DEPLOYMENT.md |
+| Production infrastructure | Not started; Phase 015B with owner approval | PRODUCTION_ACTIVATION_RUNBOOK.md |
 
-Overall: **ready for continued demonstration on development; not yet ready for production.** Blocking items before real attendees: Phase 015 production provisioning, institutional reviews, email plan for opening day, screen-reader acceptance, retention decisions.
+Overall (reviewed in Phase 015A, 2026-12-11): **ready for continued demonstration on development; release candidate prepared; not yet ready for production.** Production blockers are listed in COMPLETION_REPORT_PHASE_015A.md section 12 and the decisions in OWNER_DECISIONS.md.
 
-## Remaining hosted acceptance tests (development site, owner)
-1. Apply the migration and run `ALL_SUITES.sql` (expected 16 rows, 693 assertions, failed 0).
-2. Deploy the Edge Function; upload a new speaker photo and a PDF: both reach "Checked"; upload a renamed text file as `.pdf`: refused with a reason.
-3. Admin > Files: "Check file" on the two older files; both should pass.
-4. Upload the OES logo (`phase-014/branding/oes-logo-full-1200.png`) in Settings and set the recommended colors; check the attendee home page.
-5. Browser developer tools on attendee, sign-in, administration and upload pages: no Content Security Policy errors; response headers match SECURITY_REVIEW.md.
-6. Administrator: leave administration idle 30 minutes: lock appears; enter the code: same page, input kept.
-7. ~~Turnstile~~: challenge and enforced sign-in passed 2026-12-11.
-8. Android: installed app updates to the OES name and icon (or reinstall); offline steps.
-9. ~~iPhone~~: install, sign-in and offline launch passed 2026-12-11.
-10. Screen readers (owner TalkBack attempt 2026-12-11 inconclusive; needs an experienced user): ACCESSIBILITY_REVIEW.md procedures (at least TalkBack or VoiceOver, plus NVDA or Narrator for administration).
-11. Phase 013 steps not separately reported: 17, 18 (copy to draft, nothing saved until Save changes), 21 to 23 (speaker setting off, public page, unlink).
-12. Pre-demonstration checklist (DEMONSTRATION_GUIDE.md section 4) once before the next demonstration.
+## Outstanding acceptance checklist (Phase 015A consolidation)
+Replaces the Phase 014 list of twelve items. Only genuinely outstanding items are listed; earlier procedures are not repeated. Nothing below is marked passed until someone reports a result.
+
+**Already accepted (kept, not repeated):** database suites on development (16 suites, 693 assertions, 2026-12-10); Edge Function deployed, both older files and the OES logo passed the server check (2026-12-10); OES logo and colors set (2026-12-10); Turnstile challenge and enforcement (2026-12-11); Auth settings match (2026-12-11); Android installation and offline (Phase 013, OES identity confirmed 2026-12-11); iPhone installation, sign-in and offline launch (2026-12-11); Phase 013 steps 1 to 16, 19 and 20 including the second-account Speaker badge; Phase 010 and 012 hosted procedures.
+
+**Automated (run by Claude in Phase 015A; results in COMPLETION_REPORT_PHASE_015A.md):** frontend tests, release build check (OES brand, production CSP origin, no development references or fictional content), PWA browser check, administration browser check, development migration history, generated types and advisors, security release review queries.
+
+### A. Owner, one account and one computer or phone (development site)
+| # | Check | Pass when |
+|---|---|---|
+| A1 | **Hosted CSP.** Desktop Chrome, developer tools > Console and Network, on: conference home, Schedule, Account sign-in (with Turnstile), `/admin` after verification, Admin > Files upload | No "Content Security Policy" errors in the Console; the document response headers include `Content-Security-Policy` naming only the development Supabase origin and `challenges.cloudflare.com` |
+| A2 | **Administrator inactivity.** Leave `/admin` idle 30 minutes with text typed into a form | "Administration locked" dialog appears; entering an authenticator code returns to the same page with the typed text kept |
+| A3 | **Administrator reauthentication.** Sign in to `/admin` on a browser whose last authenticator verification is more than 8 hours old (for example the next morning) | Administration asks for the authenticator code before showing data; after the code it works normally |
+| A4 | **File validation regression.** Admin > Files: upload a new image and a small PDF; then upload a plain text file renamed to `.pdf` | First two reach "Checked"; the renamed file is refused with a reason and cannot be attached |
+| A5 | **File replacement.** Replace a speaker photo (or sponsor logo) with a new image | The new file is checked before it shows; the attendee page shows the new image after refresh; the old one is no longer shown |
+| A6 | **Copy speaker information into the profile draft** (Phase 013 steps 17, 18), with the owner's linked account | Fields appear in the profile form; nothing changes on the directory or profile until Save changes; leave without saving (or Cancel) so the owner's profile stays as it is |
+| A7 | **Pre-demonstration checklist** (DEMONSTRATION_GUIDE.md section 4) once before the next demonstration | Every line holds |
+
+### B. Needs a second person, account or device
+Use only the already approved second development account (the one that passed the Phase 013 Speaker badge check) and fictional content. Do not change the owner's own profile or agenda except where a step says so, and restore it afterwards.
+| # | Check | Pass when |
+|---|---|---|
+| B1 | **Two-account directory and email-consent withdrawal** (COMPLETION_REPORT_PHASE_008.md section 10, steps 1 to 9; account A is the second account, B the owner) | Each step behaves as written; after email sharing is turned off, B no longer sees the email after refresh; after leaving the directory, the detail URL says not available |
+| B2 | **Speaker-identification withdrawal** (Phase 013 steps 21, 22) | With the speaker setting off, the other account's Attendees list shows no Speaker badge after refresh; the public speaker page still shows the speaker |
+| B3 | **Speaker-account unlinking** (Phase 013 step 23), on the second account's link (link it first if needed; never unlink the owner's real link) | After Remove link, that account loses My Presentations and the speaker section after refresh; the public speaker page is unchanged |
+| B4 | **Account isolation on a shared device.** Account A signs in, saves an agenda item, signs out; account B signs in on the same browser | B sees none of A's agenda, profile or directory state; after B signs out, the Account page shows no personal data |
+| B5 | **Experienced screen-reader user** (ACCESSIBILITY_REVIEW.md procedures: TalkBack or VoiceOver for attendee pages, NVDA or Narrator for administration) | Findings recorded; any blocking issue fixed before public launch |
 
 ## Documentation map
-SECURITY_REVIEW.md, AUTHENTICATION_CAPACITY.md, ACCESSIBILITY_REVIEW.md, BACKUP_AND_RECOVERY.md, INFRASTRUCTURE_OPERATIONS.md, PRIVACY_DATA_INVENTORY.md, PRODUCTION_DEPLOYMENT.md, BRANDING.md, STORAGE.md, PWA.md, OFFLINE.md, ORGANIZER_GUIDE.md, DEMONSTRATION_GUIDE.md.
+RELEASE_CANDIDATE.md, PRODUCTION_ACTIVATION_RUNBOOK.md, PUBLIC_LAUNCH_CHECKLIST.md, SEASONAL_MAINTENANCE.md, OWNER_DECISIONS.md, SECURITY_REVIEW.md, AUTHENTICATION_CAPACITY.md, ACCESSIBILITY_REVIEW.md, BACKUP_AND_RECOVERY.md, INFRASTRUCTURE_OPERATIONS.md, PRIVACY_DATA_INVENTORY.md, PRODUCTION_DEPLOYMENT.md, BRANDING.md, STORAGE.md, PWA.md, OFFLINE.md, ORGANIZER_GUIDE.md, DEMONSTRATION_GUIDE.md.

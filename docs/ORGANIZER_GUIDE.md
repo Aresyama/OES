@@ -117,6 +117,16 @@ Attendees can stop their directory listing, clear their saved agenda or delete t
 ## 16. Installed app and offline use
 Attendees can install the app (More > Install the conference app) and save the conference's public information for offline use (More > Save conference information for offline use). Saved information can be out of date: changes reach a device only when it reconnects, so announce important changes on site as well. Personal agendas, the directory and administration always need a connection.
 
+## 17. Preparing the real conference before it opens
+Before attendees are invited, the real conference is prepared privately:
+- The project owner gives you access to the conference website and an organizer account; until launch, only people on the owner's list can open the site, and new accounts cannot be created.
+- The conference stays a **draft** while you work: attendees cannot see it.
+- Enter only official information: dates, sessions, speakers, rooms, contact details and the registration link. Leave anything not yet confirmed empty; the app shows "to be announced".
+- Upload the conference logo, speaker photos and documents in Files; wait until each shows "Checked". Prefer links to official web pages over PDF uploads where you can.
+- Do not add or import real registrations until the project owner confirms that participant data may be used.
+- Do not copy anything from the development (demonstration) site; it contains fictional examples.
+- When the content is ready, tell the project owner. Opening the conference to attendees is a separate decision made by the owner, who also removes the private-access restriction and then publishes.
+
 ## Known limitations
 - No bulk email, invitations or notifications (no push notifications in the installed app).
 - No automatic virus scanning of uploaded files.

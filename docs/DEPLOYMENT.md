@@ -37,7 +37,7 @@ The bare `https://oes-dev.pages.dev` (the Pages "production" slot) intentionally
 ## Hosting files
 - `_headers` is generated at build time (`deploy/securityHeadersPlugin.ts`, Phase 014): CSP limited to the build's Supabase origin (and Turnstile when `VITE_TURNSTILE_SITE_KEY` is set), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP, HSTS, `X-Robots-Tag: noindex, nofollow` unless `DEPLOY_ALLOW_INDEXING=true`, immutable `/assets/*` and `no-cache` for the entry, worker and manifest. Details: SECURITY_REVIEW.md.
 - Install identity and icons come from `branding/<brand>/` (`VITE_INSTALL_BRAND`; the `development` branch uses `oes`). Details: BRANDING.md.
-- Optional build variable `VITE_TURNSTILE_SITE_KEY` (public) enables the sign-in security check (AUTHENTICATION_CAPACITY.md). Production deployment checklist: PRODUCTION_DEPLOYMENT.md.
+- Optional build variable `VITE_TURNSTILE_SITE_KEY` (public) enables the sign-in security check (AUTHENTICATION_CAPACITY.md). Production activation: PRODUCTION_ACTIVATION_RUNBOOK.md (release builds are checked by `deploy/releaseGuard.ts`).
 - `public/robots.txt`: disallow all.
 - SPA routing: no `404.html` exists, so Pages serves `index.html` for unknown paths and React Router handles them. No `_redirects` needed.
 - `.node-version`: `22`.

@@ -40,7 +40,8 @@ Optional: Settings > Create next conference (fictional future dates and a test w
 ## 4. Pre-demonstration checklist (Phase 014; the day before and one hour before)
 1. **Supabase awake:** open the development project in the Supabase dashboard. If it says paused, choose Resume project and wait until it is healthy (several minutes). Free projects pause after a week of little use.
 2. **Site loads:** open https://development.oes-dev.pages.dev, pass Cloudflare Access, and confirm the conference home page shows live content (no "temporarily unavailable" message).
-3. **Latest deployment:** in Cloudflare Pages `oes-dev`, the latest `development` deployment succeeded. Do not deploy within an hour of the demonstration.
+3. **Latest version:** in Cloudflare Pages `oes-dev`, the latest `development` deployment succeeded and its commit matches the release candidate in RELEASE_CANDIDATE.md (or a later approved commit). On a device, `https://development.oes-dev.pages.dev/sw.js` shows the `BUILD_ID` of the running build; an installed app picks up a new build after it is reopened (PWA.md). Do not deploy within an hour of the demonstration.
+3a. **OES branding:** the home page shows the OES logo and green colors; More > Install shows "Outdoor Economy Summit"; an installed phone shows the OES icon (iPhone keeps an older icon until the app is removed and added again).
 4. **Email codes arrive:** sign in with your own address; the code email arrives within a minute. Check the Resend dashboard is below 100 emails for the day (free plan limit, resets at 5 PM Pacific in summer, 4 PM in winter).
 5. **Security check:** if Turnstile is enabled, the check appears and the Send code button enables.
 6. **Administrator:** your authenticator app works at `/admin` (verification lasts 8 hours; the screen locks after 30 minutes idle, so verify again just before you start).

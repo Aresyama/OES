@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { isHostedReleaseBuild, releaseBuildProblems } from '../../deploy/releaseGuard'
 import { buildHeaders, contentSecurityPolicy } from '../../deploy/securityHeadersPlugin'
 import { brandHtml, brandShellFiles, buildManifest, loadInstallBrand, resolveInstallBrandId } from '../../pwa/installBrandPlugin'
 import { isShellAsset, serviceWorkerPlugin } from '../../pwa/serviceWorkerPlugin'
@@ -107,6 +108,42 @@ describe('security headers', () => {
     expect(headers).toMatch(/\/manifest\.webmanifest\s+Cache-Control: no-cache/)
     expect(headers).toContain('X-Content-Type-Options: nosniff')
     expect(buildHeaders({ supabaseUrl, allowIndexing: true })).not.toContain('X-Robots-Tag')
+  })
+})
+
+describe('hosted release build guard', () => {
+  const release = {
+    CF_PAGES: '1',
+    CF_PAGES_BRANCH: 'main',
+    VITE_APP_MODE: 'live',
+    VITE_INSTALL_BRAND: 'oes',
+    VITE_SUPABASE_URL: 'https://abcdefghijklmnopqrst.supabase.co',
+    VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example',
+  }
+
+  it('applies only to Cloudflare Pages builds outside the development branch', () => {
+    expect(isHostedReleaseBuild(release)).toBe(true)
+    expect(isHostedReleaseBuild({ ...release, CF_PAGES_BRANCH: 'development' })).toBe(false)
+    expect(isHostedReleaseBuild({ VITE_APP_MODE: 'live' })).toBe(false)
+  })
+
+  it('accepts a complete OES release configuration', () => {
+    expect(releaseBuildProblems(release)).toEqual([])
+  })
+
+  it('refuses a silent fallback to the generic installed brand', () => {
+    expect(releaseBuildProblems({ ...release, VITE_INSTALL_BRAND: undefined })).toEqual([
+      expect.stringContaining('VITE_INSTALL_BRAND'),
+    ])
+  })
+
+  it('refuses development data, prototype mode and missing Supabase configuration', () => {
+    expect(releaseBuildProblems({ ...release, VITE_SUPABASE_URL: 'https://njrhqkhmeipbuqptesyx.supabase.co' })).toHaveLength(1)
+    expect(releaseBuildProblems({ ...release, VITE_SAMPLE_DATA_NOTICE: 'true' })).toHaveLength(1)
+    expect(releaseBuildProblems({ ...release, VITE_ENABLE_PROTOTYPE_TOOLS: 'true' })).toHaveLength(1)
+    expect(releaseBuildProblems({ ...release, VITE_APP_MODE: undefined })).toHaveLength(1)
+    expect(releaseBuildProblems({ ...release, VITE_APP_MODE: 'prototype' })).toHaveLength(1)
+    expect(releaseBuildProblems({ ...release, VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: ' ' })).toHaveLength(2)
   })
 })
 

@@ -1,4 +1,4 @@
-# Security review (Phase 014)
+# Security review (Phase 014, release review Phase 015A)
 
 Technical review by the development team on 2026-12-10. It does not replace the university's security, privacy and procurement reviews.
 
@@ -63,3 +63,24 @@ Generated at build time (`deploy/securityHeadersPlugin.ts` → `dist/_headers`),
 3. ~~Enable Turnstile~~ Done on development 2026-12-11.
 4. Leaked-password protection is a Pro-plan feature; the WARN is accepted on Free (no passwords are used) and can be switched on with Pro.
 5. Production: separate Turnstile widget, Supabase URL in CSP, `ALLOWED_ORIGINS=https://meetcairn.app`.
+
+## Phase 015A release review (2026-12-11)
+Review of the Phase 014 conclusions for the release candidate. Read-only queries on development; no schema or authorization change since Phase 014, so the database suites were not re-run (Phase 014 result reused).
+| Requirement | Evidence | Result |
+|---|---|---|
+| Administrator 8-hour MFA age is database-enforced | `private.has_mfa()` on development requires `aal2` and a TOTP/phone/WebAuthn `amr` timestamp newer than `private.admin_mfa_max_age()` (returns `08:00:00`); suite 16 | Confirmed |
+| 30-minute inactivity lock is interface-only | `AdminSessionGuard` (interface); documented in AUTHENTICATION_CAPACITY.md and here; server option left to OWNER_DECISIONS.md | Confirmed, documented |
+| Uploads cannot bypass trusted validation through direct API calls | Storage policies on development: insert only to paths created by `admin_create_asset` (pending), **no update policy** (an existing object cannot be overwritten), delete only for unused assets; `service_record_asset_validation` not executable by `anon` or `authenticated`; result bound to the Storage object id; `admin_finalize_asset` and new references require a pass | Confirmed |
+| Edge Function verifies caller identity and authorization itself (gateway JWT verification off) | `index.ts`: refuses requests without a Bearer token, calls `admin_asset_validation_target` **with the caller's token** (PostgREST validates the JWT; the RPC requires an assigned administrator with current MFA) and only then uses the secret key, for the recording call only, with the path taken from the database | Confirmed |
+| Pending or failed assets never become public | `private.asset_object_is_public` requires `status = 'ready'`, `validation_status` passed (or legacy and already referenced), a published conference and a published referencing record | Confirmed |
+| Legacy unverified files have a controlled revalidation | Admin > Files > Check file (STORAGE.md). Development now has 3 assets, all `passed`, so none are legacy; a new production project starts with none | Confirmed |
+| Signed file URLs are short-lived | `SIGNED_URL_SECONDS = 15 * 60` (`src/lib/assetUrls.ts`), Storage cache 900 s | Confirmed |
+| No private attendee data in persistent offline caches | Service worker precaches build files only, no runtime caching; offline store holds public content; PWA browser check "saved-data privacy" (105 of 105 pass on the release candidate) | Confirmed |
+| Registration reconciliation and manual revocation | No migration since Phase 014; suites 05, 07, 13 and the revocation-versus-import concurrency scenario passed then | Confirmed (reused) |
+| Development and production credentials isolated | Development values only in `oes-dev` Preview environment; production variables empty; the Phase 015A build guard refuses a release build pointing at the development project; per-project `ALLOWED_ORIGINS`, Turnstile widgets and Supabase keys; no secrets in Git (Phase 014 scan) | Confirmed |
+
+**PDF uploads without malware scanning (residual risk).** Accepted only by owner decision (OWNER_DECISIONS.md). A structurally valid PDF with no active content can still exploit a vulnerable PDF viewer on an attendee's device; the validator rejects JavaScript, launch actions, embedded files, form submission, XFA and rich media, but it cannot detect malicious fonts, images or parser exploits. Mitigations: only assigned administrators with current MFA can upload; uploads come from organizers' own trusted files; files are served from the Supabase Storage origin with expiring links and opened by the device's own viewer; PDFs can be avoided entirely in favor of links to official pages. No paid scanning service is introduced.
+
+**Dependencies.** `npm audit` reports 0 vulnerabilities (2026-12-11). This is not a claim that no vulnerabilities exist: it covers only published advisories for the npm dependency tree, not application logic, Supabase or Cloudflare configuration. Minor updates are available (Vite, React Router, lucide-react and others); they are deliberately not applied during the feature freeze and are reviewed before production activation (PRODUCTION_ACTIVATION_RUNBOOK.md step 5).
+
+**Classification.** No material unresolved security defect was found. Production blockers that are security-related: verification of headers, CSP, authentication and file validation on the production domain (runbook step 21), the production Turnstile widget and CAPTCHA enforcement (step 11), and the owner decisions on malware residual risk and administrator inactivity (OWNER_DECISIONS.md). Hosted CSP verification on development (PRODUCTION_READINESS.md A1) is outstanding.

@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { isHostedReleaseBuild, releaseBuildProblems } from './deploy/releaseGuard.ts'
 import { securityHeadersPlugin } from './deploy/securityHeadersPlugin.ts'
 import { installBrandPlugin } from './pwa/installBrandPlugin.ts'
 import { serviceWorkerPlugin } from './pwa/serviceWorkerPlugin.ts'
@@ -18,7 +19,14 @@ import { serviceWorkerPlugin } from './pwa/serviceWorkerPlugin.ts'
 // tests keep prototype mode unless VITE_APP_MODE is set. Explicit defaults
 // make the flags build-time constants, so builds without prototype mode drop
 // the sample data entirely (dead-code elimination).
+//
+// Hosted builds of any other branch (production) must configure everything
+// explicitly, including the installed brand; see deploy/releaseGuard.ts.
 export default defineConfig(({ command }) => {
+  if (command === 'build' && isHostedReleaseBuild(process.env)) {
+    const problems = releaseBuildProblems(process.env)
+    if (problems.length > 0) throw new Error(`Release build configuration refused:\n- ${problems.join('\n- ')}`)
+  }
   if (process.env.CF_PAGES_BRANCH === 'development') {
     process.env.VITE_APP_MODE ??= 'prototype'
     process.env.VITE_SAMPLE_DATA_NOTICE ??= 'true'

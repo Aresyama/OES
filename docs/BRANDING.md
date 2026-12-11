@@ -29,7 +29,7 @@ Regenerate with `python3 -I scripts/derive-oes-brand-assets.py` (Pillow). The sc
 The wordmark is not used in icons: it is illegible at those sizes. Icons were inspected at actual size and with a circular mask (maskable). The MeetCairn platform icons stay in `branding/meetcairn/` for other deployments.
 
 ## Selecting a brand
-- `VITE_INSTALL_BRAND=oes` or `meetcairn` (default). The hosted `development` branch builds `oes` (vite.config.ts). A production build must set it explicitly.
+- `VITE_INSTALL_BRAND=oes` or `meetcairn` (default). The hosted `development` branch builds `oes` (vite.config.ts). A production build must set it explicitly; since Phase 015A a Cloudflare Pages build of any other branch fails without it (`deploy/releaseGuard.ts`, RELEASE_CANDIDATE.md).
 - `pwa/installBrandPlugin.ts` generates `manifest.webmanifest`, emits the brand's icons to `/icons/` and fills the brand placeholders in `index.html` (title, description, theme color, favicon, Apple title).
 - Unchanged for every brand: manifest `id` `/`, `start_url` `/`, `scope` `/`, standalone display, the service worker scope, and the credentialed manifest link (`crossorigin="use-credentials"`, the Phase 013 Cloudflare Access fix).
 - OES: name **Outdoor Economy Summit**, short name **OES**, theme `#2E5445` (forest green), background `#F9F1DC` (artwork cream).
