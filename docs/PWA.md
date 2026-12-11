@@ -56,7 +56,7 @@ Build with `VITE_SERVICE_WORKER=off`: `sw.js` becomes a worker that deletes the 
 - Risk accepted: the worker serves the cached shell only when the network throws; a Cloudflare Access session expiry while online shows the Access sign-in page, which is expected on the development site.
 
 ## iPhone acceptance procedure
-Owner acceptance 2026-12-11 (a tester's iPhone, Safari): the install page detected iPhone and showed the iPhone steps; Add to Home Screen worked; Cloudflare Access and sign-in worked as expected in the installed app. Offline steps 6 and 7 and the update banner were not reported separately.
+Owner acceptance 2026-12-11 (a tester's iPhone, Safari): the install page detected iPhone and showed the iPhone steps; Add to Home Screen worked; Cloudflare Access and sign-in worked as expected in the installed app. Offline save, cold launch in Airplane Mode and reconnect (steps 6 and 7) also worked as intended; the update banner was not reported separately.
 
 Use an iPhone with a current iOS and Safari. Record iOS version and pass or fail per step.
 1. Open https://development.oes-dev.pages.dev in Safari and pass Cloudflare Access. The OES favicon appears in the tab.

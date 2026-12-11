@@ -25,7 +25,7 @@ After the first visit, the service worker serves the whole shell from cache, so 
 | Area | Classification | Notes |
 |---|---|---|
 | Attendee features (schedule, sessions, speakers, information, agenda, directory, profile) | Ready for production after Phase 015 steps | Accepted on development across Phases 006 to 013 |
-| Installable app and offline use | Ready on Android and iPhone (owner acceptance 2026-12-11; iPhone offline steps not reported separately) | PWA.md procedure |
+| Installable app and offline use | Ready on Android and iPhone (owner acceptance 2026-12-11, including iPhone offline launch) | PWA.md procedure |
 | Branding (installed OES identity) | Ready on development; owner to upload the logo and set colors in Settings | BRANDING.md |
 | Database authorization | Ready, pending owner application of `20261210190000` and `ALL_SUITES.sql` on development | SECURITY_REVIEW.md |
 | Trusted file validation | Implemented and tested locally; **pending Edge Function deployment** and hosted test | STORAGE.md |
@@ -50,7 +50,7 @@ Overall: **ready for continued demonstration on development; not yet ready for p
 6. Administrator: leave administration idle 30 minutes: lock appears; enter the code: same page, input kept.
 7. Turnstile (after the owner creates the widget): challenge appears, code request works, then enable enforcement and repeat.
 8. Android: installed app updates to the OES name and icon (or reinstall); offline steps.
-9. iPhone: install and sign-in passed 2026-12-11; offline launch (PWA.md iPhone steps 6 and 7) still to confirm.
+9. ~~iPhone~~: install, sign-in and offline launch passed 2026-12-11.
 10. Screen readers: ACCESSIBILITY_REVIEW.md procedures (at least TalkBack or VoiceOver, plus NVDA or Narrator for administration).
 11. Phase 013 steps not separately reported: 17, 18 (copy to draft, nothing saved until Save changes), 21 to 23 (speaker setting off, public page, unlink).
 12. Pre-demonstration checklist (DEMONSTRATION_GUIDE.md section 4) once before the next demonstration.
