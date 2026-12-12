@@ -6,6 +6,7 @@ Technical review by the development team on 2026-12-10. It does not replace the 
 - Read-only queries against the development database (`njrhqkhmeipbuqptesyx`) for RLS, policies, grants, function privileges and storage configuration. Production (`azmszfrkufuforbgnpjn`) is paused and was not accessed.
 - Database tests: suites 01 to 16 on local PostgreSQL 16 with Supabase stand-ins (693 assertions). New suite 16 (48) covers Phase 014. Running `ALL_SUITES.sql` on development is an owner step (SQL Editor).
 - Concurrency: two genuine PostgreSQL connections on a local scratch database (`scripts/local-db/concurrency/`), 16 of 16 checks pass (PostgreSQL 16.15). Never run against the demonstration database.
+- Phase 015A.1 addendum (2026-12-12): suite 17 (109 assertions, Saved People: owner-only access, administrator denial at aal2, lifecycle deletion, no audit of note text) brings suites 01 to 17 to 802 assertions, passing locally and on development; concurrency checks 22 of 22 (save versus withdrawal, simultaneous note edits). Notes are protected by RLS-equivalent function checks and storage encryption at rest, not end-to-end encryption; privileged infrastructure operators can technically read them.
 - Browser: Chromium with the generated `_headers` applied (no CSP violations on attendee pages, administration sign-in, service worker and manifest).
 - Static review of the frontend for injection, dependency audit, and secret scans of Git history and build output.
 

@@ -56,6 +56,12 @@ Details: docs/ADMINISTRATION.md, STORAGE.md, REGISTRATION_IMPORTS.md, ORGANIZER_
 - Private file storage with signed URLs for conference logo, speaker photos, sponsor logos and PDF resources.
 - Registration management and review-first DSE XLSX/CSV imports (no automatic revocation; approval for revocations and reinstatements).
 
+## Approved and implemented (Phase 015A.1: Saved People and private networking notes)
+Details: DATABASE_SCHEMA.md (Saved People), SECURITY_MODEL.md, ORGANIZER_GUIDE.md, COMPLETION_REPORT_PHASE_015A_1.md.
+- Eligible attendees save other directory listings with a star (cards and profile page) and see them on the Attendees page tab "Saved People"; no new navigation item, no notification to the saved person.
+- One private plain-text note per saved person (up to 1,000 characters), synced across the owner's devices, searchable only in the owner's Saved People tab; no administrator access.
+- Saved entries and notes are removed permanently when the saved person leaves the directory, deletes their profile or loses eligibility; directory closure hides them; owners can clear them from Your conference data; never copied to the next conference, never stored offline.
+
 ## Approved requirements (not yet specified in detail)
 - Access levels: public visitor, verified attendee, conference administrator. Attendee eligibility is separate from email verification. Platform admin deferred.
 - Passwordless email-code authentication via Supabase Auth.

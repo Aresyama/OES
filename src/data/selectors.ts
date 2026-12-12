@@ -228,13 +228,25 @@ export function sortProfilesAlphabetically(profiles: readonly AttendeeProfile[])
 }
 
 /** Search over names, organizations, titles and interests; the interest filter ignores case. */
-export function searchProfiles(profiles: readonly AttendeeProfile[], query: string, interest: string | null): AttendeeProfile[] {
+/**
+ * Filters by interest and search terms (name, organization, title,
+ * interests), alphabetical. `extraText` adds private text searched only in
+ * the owner's own view (Saved People notes); it never applies to the shared directory.
+ */
+export function searchProfiles(
+  profiles: readonly AttendeeProfile[],
+  query: string,
+  interest: string | null,
+  extraText?: (profile: AttendeeProfile) => string | null,
+): AttendeeProfile[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const wanted = interest?.toLocaleLowerCase()
   return sortProfilesAlphabetically(
     profiles.filter((p) => {
       if (wanted && !p.interests.some((i) => i.toLocaleLowerCase() === wanted)) return false
-      const haystack = [attendeeDisplayName(p), p.organization ?? '', p.title ?? '', ...p.interests].join(' ').toLowerCase()
+      const haystack = [attendeeDisplayName(p), p.organization ?? '', p.title ?? '', ...p.interests, extraText?.(p) ?? '']
+        .join(' ')
+        .toLowerCase()
       return terms.every((term) => haystack.includes(term))
     }),
   )

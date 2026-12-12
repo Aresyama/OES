@@ -1093,6 +1093,52 @@ export type Database = {
           },
         ]
       }
+      saved_contacts: {
+        Row: {
+          conference_id: string
+          created_at: string
+          note: string | null
+          note_version: number
+          owner_user_id: string
+          target_profile_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conference_id: string
+          created_at?: string
+          note?: string | null
+          note_version?: number
+          owner_user_id: string
+          target_profile_id: string
+          updated_at?: string
+        }
+        Update: {
+          conference_id?: string
+          created_at?: string
+          note?: string | null
+          note_version?: number
+          owner_user_id?: string
+          target_profile_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_contacts_conference_id_fkey"
+            columns: ["conference_id"]
+            isOneToOne: false
+            referencedRelation: "conferences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_contacts_target_fkey"
+            columns: ["conference_id", "target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "attendee_directory"
+            referencedColumns: ["conference_id", "attendee_profile_id"]
+          },
+        ]
+      }
       session_speakers: {
         Row: {
           conference_id: string
@@ -1861,6 +1907,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      clear_saved_contacts: {
+        Args: { p_conference_id: string }
+        Returns: number
+      }
       create_next_conference: {
         Args: {
           p_end_date: string
@@ -1875,6 +1925,16 @@ export type Database = {
         }
         Returns: Json
       }
+      list_saved_contacts: {
+        Args: { p_conference_id: string }
+        Returns: {
+          attendee_profile_id: string
+          note: string
+          note_version: number
+          saved_at: string
+          updated_at: string
+        }[]
+      }
       my_conference_data: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1885,9 +1945,28 @@ export type Database = {
           directory_listed: boolean
           email_shared: boolean
           has_profile: boolean
+          saved_contact_count: number
         }[]
       }
       my_speaker_link: { Args: { p_conference_id: string }; Returns: Json }
+      remove_saved_contact: {
+        Args: {
+          p_attendee_profile_id: string
+          p_conference_id: string
+          p_expected_note_version?: number
+        }
+        Returns: boolean
+      }
+      save_contact: {
+        Args: { p_attendee_profile_id: string; p_conference_id: string }
+        Returns: {
+          attendee_profile_id: string
+          note: string
+          note_version: number
+          saved_at: string
+          updated_at: string
+        }[]
+      }
       service_record_asset_validation: {
         Args: {
           p_actor: string
@@ -1925,6 +2004,21 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      set_saved_contact_note: {
+        Args: {
+          p_attendee_profile_id: string
+          p_conference_id: string
+          p_expected_version: number
+          p_note: string
+        }
+        Returns: {
+          attendee_profile_id: string
+          note: string
+          note_version: number
+          saved_at: string
+          updated_at: string
+        }[]
       }
       set_speaker_directory_disclosure: {
         Args: { p_conference_id: string; p_enabled: boolean }

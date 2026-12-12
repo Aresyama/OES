@@ -10,8 +10,10 @@ import type { ConferenceConfig } from '../conference/types'
 import { ConferenceAccessProvider } from '../access/ConferenceAccess'
 import { LiveAccountProvider } from '../auth/LiveAccountDialogs'
 import { appMode, sampleDataNotice } from '../config/appMode'
-import { prototypeDataSource, type ConferenceDataSource, type DirectoryViewer } from '../data/dataSource'
+import { prototypeDataSource, visibleDirectoryProfiles, type ConferenceDataSource, type DirectoryViewer } from '../data/dataSource'
 import { DirectoryProvider } from '../directory/DirectoryProvider'
+import { SavedContactsProvider } from '../directory/SavedContactsProvider'
+import { createMemorySavedContacts, type SavedContact } from '../directory/savedContactsApi'
 import { LiveProfileProvider } from '../profile/LiveProfileProvider'
 import { createSupabaseDataSource } from '../data/supabaseDataSource'
 import { getSupabaseClient } from '../lib/supabase'
@@ -211,6 +213,15 @@ function DemoDirectoryProvider({ conferenceId, children }: { conferenceId: strin
     () => (user ? { kind: 'attendee', userId: user.id, ownProfile: profile } : { kind: 'guest' }),
     [user, profile],
   )
+  // Demo Saved People: fictional entries kept in memory for this demo sign-in only.
+  const userId = user?.id ?? null
+  // One in-memory map per demo sign-in and conference.
+  const entries = useMemo(() => (userId && conferenceId ? new Map<string, SavedContact>() : null), [userId, conferenceId])
+  const savedApi = useMemo(() => {
+    if (!entries) return null
+    const visible = new Set(visibleDirectoryProfiles(getPrototypeDataset(conferenceId)?.attendees ?? [], profile).map((p) => p.id))
+    return createMemorySavedContacts(entries, (id) => visible.has(id), profile?.id ?? null)
+  }, [entries, profile, conferenceId])
   return (
     <DirectoryProvider
       source={() => prototypeDataSource}
@@ -220,7 +231,9 @@ function DemoDirectoryProvider({ conferenceId, children }: { conferenceId: strin
       ownVersion={version}
       onDenied={noop}
     >
-      {children}
+      <SavedContactsProvider api={savedApi} conferenceId={conferenceId} userId={userId} storage="device">
+        {children}
+      </SavedContactsProvider>
     </DirectoryProvider>
   )
 }

@@ -251,6 +251,22 @@ describe('attendee directory', () => {
     expect(screen.getByText('12 attendees')).toBeInTheDocument()
   })
 
+  it('demonstrates Saved People and private notes in memory only (Phase 015A.1)', async () => {
+    signInDemo()
+    const user = userEvent.setup()
+    renderRoute(`${base}/attendees`)
+    await screen.findByText('12 attendees')
+    await user.click(await screen.findByRole('button', { name: 'Save Quinn Foster' }, { timeout: 3000 }))
+    expect(await screen.findByRole('tab', { name: 'Saved People (1)' }, { timeout: 3000 })).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Saved People (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Add note: Quinn Foster' }))
+    await user.type(screen.getByRole('textbox', { name: 'My private note' }), 'Fictional demo canary')
+    await user.click(screen.getByRole('button', { name: 'Save note' }))
+    expect(await screen.findByText('You have a private note')).toBeInTheDocument()
+    const stored = [...Object.values(localStorage), ...Object.values(sessionStorage)].join(' ')
+    expect(stored).not.toMatch(/canary|Quinn/)
+  })
+
   it('never shows non-participating profiles, even by direct link', async () => {
     signInDemo()
     renderRoute(`${base}/attendees/att-parker-hollis`)

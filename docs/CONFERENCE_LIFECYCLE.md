@@ -28,7 +28,7 @@ A conference is always in one of three states, changed only by an administrator 
 What the new conference gets:
 - One draft day for every date from the start date to the end date.
 - New copies of the selected records, with new identifiers. Rooms point at the copied venues. Editing a copy never changes the previous conference.
-- No sessions, session times, speakers or speaker assignments, speaker-account links (Phase 013), sponsors, announcements, resources, registration or evaluation links, registrations, registration sources or status meanings, import history, memberships, attendee profiles, directory records or consent, saved agendas, activity history, files, or other administrators.
+- No sessions, session times, speakers or speaker assignments, speaker-account links (Phase 013), sponsors, announcements, resources, registration or evaluation links, registrations, registration sources or status meanings, import history, memberships, attendee profiles, directory records or consent, saved agendas, Saved People and private notes (Phase 015A.1), activity history, files, or other administrators.
 
 The previous conference is not changed. Existing MeetCairn accounts can be reused, but nobody can use the new conference's attendee features until they are registered for it (imported or added by hand).
 
@@ -40,7 +40,7 @@ Creation is one database operation (`create_next_conference`): it either complet
 
 ## 3. Attendee directory availability
 **Settings > Attendee directory** opens or closes directory browsing for one conference without unpublishing it.
-- Closed: attendees see "The attendee directory is currently closed for this conference." Listings and individual attendee pages are refused by the database, and listings already on an attendee's screen are cleared at their next refresh (within a minute, or when they return to the page). Schedules, saved agendas and resources keep working.
+- Closed: attendees see "The attendee directory is currently closed for this conference." Listings and individual attendee pages are refused by the database, and listings already on an attendee's screen are cleared at their next refresh (within a minute, or when they return to the page). Saved People and private notes are hidden but kept, and return after reopening for attendees who are still eligible and saved people who are still listed. Schedules, saved agendas and resources keep working.
 - Closing and reopening never change anyone's own choices. After reopening, only attendees who still choose to be listed appear, and email addresses are shared only where the attendee chose to share them.
 - Reopening is always an explicit administrator action. Nothing closes or reopens automatically, and nothing is deleted on a schedule. Existing directories stay open after this phase is installed.
 - Possible later enhancement (not implemented): an optional closing date set by the organizer.
@@ -58,7 +58,7 @@ The new conference always belongs to the source conference's organization; the b
 Revoking a registration (by hand or through an approved import revocation) or a membership turns off that person's directory listing and email sharing for that conference at once. Their private profile details stay for them to manage. Reinstating the registration does **not** list them again: they choose again in My Profile.
 
 ## 6. Data owners after access ends
-Attendees can always manage their own data, even when the directory is closed, their access was revoked, or the conference was returned to draft or archived: **Your conference data** (`/account/data`, linked from My Profile) lets a signed-in person stop directory listing, clear a saved agenda or delete a profile for any conference. It shows only their own data.
+Attendees can always manage their own data, even when the directory is closed, their access was revoked, or the conference was returned to draft or archived: **Your conference data** (`/account/data`, linked from My Profile) lets a signed-in person stop directory listing, clear a saved agenda, clear Saved People and private notes, or delete a profile for any conference. It shows only their own data.
 
 ## 7. Organizer continuity and recovery
 Keep **at least two individually assigned administrators** for every conference well before the event, each with their own account and authenticator app. Never share accounts, sign-in codes or authenticator devices.

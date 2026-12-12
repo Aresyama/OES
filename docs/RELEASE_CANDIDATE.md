@@ -1,6 +1,6 @@
-# Release candidate: Outdoor Economy Summit 2027 (Phase 015A)
+# Release candidate: Outdoor Economy Summit 2027 (Phase 015A, updated Phase 015A.1)
 
-The release candidate is the head of `development` at the end of Phase 015A. Its commit hash, deployment result and test results are recorded in COMPLETION_REPORT_PHASE_015A.md section 1. The previous verified deployment was `e3babd7` (Phase 014 final, Cloudflare Pages check passed 2026-12-11). Nothing here is deployed to production; production activation is Phase 015B (PRODUCTION_ACTIVATION_RUNBOOK.md).
+The release candidate is the head of `development` at the end of Phase 015A. Its commit hash, deployment result and test results are recorded in COMPLETION_REPORT_PHASE_015A.md section 1. The previous verified deployment was `e3babd7` (Phase 014 final, Cloudflare Pages check passed 2026-12-11). **Phase 015A.1 update (2026-12-12):** the release candidate is now the head of `development` after Phase 015A.1 (Saved People and private networking notes, an approved exception to the feature freeze); commit and results in COMPLETION_REPORT_PHASE_015A_1.md. Nothing here is deployed to production; production activation is Phase 015B (PRODUCTION_ACTIVATION_RUNBOOK.md).
 
 ## 1. Application
 | Item | Value |
@@ -15,14 +15,14 @@ The release candidate is the head of `development` at the end of Phase 015A. Its
 ## 2. Database
 | Item | Value |
 |---|---|
-| Migrations | 21 files in `supabase/migrations/`, from `20261201232132_core_organizations_conferences` to `20261210190000_phase014_security_hardening` |
-| Schema version | `20261210190000` (latest recorded migration) |
-| Development history | Matches the repository: the same 21 versions are recorded on `njrhqkhmeipbuqptesyx` (checked 2026-12-11 with Supabase MCP `list_migrations`) |
+| Migrations | 22 files in `supabase/migrations/`, from `20261201232132_core_organizations_conferences` to `20261212170000_phase015a1_saved_contacts` (Phase 015A.1) |
+| Schema version | `20261212170000` (latest recorded migration) |
+| Development history | Matches the repository: the same 22 versions are recorded on `njrhqkhmeipbuqptesyx` (checked 2026-12-12 with Supabase MCP `list_migrations`, after the owner applied `20261212170000`) |
 | Placeholders | `20261209180603` and `20261209185615` are empty Phase 010 placeholders; they stay (BACKUP_AND_RECOVERY.md, DECISIONS 127) |
-| Generated types | `src/types/database.generated.ts`, SHA-256 `4129b9d4…a4a3f`; identical (apart from the header comment) to types generated from development on 2026-12-11 |
-| Tests | `supabase/tests/01` to `16` (693 assertions); bundle `scripts/bundle-all-db-tests.mjs` → `ALL_SUITES.sql` (rolled back, leaves no data) |
+| Generated types | `src/types/database.generated.ts`, regenerated from development on 2026-12-12 after `20261212170000` (identical apart from the header comment) |
+| Tests | `supabase/tests/01` to `17` (802 assertions; suite 17 is Saved People); bundle `scripts/bundle-all-db-tests.mjs` → `ALL_SUITES.sql` (rolled back, leaves no data) |
 | Seed | `supabase/seeds/development.sql`: fictional, **development only, never applied to production** |
-| Advisors on development (2026-12-11) | Security: `rls_enabled_no_policy` INFO ×3 (intentional), leaked-password WARN (no passwords used). Performance: unused-index INFO ×18. Unchanged since Phase 014 |
+| Advisors on development (2026-12-12) | Security: `rls_enabled_no_policy` INFO ×4 (intentional: `organizations`, `conference_creation_requests`, `speaker_accounts`, `saved_contacts`), leaked-password WARN (no passwords used). Performance: unused-index INFO ×13 |
 
 ## 3. Supabase components outside the database
 | Item | Requirement |
@@ -79,7 +79,8 @@ Done by a trusted operator in the Supabase SQL Editor with the owner's confirmat
 - Administrator 30-minute inactivity lock is interface-only; the database enforces the 8-hour MFA age (SECURITY_REVIEW.md).
 - No malware scanning of uploads; structural validation only (SECURITY_REVIEW.md, residual risk).
 - No automatic data deletion; retention is a decision (OWNER_DECISIONS.md).
-- Offline information is public content only; private pages need a connection.
+- Offline information is public content only; private pages (including Saved People and notes) need a connection.
+- Saved People: an attendee who becomes ineligible outside the registration (sign-in email changed or unconfirmed) is hidden from others' Saved People at once, but their entries are deleted only when the registration or membership is revoked or the listing ends (COMPLETION_REPORT_PHASE_015A_1.md section 14).
 - iOS keeps an old home-screen icon until the app is removed and added again.
 - Free Resend cannot carry opening day (AUTHENTICATION_CAPACITY.md).
 - Hosted restore not rehearsed; local rehearsal only (BACKUP_AND_RECOVERY.md).
@@ -87,4 +88,4 @@ Done by a trusted operator in the Supabase SQL Editor with the owner's confirmat
 - Main JavaScript chunk above Vite's 500 kB notice (measured acceptable, PRODUCTION_READINESS.md).
 
 ## 10. Test results for this release candidate
-Phase 015A results are in COMPLETION_REPORT_PHASE_015A.md section 13. Reused results for unchanged components (Phase 014): 693 database assertions in 16 suites on development, 16 concurrency checks, local restore rehearsal, Android and iPhone installation and offline acceptance, Turnstile enforcement and hosted file validation on development.
+Phase 015A.1 results (802 database assertions on development, 22 concurrency checks, 509 frontend tests, Saved People browser check) are in COMPLETION_REPORT_PHASE_015A_1.md section 10. Phase 015A results are in COMPLETION_REPORT_PHASE_015A.md section 13. Reused results for unchanged components (Phase 014): 693 database assertions in 16 suites on development, 16 concurrency checks, local restore rehearsal, Android and iPhone installation and offline acceptance, Turnstile enforcement and hosted file validation on development.

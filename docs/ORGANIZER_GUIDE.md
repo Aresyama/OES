@@ -101,21 +101,24 @@ The Attendees list shows three different things: the registration (from DSE or a
 - Organizer account recovery (lost authenticator app). Procedures: [CONFERENCE_LIFECYCLE.md](CONFERENCE_LIFECYCLE.md#7-organizer-continuity-and-recovery). Keep at least two organizers assigned before the event.
 
 ## 13. Closing the attendee directory
-Settings > Attendee directory > **Close directory**. Attendees then see "The attendee directory is currently closed for this conference." The conference stays published; schedules, saved agendas and resources keep working; nobody's choices are changed. **Reopen directory** lists again only the attendees who still choose to be listed. Nothing closes or reopens on its own.
+Settings > Attendee directory > **Close directory**. Attendees then see "The attendee directory is currently closed for this conference." The conference stays published; schedules, saved agendas and resources keep working; nobody's choices are changed. Attendees' Saved People and private notes are hidden while the directory is closed and come back when you reopen it (closing does not delete them). **Reopen directory** lists again only the attendees who still choose to be listed. Nothing closes or reopens on its own.
 
 ## 14. Preparing next year's conference
 1. Open the current conference, then Settings > Next conference > **Create next conference**.
 2. Enter the new name, short name and web address (you see the attendee address, for example `/c/<web address>`), the confirmed start and end dates and the time zone. Dates are never copied.
 3. Choose what to copy: brand colors, session types and tracks are selected; venues, rooms and general information are optional. The number of items is shown. You can copy nothing.
-4. Review the summary, including the list of things that are never copied (sessions, speakers, sponsors, announcements, resources, registration and evaluation links, registrations, attendees, agendas, activity, files, other organizers), and choose **Create draft conference**. If the connection fails, **Try again** is safe: it never creates two conferences.
+4. Review the summary, including the list of things that are never copied (sessions, speakers, sponsors, announcements, resources, registration and evaluation links, registrations, attendees, agendas, saved people and private notes, activity, files, other organizers), and choose **Create draft conference**. If the connection fails, **Try again** is safe: it never creates two conferences.
 5. Choose **Open the new draft conference**. Use **Switch conference** in the Account menu, or `/admin`, to move between conferences.
 6. In the new conference: upload the logo, add registration links, review copied venues and information (information is copied as drafts), publish the days, build the program, then import registrations. Publish the conference only when ready. The previous conference is not changed.
 
 ## 15. Attendees' own data
-Attendees can stop their directory listing, clear their saved agenda or delete their profile at any time, also after the directory is closed, their access is revoked or the conference is archived, from **Your conference data** (linked from My Profile). If someone's registration is revoked, their directory listing is turned off; after reinstatement they choose again whether to be listed.
+Attendees can stop their directory listing, clear their saved agenda, clear their Saved People and private notes, or delete their profile at any time, also after the directory is closed, their access is revoked or the conference is archived, from **Your conference data** (linked from My Profile). If someone's registration is revoked, their directory listing is turned off; after reinstatement they choose again whether to be listed.
+
+### Saved People and private notes (Phase 015A.1)
+Verified attendees can star other attendees in the directory to keep a private **Saved People** list (Attendees > Saved People), with an optional short private note about each person. It works like My Agenda for people. Saved lists and notes are private to each attendee: **organizers cannot see them in the administration portal**, there is no report or export, and nobody is notified when they are saved. If someone leaves the directory (or their registration is revoked), they disappear from everyone's Saved People together with the notes about them; rejoining does not bring those back. If an attendee asks about it, point them to Help > Saved People and private notes.
 
 ## 16. Installed app and offline use
-Attendees can install the app (More > Install the conference app) and save the conference's public information for offline use (More > Save conference information for offline use). Saved information can be out of date: changes reach a device only when it reconnects, so announce important changes on site as well. Personal agendas, the directory and administration always need a connection.
+Attendees can install the app (More > Install the conference app) and save the conference's public information for offline use (More > Save conference information for offline use). Saved information can be out of date: changes reach a device only when it reconnects, so announce important changes on site as well. Personal agendas, the directory, Saved People and private notes, and administration always need a connection.
 
 ## 17. Privacy notice
 Add the approved privacy notice in Conference information with the category **Privacy** and publish it. It then appears on its own Privacy page, linked at the bottom of Help, instead of in the information list. Separate paragraphs with a blank line.

@@ -6,7 +6,7 @@ Responsible person: the project owner unless stated. Nothing here requires purch
 
 ## 1. Before entering the quiet period
 - [ ] **Release candidate committed and documented:** `development` head matches RELEASE_CANDIDATE.md and COMPLETION_REPORT_PHASE_015A.md section 1; the Cloudflare Pages `oes-dev` deployment of that commit succeeded.
-- [ ] **Development migrations match the repository:** Supabase dashboard > Database > Migrations (or `select version from supabase_migrations.schema_migrations order by 1`) lists the 21 versions in RELEASE_CANDIDATE.md section 2. Checked 2026-12-11.
+- [ ] **Development migrations match the repository:** Supabase dashboard > Database > Migrations (or `select version from supabase_migrations.schema_migrations order by 1`) lists the 22 versions in RELEASE_CANDIDATE.md section 2. Checked 2026-12-12 (Phase 015A.1).
 - [ ] **Provider settings recorded (values, never secrets):** RELEASE_CANDIDATE.md sections 4 and 5, AUTHENTICATION_CAPACITY.md settings table, Cloudflare Access policy members, Turnstile widget name and hostnames, Resend sending domain. Keep a dated copy in the owner's private operations notes.
 - [ ] **Authorized backup of development** (BACKUP_AND_RECOVERY.md "Hosted recovery procedure"): optional for development, because its content is fictional except the owner's own test records. If taken, store it encrypted in the owner's approved private location, never in GitHub or project files.
 - [ ] **Original branding preserved:** `branding/oes/source/oes-logo-california-master.png` (in Git) and the owner's original file kept in the owner's own storage.

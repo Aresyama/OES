@@ -176,3 +176,48 @@ export interface DirectoryValue {
 }
 export const DirectoryContext = createContext<DirectoryValue | null>(null)
 export const useDirectory = () => useRequired(DirectoryContext, 'Directory')
+
+/**
+ * Saved People (private saved attendees and notes), live from the account's
+ * owner-only database functions. Shown only while the directory is ready.
+ * - unavailable: the directory is not ready (guest, checking, closed, revoked, error).
+ * - loading: the first load for this account and conference is in progress.
+ * - ready: saved entries loaded and confirmed against the current directory.
+ * - error: the last load failed; earlier entries and notes are hidden.
+ */
+export type SavedContactsStatus = 'unavailable' | 'loading' | 'ready' | 'error'
+
+export interface SavedContactEntry {
+  profileId: string
+  note: string | null
+  noteVersion: number
+}
+
+export type NoteSaveResult =
+  | { ok: true; contact: SavedContactEntry }
+  | { ok: false; reason: 'conflict' | 'failed' | 'unavailable' | 'invalid' | 'denied' }
+
+export type SavedRemoveResult = 'ok' | 'conflict' | 'failed'
+
+export interface SavedContactsValue {
+  status: SavedContactsStatus
+  /** Changes with the account or conference; note drafts are discarded with it. */
+  identity: string
+  /** Confirmed saved entries for people currently visible in the directory, by listing id. */
+  contacts: ReadonlyMap<string, SavedContactEntry>
+  /** Saved state including pending saves and removals (for star buttons). */
+  isSaved: (profileId: string) => boolean
+  isPending: (profileId: string) => boolean
+  save: (profile: AttendeeProfile) => void
+  /** Removes the person and any note; refused as a conflict when the note changed elsewhere. */
+  remove: (profile: AttendeeProfile, expectedNoteVersion: number) => Promise<SavedRemoveResult>
+  /** Empty text deletes the note (the person stays saved). */
+  saveNote: (profileId: string, text: string, expectedVersion: number) => Promise<NoteSaveResult>
+  refresh: () => void
+  /** The most recent failed save or removal, shown next to that person's control. */
+  failure: { profileId: string; message: string } | null
+  /** 'device' for the prototype's in-memory demo entries, 'account' for the live ones. */
+  storage: 'device' | 'account'
+}
+export const SavedContactsContext = createContext<SavedContactsValue | null>(null)
+export const useSavedContacts = () => useRequired(SavedContactsContext, 'SavedContacts')

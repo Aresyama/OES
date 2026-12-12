@@ -67,5 +67,21 @@ pair "$create" "$create"
 check "create next conference: one conference" "$(q "select count(*) from public.conferences where slug = 'cc-2029'")" "1"
 check "create next conference: both calls return it" "$(cat /tmp/cc_a.out /tmp/cc_b.out | grep -cE '^[0-9a-f-]{36}$')" "2"
 
+# 7-9. Saved People (Phase 015A.1).
+sc_save() { echo "select public.cc_act('saver', 'aal1'); select note_version from public.save_contact(public.ck('conf:oes2027'), public.cc_pid('$1'));"; }
+sc_withdraw() { echo "select public.cc_act('$1', 'aal1'); select public.withdraw_directory_consent(public.ck('conf:oes2027'));"; }
+sc_count() { q "select count(*) from public.saved_contacts where owner_user_id = public.ck('cc-user:saver') and target_profile_id = public.cc_pid('$1')"; }
+pair "$(sc_withdraw target1)" "$(sc_save target1)"
+check "withdrawal then overlapping save: the save waits and is refused" "$(grep -c 'not available' /tmp/cc_b.out | sed 's/^[1-9][0-9]*$/1/')" "1"
+check "withdrawal then overlapping save: no entry" "$(sc_count target1)" "0"
+pair "$(sc_save target2)" "$(sc_withdraw target2)"
+check "save then overlapping withdrawal: the save completes first" "$(grep -cE '^0$' /tmp/cc_a.out)" "1"
+check "save then overlapping withdrawal: the withdrawal removes the new entry" "$(sc_count target2)" "0"
+$P -c "$(sc_save target3)" >/dev/null
+note() { echo "select public.cc_act('saver', 'aal1'); select note from public.set_saved_contact_note(public.ck('conf:oes2027'), public.cc_pid('target3'), '$1', 0);"; }
+pair "$(note 'Fictional A')" "$(note 'Fictional B')"
+check "simultaneous note edits: the second is refused as a conflict" "$(grep -c 'another device' /tmp/cc_b.out | sed 's/^[1-9][0-9]*$/1/')" "1"
+check "simultaneous note edits: the first note is kept" "$(q "select note from public.saved_contacts where target_profile_id = public.cc_pid('target3')")" "FictionalA"
+
 echo "concurrency: passed=$pass failed=$fail (local PostgreSQL $(psql -X -t -A -d $DB -c 'show server_version' | cut -d' ' -f1), two connections)"
 [[ $fail -eq 0 ]]

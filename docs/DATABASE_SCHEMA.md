@@ -21,6 +21,7 @@ organizations 1─* conferences 1─* conference_days 1─* sessions *─* speak
                               ├─* conference_admins *─1 auth.users
                               ├─* attendee_profiles 1─0..1 attendee_directory (projection)
                               ├─* agenda_entries *─1 sessions
+                              ├─* saved_contacts *─1 attendee_directory (owner's private Saved People)
                               ├─* conference_assets (logo, speaker photos, sponsor logos, documents)
                               ├─* registration_sources 1─* registration_import_batches
                               │       └─* registration_source_observations *─1 conference_registrants
@@ -60,6 +61,7 @@ auth.users 1─0..1 user_profiles
 | `conference_creators` (Phase 012) | Conference-creation authority per organization | PK `(organization_id, user_id)`; written only by trusted operators; users read their own rows |
 | `conference_creation_requests` (Phase 012) | Idempotency record of each completed `create_next_conference` | PK `idempotency_key`; user, source, new conference, parameter fingerprint, result; no client access |
 | `speaker_accounts` (Phase 013) | Link between a speaker record and an account in one conference | PK `(conference_id, speaker_id)`, unique `(user_id, conference_id)`; composite FK to speakers (cascade); `directory_disclosure` default false, `disclosure_consent_at` by trigger; RLS, no client privileges (functions only). See SPEAKER_IDENTITY.md |
+| `saved_contacts` (Phase 015A.1) | Saved People: an attendee's private saved directory listings and notes | PK `(conference_id, owner_user_id, target_profile_id)`; composite FK `(conference_id, target_profile_id)` → `attendee_directory (conference_id, attendee_profile_id)` **on delete cascade**; owner FK to `auth.users` cascade; optional `note` (plain text, 1–1000 characters, not blank, no control characters other than tab and line breaks); `note_version` (optimistic concurrency); no copied profile data. RLS on, no policies, no client privileges (functions only). Guard trigger: no self-save, ownership/conference/target immutable. Not audited |
 | `registration_source_observations` (Phase 010) | Last status a source reported for a registrant | PK `(source_id, registrant_id)`; first and last batch |
 
 Phase 010 columns: `conferences.registration_links` (labeled additional links, validated) and `logo_asset_id`; `sessions.first_published_at`; `conference_registrants.full_name`, `access_source`, `revoked_reason`, `decided_at`, `decided_by`, `source_registered_at`; `resources.asset_id`, `speakers.photo_asset_id`, `sponsors.logo_asset_id`.
@@ -99,9 +101,13 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 - Triggers `conference_registrants_reset_directory` and `conference_memberships_reset_directory`: a revocation (registrant or membership) or membership deletion sets `directory_opt_in` and `show_public_email` false for that account's profile in that conference.
 - `my_conference_data()`: the caller's own profiles and agenda counts per conference, any conference status.
 
+## Saved People (Phase 015A.1)
+Functions (definer bodies in `private`, invoker wrappers in `public`, `authenticated` only): `list_saved_contacts(conference)` (listing id, own note, version; visible listings only), `save_contact(conference, listing)` (idempotent; locks the listing `FOR KEY SHARE`), `remove_saved_contact(conference, listing, expected_note_version default null)`, `set_saved_contact_note(conference, listing, note, expected_version)` (blank deletes the note), `clear_saved_contacts(conference)` (owner cleanup, any state). The first four require current eligibility and an open directory. Reasons in HINT: `not_eligible`, `directory_closed`, `unavailable`, `not_saved`, `cannot_save_self`, `note_conflict` (SQLSTATE 40001), `note_too_long`, `note_invalid`. `my_conference_data()` adds `saved_contact_count`. `create_next_conference` copies nothing from it. `attendee_directory` gained unique constraint `(conference_id, attendee_profile_id)` (replaces the equivalent non-unique index).
+
 ## Privacy boundaries
 - Registrant emails and memberships are never readable by attendees.
 - Full `attendee_profiles` rows are readable only by their owner; other attendees see the `attendee_directory` projection, which omits account ids and includes `public_email` only with explicit consent.
+- Saved People and notes are readable only by their owner, through functions (not by admins, not by the saved person).
 - Agendas are readable only by their owner (not by admins). Canceled sessions cannot be newly saved; entries saved earlier remain until the owner removes them or the session is deleted (cascade).
 - Sign-in emails live only in `auth.users`.
 - Speaker-account links are readable only through `my_speaker_link` (own link, while eligible) and the admin functions (registration name and email, never account ids).
@@ -129,6 +135,7 @@ RPCs (Phase 005): `verify_conference_membership(p_conference_id) returns text` a
 
 | `20261209230000_phase012_conference_lifecycle.sql` | conference-creation authority, idempotent `create_next_conference`, `directory_open` and directory policy, revocation resets directory participation, `my_conference_data` (Phase 012) |
 | `20261210010000_phase013_speaker_accounts.sql` | `speaker_accounts`, directory speaker identification and its consent, link and disclosure functions, audit (Phase 013) |
+| `20261212170000_phase015a1_saved_contacts.sql` | `saved_contacts`, guard trigger, Saved People functions, `my_conference_data.saved_contact_count`, directory composite unique key (Phase 015A.1) |
 | `20261210190000_phase014_security_hardening.sql` | administrator MFA at most 8 hours old (`private.admin_mfa_max_age`, `has_mfa`), `conference_assets` validation columns and states (existing ready files `legacy_unverified`), `admin_asset_validation_target`, service-role-only `service_record_asset_validation`, finalize, new references and signing require a server check (Phase 014; STORAGE.md) |
 
 Workflow: create a new migration file (never edit an applied one), apply it to the development project, record it under the version Supabase assigns, regenerate types, rerun the database tests and advisors. Production is provisioned from these files later, with owner approval.

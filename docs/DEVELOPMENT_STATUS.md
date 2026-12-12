@@ -1,6 +1,11 @@
 # Development Status
 
-**Current phase:** 015A, final release preparation and seasonal readiness: complete on `development` (2026-12-11). Feature freeze continues. Release candidate, outstanding acceptance, security release review, seasonal maintenance, backup readiness, production activation runbook, public launch checklist and owner decisions: COMPLETION_REPORT_PHASE_015A.md. Production is paused and untouched. Do not start Phase 015B without explicit owner approval.
+**Current phase:** 015A.1, Saved People and private networking notes (approved exception to the feature freeze): complete on `development` (2026-12-12), owner acceptance pending (COMPLETION_REPORT_PHASE_015A_1.md). Phase 015A, final release preparation and seasonal readiness, complete on `development` (2026-12-11). Feature freeze continues. Release candidate, outstanding acceptance, security release review, seasonal maintenance, backup readiness, production activation runbook, public launch checklist and owner decisions: COMPLETION_REPORT_PHASE_015A.md. Production is paused and untouched. Do not start Phase 015B without explicit owner approval.
+
+## Phase 015A.1 (2026-12-12)
+- Migration `20261212170000_phase015a1_saved_contacts` (table `saved_contacts`, five trusted functions, `my_conference_data` adds `saved_contact_count`, unique directory listing per profile). Applied on dev by the owner via SQL Editor; types regenerated from dev; advisors: `rls_enabled_no_policy` INFO for `saved_contacts` (intentional), no other new findings.
+- Attendees page tabs All Attendees / Saved People, star on cards and profile pages, private note editor with conflict handling and unsaved-changes protection, Help section, "Clear saved people and notes" in Your conference data.
+- Tests: suite 17 (109 assertions); suites 01–17 802 assertions locally and on dev (owner ran ALL_SUITES.sql); concurrency checks 22 of 22; `npm run check` 509 tests; `scripts/saved-people-browser-check.mjs` (save, note, search, axe at 390/1280/320 px with 200% text, storage inspection, offline launch).
 
 ## Phase 015A (2026-12-11)
 - Release candidate inventory: RELEASE_CANDIDATE.md (development migrations, types and advisors re-checked; Edge Function copy matches the repository).

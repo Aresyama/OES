@@ -5,7 +5,7 @@ Phase 013. Attendees can save one conference's **public** information on their d
 ## What is saved
 A snapshot (`src/offline/snapshot.ts`) of published content: conference details, days, session types, tracks, sessions, session speakers, speakers, venues, rooms, announcements, resources (descriptions and external links), sponsors and information.
 
-Never saved: agendas, profiles, the attendee directory, speaker-account links, registrations, account or sign-in data, MFA data, admin data, and any file URL (logos, speaker photos, sponsor logos and uploaded documents are removed, so no signed Storage URL is ever stored; external `http(s)` links without a `token=` parameter are kept).
+Never saved: agendas, profiles, the attendee directory, Saved People and private notes (Phase 015A.1), speaker-account links, registrations, account or sign-in data, MFA data, admin data, and any file URL (logos, speaker photos, sponsor logos and uploaded documents are removed, so no signed Storage URL is ever stored; external `http(s)` links without a `token=` parameter are kept).
 
 ## How it is built
 - Saved only when the attendee chooses **Save for offline use** on `/c/:slug/offline` (More > App and offline use), and refreshed automatically after a successful online load when the saved copy is older than 10 minutes or expired.

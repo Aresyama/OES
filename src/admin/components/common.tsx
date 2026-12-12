@@ -1,14 +1,13 @@
-import { useEffect, type ReactNode } from 'react'
-import { useBlocker } from 'react-router'
+import { type ReactNode } from 'react'
 import { Alert } from '../../components/ui/Alert'
 import { Badge, type BadgeTone } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
 import { ErrorState, LoadingState } from '../../components/ui/States'
-import { bypassesUnsavedGuard } from '../../profile/unsavedGuard'
-import { useUnsavedWork } from '../../pwa/unsavedWork'
 import type { AdminError } from '../errors'
 import type { LoadState } from '../context'
+
+export { UnsavedChangesGuard } from '../../components/conference/UnsavedChangesGuard'
 
 export function PublicationBadge({ status }: { status: string }) {
   const tones: Record<string, [BadgeTone, string]> = {
@@ -76,46 +75,6 @@ export function ErrorAlert({ error }: { error: AdminError | string | null }) {
     <Alert tone="error" live>
       {typeof error === 'string' ? error : error.message}
     </Alert>
-  )
-}
-
-/**
- * Warns before leaving a form with unsaved changes (in-app navigation and
- * closing the tab). Navigations marked to bypass the guard (sign-out and
- * other security transitions) are never blocked.
- */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      when && currentLocation.pathname !== nextLocation.pathname && !bypassesUnsavedGuard(nextLocation.state),
-  )
-  // Application updates wait too.
-  useUnsavedWork(when)
-  useEffect(() => {
-    if (!when) return
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-    }
-    window.addEventListener('beforeunload', onBeforeUnload)
-    return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [when])
-  return (
-    <Dialog
-      open={blocker.state === 'blocked'}
-      onClose={() => blocker.reset?.()}
-      title="Leave without saving?"
-      description="You have unsaved changes on this page. If you leave now, they will be lost."
-      footer={
-        <>
-          <Button variant="secondary" onClick={() => blocker.reset?.()}>
-            Stay on this page
-          </Button>
-          <Button variant="danger" onClick={() => blocker.proceed?.()}>
-            Leave without saving
-          </Button>
-        </>
-      }
-    />
   )
 }
 

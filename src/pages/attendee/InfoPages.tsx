@@ -484,6 +484,25 @@ export function HelpPage() {
           </li>
         </ul>
       </HelpSection>
+      <HelpSection id="help-saved-people" title="Saved People and private notes">
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
+          <li>
+            In Attendees, select the <strong>star</strong> on someone's card or profile to add them to{' '}
+            <strong>Saved People</strong>. Select it again to remove them. You don't need a directory listing of your own
+            to save other attendees.
+          </li>
+          <li>
+            You can add a short private note (up to 1,000 characters) to remember a conversation or a follow-up. Only you
+            can view your saved people and notes in the app. Saving someone does not notify them. Avoid sensitive
+            personal information, passwords or confidential information.
+          </li>
+          <li>
+            If someone leaves the attendee directory, they are removed from your Saved People together with your note.
+            Saved People needs an internet connection and is never stored on your device. You can clear your saved
+            people and notes at any time from Your conference data.
+          </li>
+        </ul>
+      </HelpSection>
       <HelpSection id="help-refresh" title="Keeping information up to date">
         <ul className="flex list-disc flex-col gap-2 pl-5 text-body">
           <li>

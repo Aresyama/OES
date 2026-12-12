@@ -21,9 +21,10 @@ interface Row {
   directory_listed: boolean
   email_shared: boolean
   agenda_count: number
+  saved_contact_count: number
 }
 
-type Action = { kind: 'withdraw' | 'agenda' | 'profile'; row: Row }
+type Action = { kind: 'withdraw' | 'agenda' | 'saved' | 'profile'; row: Row }
 
 const actionCopy = {
   withdraw: {
@@ -38,6 +39,12 @@ const actionCopy = {
     confirm: 'Clear agenda',
     done: 'Saved agenda cleared.',
   },
+  saved: {
+    title: 'Clear saved people and notes?',
+    text: 'Everyone in your Saved People for this conference is removed, together with your private notes about them. Their profiles are not affected and they are not notified. This cannot be undone.',
+    confirm: 'Clear saved people and notes',
+    done: 'Saved people and notes cleared.',
+  },
   profile: {
     title: 'Delete your profile?',
     text: 'Your attendee profile for this conference is deleted and removed from the directory. This cannot be undone.',
@@ -50,7 +57,8 @@ const statusLabel: Record<string, string> = { published: 'Open', draft: 'Not cur
 
 /**
  * Account data (live mode): lets a signed-in person withdraw directory
- * consent, clear their agenda or delete their profile for any conference,
+ * consent, clear their agenda or Saved People (with notes) or delete their
+ * profile for any conference,
  * including draft or archived conferences they can no longer open. Uses only
  * owner-scoped database permissions; nothing is cached.
  */
@@ -94,7 +102,9 @@ export function AccountDataPage() {
         ? await auth.client.rpc('withdraw_directory_consent', { p_conference_id: id })
         : action.kind === 'agenda'
           ? await auth.client.from('agenda_entries').delete().eq('conference_id', id).eq('user_id', userId)
-          : await auth.client.from('attendee_profiles').delete().eq('conference_id', id).eq('user_id', userId)
+          : action.kind === 'saved'
+            ? await auth.client.rpc('clear_saved_contacts', { p_conference_id: id })
+            : await auth.client.from('attendee_profiles').delete().eq('conference_id', id).eq('user_id', userId)
     setBusy(false)
     if (result.error) {
       setError(true)
@@ -126,7 +136,7 @@ export function AccountDataPage() {
       }} />
   else if (!rows) body = <LoadingState label="Loading your data" />
   else if (rows.length === 0) {
-    body = <EmptyState icon={<UserRound size={24} />} title="No conference data" description="You have no attendee profile or saved agenda in any conference." />
+    body = <EmptyState icon={<UserRound size={24} />} title="No conference data" description="You have no attendee profile, saved agenda or saved people in any conference." />
   } else {
     body = (
       <ul className="flex flex-col gap-3">
@@ -140,6 +150,7 @@ export function AccountDataPage() {
               <li>Profile: {row.has_profile ? 'saved' : 'none'}</li>
               <li>Directory: {row.directory_listed ? `listed${row.email_shared ? ', contact email shared' : ''}` : 'not listed'}</li>
               <li>Saved sessions: {row.agenda_count}</li>
+              <li>Saved people (with private notes): {row.saved_contact_count ?? 0}</li>
             </ul>
             <div className="flex flex-wrap gap-2">
               {(row.directory_listed || row.email_shared) && (
@@ -150,6 +161,11 @@ export function AccountDataPage() {
               {row.agenda_count > 0 && (
                 <Button variant="secondary" onClick={() => setAction({ kind: 'agenda', row })}>
                   Clear saved agenda
+                </Button>
+              )}
+              {row.saved_contact_count > 0 && (
+                <Button variant="secondary" onClick={() => setAction({ kind: 'saved', row })}>
+                  Clear saved people and notes
                 </Button>
               )}
               {row.has_profile && (
@@ -174,7 +190,7 @@ export function AccountDataPage() {
         <h1 className="text-page-title">Your conference data</h1>
         <OfflineNotice text="You're offline. Your conference data is never saved for offline use; connect to the internet to review or remove it." />
         <p className="text-body">
-          Your attendee profiles, directory listings and saved agendas, including for conferences that have ended or are no longer available.
+          Your attendee profiles, directory listings, saved agendas and saved people with private notes, including for conferences that have ended or are no longer available.
           Only you can see this page.
         </p>
         {message && (

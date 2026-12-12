@@ -1,10 +1,13 @@
-import { Mic, UserX } from 'lucide-react'
+import { Mic, NotebookPen, UserX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { AttendeeProfileView } from '../../components/conference/AttendeeProfileView'
+import { PrivateNoteEditor } from '../../components/conference/PrivateNoteEditor'
+import { noteCopy } from '../../content/savedPeopleCopy'
+import { SaveStarButton } from '../../components/conference/SaveStarButton'
 import { SessionCard } from '../../components/conference/SessionCard'
 import { Badge } from '../../components/ui/Badge'
-import { ButtonLink } from '../../components/ui/Button'
+import { Button, ButtonLink } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States'
 import { useConference } from '../../conference/context'
@@ -13,7 +16,7 @@ import { pageCopy } from '../../content/pageCopy'
 import { attendeeDisplayName } from '../../data/selectors'
 import type { AttendeeProfile } from '../../data/types'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { useConferenceData, useDirectory, useOwnProfile } from '../../state/contexts'
+import { useConferenceData, useDirectory, useOwnProfile, useSavedContacts } from '../../state/contexts'
 import { DirectoryAccessState } from './AttendeesPage'
 import { BackLink } from './shared'
 
@@ -74,6 +77,8 @@ export function AttendeeDetailPage() {
         <Card>
           <AttendeeProfileView profile={profile} />
         </Card>
+        <SaveStarButton profile={profile} variant="full" />
+        <PrivateNoteSection profile={profile} />
         <ListedSpeaker speakerId={profile.speakerId ?? null} />
         <p className="text-meta">
           {storage === 'device'
@@ -124,6 +129,60 @@ function ListedSpeaker({ speakerId }: { speakerId: string | null }) {
               </li>
             ))}
           </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
+/** The owner's private note about a saved person (Saved People). */
+function PrivateNoteSection({ profile }: { profile: AttendeeProfile }) {
+  const saved = useSavedContacts()
+  const entry = saved.status === 'ready' ? saved.contacts.get(profile.id) : undefined
+  const [editing, setEditing] = useState<string | null>(null)
+  const [done, setDone] = useState<string | null>(null)
+  if (!entry) return null
+  // An editor opened for another account or conference is never reused.
+  const isEditing = editing === saved.identity
+  return (
+    <section aria-labelledby="private-note-heading" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
+      <h2 id="private-note-heading" className="flex items-center gap-2 text-section-heading">
+        <NotebookPen aria-hidden="true" size={20} />
+        {noteCopy.label}
+      </h2>
+      {isEditing ? (
+        <PrivateNoteEditor
+          profileId={profile.id}
+          name={attendeeDisplayName(profile)}
+          contact={entry}
+          onClose={(result) => {
+            setEditing(null)
+            setDone(result === 'saved' ? noteCopy.saved : result === 'deleted' ? noteCopy.deleted : null)
+          }}
+        />
+      ) : (
+        <>
+          {entry.note ? (
+            <p className="text-body whitespace-pre-wrap break-words">{entry.note}</p>
+          ) : (
+            <p className="text-meta">{noteCopy.help}</p>
+          )}
+          {done && (
+            <p role="status" className="text-meta">
+              {done}
+            </p>
+          )}
+          <div>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setDone(null)
+                setEditing(saved.identity)
+              }}
+            >
+              {entry.note ? 'Edit note' : 'Add note'}
+            </Button>
+          </div>
         </>
       )}
     </section>

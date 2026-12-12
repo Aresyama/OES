@@ -25,6 +25,7 @@ Review of the current demonstration data (2026-12-09): 3 published days with 14,
 4. **Real authentication**: Account > Sign in with an approved reviewer email, enter the emailed code.
 5. **Personal agenda**: save two sessions, open My Agenda, show conflict marking and calendar export.
 6. **Optional attendee directory**: My Profile > include in directory (explain it is off by default and revocable), then Attendees.
+6a. **Saved People and private notes** (Phase 015A.1; needs a second listed account): in Attendees, tap the star on another attendee (no confirmation). Open the **Saved People** tab: the count updates and the card shows View profile and Add note. Add a fictional note ("Talk about trail grants"), Save note, then search for "grants" to show that notes are searchable only here. Explain: private to the attendee, organizers cannot see it, nobody is notified, and if the person leaves the directory the entry and note are removed. Remove the person again to show the "Remove saved person?" confirmation when a note would be deleted.
 7. **Administration portal** (organizer account with authenticator): `/admin`, choose the conference, show the Overview readiness list.
 8. **Session rescheduling**: Schedule > open the session saved in step 5 > change its time > save; accept the offered draft announcement.
 9. **Preservation of the saved agenda**: back in the attendee app, My Agenda still contains the session with its new time and a Rescheduled label.
@@ -32,7 +33,7 @@ Review of the current demonstration data (2026-12-09): 3 published days with 14,
 11. **DSE Excel import preview**: Attendees > Import registrations > choose a **synthetic** `.xlsx` file > map columns and statuses > show the preview. Cancel instead of committing unless the file is disposable test data.
 
 12. **Install the app** (Phase 013): More > Install the conference app. On a phone, follow the steps shown (iPhone: Share > Add to Home Screen; Android Chrome: Install app). Open it from the home screen.
-13. **Offline use**: More > Save conference information for offline use > Save for offline use. Turn on airplane mode, reopen the app: the schedule and session details load with a "You're offline" notice showing when the information was saved; My Agenda and Attendees say they need a connection. Turn airplane mode off and choose Try to reconnect.
+13. **Offline use**: More > Save conference information for offline use > Save for offline use. Turn on airplane mode, reopen the app: the schedule and session details load with a "You're offline" notice showing when the information was saved; My Agenda, Attendees (including Saved People and notes) say they need a connection. Turn airplane mode off and choose Try to reconnect.
 14. **Speaker linking** (needs a second, fictional eligible account; ask the project owner first): Admin > Speakers > edit a speaker > Linked attendee account > search > Link. In the attendee app that account sees More > My Presentations and a speaker section in My Profile.
 
 Optional: Settings > Create next conference (fictional future dates and a test web address), then archive that test conference afterwards.

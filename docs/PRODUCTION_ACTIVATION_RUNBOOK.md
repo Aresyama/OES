@@ -52,7 +52,7 @@ Every step has the same five parts: **Who**, **Needs** (prerequisites), **Approv
 - Who: Operator.
 - Needs: step 5.
 - Approval: none extra.
-- Verify: `schema_migrations` lists exactly the repository versions (21 at this release candidate, including the two empty Phase 010 placeholders); `supabase gen types typescript --project-id <PROD_REF>` equals `src/types/database.generated.ts` apart from its header; `ALL_SUITES.sql` passes (it rolls back and leaves no data); security and performance advisors show only the findings listed in RELEASE_CANDIDATE.md section 2.
+- Verify: `schema_migrations` lists exactly the repository versions (22 at this release candidate, through `20261212170000_phase015a1_saved_contacts`, including the two empty Phase 010 placeholders); `supabase gen types typescript --project-id <PROD_REF>` equals `src/types/database.generated.ts` apart from its header; `ALL_SUITES.sql` passes (it rolls back and leaves no data); security and performance advisors show only the findings listed in RELEASE_CANDIDATE.md section 2.
 - If it fails: stop before any data or configuration; compare with development and fix on `development` first.
 
 ### 7. Storage configuration

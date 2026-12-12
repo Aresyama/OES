@@ -55,6 +55,15 @@ export const pageCopy = {
     unavailableText: 'This profile is not available in the attendee directory.',
     loadProfileError: "We couldn't load this profile",
   },
+  savedPeople: {
+    title: 'Saved People',
+    privacy:
+      'Saved people and notes are private to you. Saving someone does not notify them. If someone leaves the attendee directory, their saved entry and any associated note will be removed.',
+    emptyTitle: 'Keep track of the people you meet.',
+    emptyText: "Star attendees you'd like to remember or reconnect with. Your saved people and notes are private.",
+    errorTitle: "We couldn't load your saved people",
+    searchPlaceholder: 'Name, organization, title, interest or your note',
+  },
   profile: {
     title: 'My profile',
     consentLabel: 'Include my profile in the attendee directory',

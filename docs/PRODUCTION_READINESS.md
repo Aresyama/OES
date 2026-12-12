@@ -27,7 +27,7 @@ After the first visit, the service worker serves the whole shell from cache, so 
 | Attendee features (schedule, sessions, speakers, information, agenda, directory, profile) | Ready for production after Phase 015 steps | Accepted on development across Phases 006 to 013 |
 | Installable app and offline use | Ready on Android and iPhone (owner acceptance 2026-12-11, including iPhone offline launch) | PWA.md procedure |
 | Branding (installed OES identity) | Ready on development (logo and colors set 2026-12-10); production builds must set `VITE_INSTALL_BRAND=oes` (enforced by the build guard, Phase 015A) | BRANDING.md, RELEASE_CANDIDATE.md |
-| Database authorization | Ready (16 suites, 693 assertions on development 2026-12-10) | SECURITY_REVIEW.md |
+| Database authorization | Ready (17 suites, 802 assertions on development 2026-12-12, Phase 015A.1) | SECURITY_REVIEW.md |
 | Trusted file validation | Ready on development (Edge Function deployed, hosted checks passed 2026-12-10); regression items in the checklist below | STORAGE.md |
 | Authentication capacity | **Not ready for opening day on free Resend** (100 emails per day); settings changes needed for the event window | AUTHENTICATION_CAPACITY.md |
 | Turnstile | Enabled and enforced on development (2026-12-11); production needs its own widget | AUTHENTICATION_CAPACITY.md |

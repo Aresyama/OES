@@ -13,12 +13,12 @@ The Outdoor Economy Summit app is run for the Outdoor Economy Summit by MeetCair
 **What we collect**
 - **Your email address,** to send you a sign-in code. There are no passwords.
 - **Your registration** (name, email, registration status) from the Summit's registration system, so the app can confirm you are registered. We never receive payment details.
-- **Anything you choose to add:** a profile (name, organization, title, short bio, interests, website, LinkedIn, optional contact email) and the sessions you save to My Agenda.
+- **Anything you choose to add:** a profile (name, organization, title, short bio, interests, website, LinkedIn, optional contact email) the sessions you save to My Agenda, and the attendees you save to Saved People with any private notes you write about them.
 
 **Who can see it**
-- **Your agenda** is visible only to you.
+- **Your agenda, Saved People and private notes** are visible only to you in the app. Saving someone does not notify them. If someone leaves the attendee directory, they are removed from your Saved People together with your note.
 - **Your profile** is private unless you choose to join the attendee directory. Then other registered attendees can see it, and your contact email only if you also choose to share it. You can leave the directory or delete your profile at any time.
-- **Organizers** can see registration names, emails and status, to manage access. They cannot see your agenda or private profile.
+- **Organizers** can see registration names, emails and status, to manage access. They cannot see your agenda, Saved People, notes or private profile.
 - Speaker information shown in the program is provided by the organizers with the speakers' agreement.
 
 **Services we use**
@@ -29,7 +29,7 @@ The app keeps your sign-in on your device until you sign out, and it can save th
 
 **How long we keep it**
 - The attendee directory closes 14 days after the Summit (June 25, 2027).
-- Registrations, profiles, agendas and accounts for this Summit are deleted 90 days after it ends (by September 9, 2027).
+- Registrations, profiles, agendas, saved people and notes, and accounts for this Summit are deleted 90 days after it ends (by September 9, 2027).
 - Backups are deleted within 30 days after that.
 - The public program (sessions and speakers) may remain as an archive.
 

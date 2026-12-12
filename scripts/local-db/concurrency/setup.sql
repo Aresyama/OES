@@ -21,3 +21,19 @@ create or replace function public.cc_act(p_user text, p_aal text default 'aal2')
     'amr', json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, false);
   select set_config('role', 'authenticated', false);
 $$;
+-- Phase 015A.1: a saver and listed targets for save/withdraw and note races.
+insert into auth.users (id, aud, role, email, email_confirmed_at)
+select public.ck('cc-user:' || u), 'authenticated', 'authenticated', 'cc-' || u || '@example.test', now()
+from unnest(array['saver', 'target1', 'target2', 'target3']) u;
+insert into public.conference_registrants (conference_id, registration_email, full_name)
+select public.ck('conf:oes2027'), 'cc-' || u || '@example.test', 'CC ' || u
+from unnest(array['saver', 'target1', 'target2', 'target3']) u;
+insert into public.conference_memberships (conference_id, user_id, registrant_id, status, verified_at)
+select r.conference_id, public.ck('cc-user:' || u), r.id, 'active', now()
+from unnest(array['saver', 'target1', 'target2', 'target3']) u
+join public.conference_registrants r on r.normalized_email = 'cc-' || u || '@example.test';
+insert into public.attendee_profiles (conference_id, user_id, first_name, last_name, directory_opt_in)
+select public.ck('conf:oes2027'), public.ck('cc-user:' || u), 'CC', u, true
+from unnest(array['target1', 'target2', 'target3']) u;
+create or replace function public.cc_pid(p_user text) returns uuid language sql security definer set search_path = '' as
+  $$ select id from public.attendee_profiles where user_id = public.ck('cc-user:' || p_user) $$;

@@ -14,7 +14,8 @@ Responsible: owner unless stated; "organizers" are the authorized organizers.
 ## Data and privacy
 - [ ] **Participant import authorized** (D7): who may import, from which DSE export, on which computer; then import and review the preview before committing.
 - [ ] **Privacy notice approved and published** in the app's information pages (D8; draft in PRIVACY_NOTICE_DRAFT.md).
-- [ ] **Retention and deletion policy approved** (D9), including directory closure timing (D10).
+- [ ] **Retention and deletion policy approved** (D9), including directory closure timing (D10). The deletion procedure covers `saved_contacts` (Saved People and private notes) as well.
+- [ ] **Saved People on production** (Phase 015A.1): `saved_contacts` exists with RLS on and no client privileges; suite 17 passes in `ALL_SUITES.sql`; on the production site, star an attendee with a test account, add a fictional note, confirm a second account cannot see it, then clear it from Your conference data. Privacy notice mentions Saved People and notes.
 
 ## Infrastructure and operations
 - [ ] **Infrastructure availability:** Supabase plan that does not pause during the season (D4), current deployment healthy, deployment freeze dates set.

@@ -77,6 +77,76 @@ function applyProfileRules(tables: Record<string, unknown[]>, profile: Record<st
     directory.push(listing)
   }
   tables.attendee_directory = directory
+  // Saved entries for listings that left the directory are deleted (foreign key cascade).
+  if (tables.saved_contacts) {
+    const listed = new Set(directory.map((r) => r.attendee_profile_id))
+    tables.saved_contacts = (tables.saved_contacts as Array<Record<string, unknown>>).filter((r) => listed.has(r.target_profile_id))
+  }
+}
+
+const refusal = (hint: string) => ({ data: null, error: { code: 'P0001', message: 'refused', hint } })
+
+/**
+ * Saved People functions, following the database rules: eligible caller
+ * (rpcResult 'verified'), open directory, visible listing, no self-save,
+ * note versions. Rows live in tables.saved_contacts.
+ */
+function savedContactsRpc(
+  tables: Record<string, unknown[]>,
+  userId: string | undefined,
+  eligible: boolean,
+  name: string,
+  args: Record<string, unknown>,
+): { data: unknown; error: unknown } | undefined {
+  const names = ['list_saved_contacts', 'save_contact', 'remove_saved_contact', 'set_saved_contact_note', 'clear_saved_contacts']
+  if (!names.includes(name)) return undefined
+  const conference = args.p_conference_id
+  const rows = (tables.saved_contacts ??= []) as Array<Record<string, unknown>>
+  const mine = (row: Record<string, unknown>) => row.conference_id === conference && row.owner_user_id === userId
+  if (name === 'clear_saved_contacts') {
+    if (!userId) return refusal('not_authorized')
+    const before = rows.length
+    tables.saved_contacts = rows.filter((r) => !mine(r))
+    return { data: before - tables.saved_contacts.length, error: null }
+  }
+  if (!userId || !eligible) return refusal('not_eligible')
+  const conf = ((tables.conferences ?? []) as Array<Record<string, unknown>>).find((c) => c.id === conference)
+  if (conf && conf.directory_open === false) return refusal('directory_closed')
+  const listing = (id: unknown) =>
+    ((tables.attendee_directory ?? []) as Array<Record<string, unknown>>).find((d) => d.attendee_profile_id === id && d.conference_id === conference)
+  const out = (r: Record<string, unknown>) => ({
+    attendee_profile_id: r.target_profile_id,
+    note: r.note ?? null,
+    note_version: r.note_version ?? 0,
+    saved_at: '2026-12-12T00:00:00Z',
+    updated_at: '2026-12-12T00:00:00Z',
+  })
+  const target = args.p_attendee_profile_id
+  const entry = rows.find((r) => mine(r) && r.target_profile_id === target)
+  if (name === 'list_saved_contacts') return { data: rows.filter((r) => mine(r) && listing(r.target_profile_id)).map(out), error: null }
+  if (name === 'save_contact') {
+    const found = listing(target)
+    if (!found) return refusal('unavailable')
+    if (found.user_id === userId) return refusal('cannot_save_self')
+    if (entry) return { data: [out(entry)], error: null }
+    const row = { conference_id: conference, owner_user_id: userId, target_profile_id: target, note: null, note_version: 0 }
+    rows.push(row)
+    return { data: [out(row)], error: null }
+  }
+  if (name === 'remove_saved_contact') {
+    if (!entry) return { data: false, error: null }
+    if (args.p_expected_note_version !== undefined && args.p_expected_note_version !== entry.note_version) return refusal('note_conflict')
+    tables.saved_contacts = rows.filter((r) => r !== entry)
+    return { data: true, error: null }
+  }
+  const note = String(args.p_note ?? '').replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '')
+  if (Array.from(note).length > 1000) return refusal('note_too_long')
+  if (!listing(target)) return refusal('unavailable')
+  if (!entry) return refusal('not_saved')
+  if (args.p_expected_version !== entry.note_version) return refusal('note_conflict')
+  entry.note = note === '' ? null : note
+  entry.note_version = Number(entry.note_version ?? 0) + 1
+  return { data: [out(entry)], error: null }
 }
 
 const profileDefaults = {
@@ -293,6 +363,8 @@ export function createFakeClient(options: FakeOptions = {}) {
       if (offline) return NETWORK_FAILURE
       const custom = options.rpc?.(name, args)
       if (custom) return custom
+      const saved = savedContactsRpc(tables, session?.user.id, (options.rpcResult ?? 'verified') === 'verified', name, args)
+      if (saved) return saved
       if (name === 'withdraw_directory_consent') {
         for (const r of (tables.attendee_profiles ?? []) as Array<Record<string, unknown>>) {
           if (r.conference_id === args.p_conference_id && r.user_id === session?.user.id) {
