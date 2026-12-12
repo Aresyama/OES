@@ -64,7 +64,7 @@ DATABASE_SCHEMA, SECURITY_MODEL, PRIVACY_DATA_INVENTORY, ORGANIZER_GUIDE, DEMONS
 | Performance advisors (development) | Unused-index INFO ×13 only |
 
 ## 11. Deployment
-Pushed to `development`; Cloudflare Pages `oes-dev` deploys it behind Cloudflare Access. The commit and the Pages check result are recorded in DEVELOPMENT_STATUS.md and the Phase 015A.1 thread.
+Pushed to `development` as `a66eed4`; the Cloudflare Pages check passed and `oes-dev` serves it behind Cloudflare Access (unchanged).
 
 ## 12. Owner acceptance checklist (development site, fictional note text only)
 Use your own development account (A) and the second eligible development account (B), both opted in to the directory.
